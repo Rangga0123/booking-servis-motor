@@ -33,16 +33,19 @@ class InformasiBengkelController extends Controller
         ));
     }
 
-    // SIMPAN PERUBAHAN INFORMASI BENGKEL (TERMASUK UPLOAD FOTO)
+    // SIMPAN INFORMASI UTAMA DAN FOTO
     public function update(Request $request)
     {
         $request->validate([
             'nama_bengkel' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+
             'foto_1' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'deskripsi_foto_1' => 'nullable|string',
+
             'foto_2' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'deskripsi_foto_2' => 'nullable|string',
+
             'hari_operasional' => 'required|string|max:255',
             'jam_buka' => 'required|date_format:H:i',
             'jam_tutup' => 'required|date_format:H:i',
@@ -52,6 +55,7 @@ class InformasiBengkelController extends Controller
             'foto_1.image' => 'Foto 1 harus berupa gambar.',
             'foto_1.mimes' => 'Foto 1 harus berformat JPG, PNG, atau WebP.',
             'foto_1.max' => 'Ukuran Foto 1 maksimal 2 MB.',
+
             'foto_2.image' => 'Foto 2 harus berupa gambar.',
             'foto_2.mimes' => 'Foto 2 harus berformat JPG, PNG, atau WebP.',
             'foto_2.max' => 'Ukuran Foto 2 maksimal 2 MB.',
@@ -63,7 +67,6 @@ class InformasiBengkelController extends Controller
             $informasiBengkel = new InformasiBengkel();
         }
 
-        // Field teks (foto diproses terpisah di bawah)
         $informasiBengkel->fill($request->only([
             'nama_bengkel',
             'deskripsi',
@@ -76,27 +79,29 @@ class InformasiBengkelController extends Controller
             'informasi_layanan',
         ]));
 
-        // Pastikan folder tujuan ada
+        // PASTIKAN FOLDER GAMBAR TERSEDIA
         if (!is_dir(public_path('images'))) {
             mkdir(public_path('images'), 0775, true);
         }
 
-        // Proses upload foto_1 dan foto_2
+        // PROSES UPLOAD FOTO
         foreach (['foto_1', 'foto_2'] as $field) {
             if ($request->hasFile($field)) {
-                // Hapus foto lama (hanya jika file-nya ada)
                 $lama = $informasiBengkel->$field;
+
                 if ($lama && file_exists(public_path($lama))) {
                     @unlink(public_path($lama));
                 }
 
                 $file = $request->file($field);
-                $namaFile = $field . '-' . time() . '.' . $file->getClientOriginalExtension();
+
+                $namaFile = $field . '-' . time() . '.' .
+                    $file->getClientOriginalExtension();
+
                 $file->move(public_path('images'), $namaFile);
 
                 $informasiBengkel->$field = 'images/' . $namaFile;
             }
-            // Jika tidak ada file baru, foto lama dibiarkan
         }
 
         $informasiBengkel->save();
@@ -104,6 +109,37 @@ class InformasiBengkelController extends Controller
         return redirect()
             ->route('admin.informasi-bengkel.index')
             ->with('success', 'Informasi bengkel berhasil disimpan.');
+    }
+
+    // SIMPAN KONTAK WHATSAPP SAJA
+    public function updateKontak(Request $request)
+    {
+        $validated = $request->validate([
+            'wa_pemilik' => 'nullable|string|max:20',
+            'wa_admin_website' => 'nullable|string|max:20',
+        ]);
+
+        $informasiBengkel = InformasiBengkel::first();
+
+        if (!$informasiBengkel) {
+            $informasiBengkel = new InformasiBengkel([
+                'nama_bengkel' => 'Bengkel Royal Motor',
+                'deskripsi' => 'Selamat datang di Bengkel Royal Motor.',
+                'hari_operasional' => 'Senin–Minggu',
+                'jam_buka' => '13:00',
+                'jam_tutup' => '22:00',
+                'status_operasional' => 'otomatis',
+            ]);
+        }
+
+        $informasiBengkel->wa_pemilik = $validated['wa_pemilik'] ?? null;
+        $informasiBengkel->wa_admin_website = $validated['wa_admin_website'] ?? null;
+
+        $informasiBengkel->save();
+
+        return redirect()
+            ->route('admin.informasi-bengkel.index')
+            ->with('success', 'Kontak WhatsApp berhasil disimpan.');
     }
 
     // TAMBAH PENGUMUMAN

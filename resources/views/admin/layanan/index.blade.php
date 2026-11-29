@@ -3,376 +3,557 @@
 @section('title', 'Kelola Layanan & Harga')
 
 @push('styles')
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <style>
-    .dt-page,
-    .dt-page * { box-sizing: border-box; }
-    .dt-page { color: #212529; }
+.svc-page, .svc-page * { box-sizing: border-box; }
+.svc-page {
+    --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
+    --brand-soft: #fef5ec; --brand-border: #f7d8bb; --brand-ring: rgba(224,127,46,.16);
+    --line: #ebe3da;
+    width: 100%; min-width: 0; color: #1e293b;
+}
+.svc-page button, .svc-page input, .svc-page select { font-family: inherit; }
 
-    /* ===== CARD ===== */
-    .dt-page .panel { background: #fff; border: 1px solid #e9ecef; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 18px; overflow: hidden; }
-    .dt-page .panel-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e9ecef; }
-    .dt-page .panel-title { margin: 0; color: #212529; font-size: 16px; font-weight: 400; }
-    .dt-page .empty-state { padding: 44px 15px; color: #6c757d; text-align: center; font-size: 13px; }
+/* kartu */
+.svc-panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
+.svc-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #fdfaf7; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.svc-title { margin: 0; font-size: 16px; font-weight: 800; }
+.svc-sub { margin: 2px 0 0; color: #7b879b; font-size: 12.5px; }
 
-    .dt-page .dt-notice { padding: 13px 16px; margin-bottom: 16px; border: 1px solid transparent; border-radius: 6px; font-size: 13px; line-height: 1.6; }
-    .dt-page .dt-notice ul { padding-left: 20px; margin: 6px 0 0; }
-    .dt-page .dt-notice-success { color: #155724; background: #d4edda; border-color: #c3e6cb; }
-    .dt-page .dt-notice-error { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
+/* tombol (tinggi seragam 36px) */
+.svc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 16px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+.svc-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.svc-btn-main { color: #fff; background: var(--brand); border-color: var(--brand); box-shadow: 0 5px 14px rgba(224,127,46,.28); }
+.svc-btn-main:hover { color: #fff; background: var(--brand-hover); transform: translateY(-1px); }
+.svc-btn-line { color: #536682; background: #fff; border-color: #e8dfd5; }
+.svc-btn-line:hover { background: var(--brand-soft); border-color: var(--brand-border); }
+.svc-btn-reset { display: none; color: #b42318; background: #fff; border-color: #f3c9c6; }
+.svc-btn-reset:hover { background: #fdeeee; }
+.svc-btn-reset.show { display: inline-flex; }
 
-    /* ===== TOMBOL ===== */
-    .dt-page .dt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 9px; border: 1px solid transparent; border-radius: 4px; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; text-decoration: none; cursor: pointer; transition: filter .15s ease; }
-    .dt-page .dt-btn:hover { filter: brightness(.92); }
-    .dt-page .dt-btn-add { padding: 6px 12px; color: #fff; background: #007bff; border-color: #007bff; }
-    .dt-page .dt-btn-detail { color: #fff; background: #17a2b8; border-color: #17a2b8; }
-    .dt-page .dt-btn-edit { color: #212529; background: #ffc107; border-color: #ffc107; }
-    .dt-page .dt-btn-delete { color: #fff; background: #dc3545; border-color: #dc3545; }
+/* toolbar: Atur Kolom, filter, reset, cari */
+.svc-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 20px 0; }
+.svc-select { height: 36px; padding: 0 30px 0 12px; color: #536682; background: #fff; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.svc-select:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.svc-select.aktif { color: var(--brand-dark); background-color: var(--brand-soft); border-color: var(--brand); }
 
-    /* ===== TABEL ===== */
-    .dt-page .table-wrapper { width: 100%; padding: 20px; overflow-x: auto; }
-    .dt-page .dt-strong { color: #212529; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-    .dt-page .dt-small { margin-top: 2px; color: #6c757d; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.svc-search { position: relative; width: 260px; max-width: 100%; margin-left: auto; }
+.svc-search input { display: block; width: 100%; height: 36px; padding: 0 42px 0 12px; color: #243653; background: #fdfaf7; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 13px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.svc-search input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.svc-search button { position: absolute; top: 3px; right: 3px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; background: var(--brand); border: 0; border-radius: 7px; cursor: pointer; }
+.svc-search button:hover { background: var(--brand-hover); }
+.svc-search svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-    .dt-page table.dt-table { width: 100% !important; margin: 0 !important; border-collapse: collapse; border: 1px solid #dee2e6; background: #fff; }
-    .dt-page table.dt-table thead th,
-    .dt-page table.dt-table tfoot th { padding: 14px 12px; color: #212529; background: #fff; border: 1px solid #dee2e6; font-size: 14px; font-weight: 700; text-align: left; white-space: nowrap; }
-    .dt-page table.dt-table thead th { border-bottom: 2px solid #dee2e6; }
-    .dt-page table.dt-table tfoot th { border-top: 2px solid #dee2e6; }
-    .dt-page table.dt-table tbody td { padding: 14px 12px; color: #212529; border: 1px solid #dee2e6; font-size: 14px; vertical-align: middle; white-space: nowrap; }
-    .dt-page table.dt-table tbody td.col-wrap { white-space: normal; }
-    .dt-page table.dt-table tbody td.t-center,
-    .dt-page table.dt-table thead th.t-center,
-    .dt-page table.dt-table tfoot th.t-center { text-align: center; }
-    .dt-page table.dt-table tbody tr:hover { background: #f1f1f1; }
-    .dt-page table.dataTable.no-footer { border-bottom: 1px solid #dee2e6; }
+/* menu Atur Kolom */
+.svc-col { position: relative; }
+.svc-col-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 1000; width: 230px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 26px rgba(120,70,20,.14); }
+.svc-col-menu.show { display: block; }
+.svc-col-menu b { display: block; padding: 4px 6px 8px; border-bottom: 1px solid #f0e8de; font-size: 12px; }
+.svc-col-menu label { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.svc-col-menu label:hover { background: var(--brand-soft); }
+.svc-col-menu input { accent-color: var(--brand); }
 
-    /* ===== DATATABLES (toolbar, search, pagination) ===== */
-    .dt-page .dataTables_wrapper { font-size: 14px; color: #212529; }
-    .dt-page .dt-top, .dt-page .dt-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .dt-page .dt-top { margin-bottom: 14px; }
-    .dt-page .dt-bottom { margin-top: 14px; }
+/* tabel */
+.svc-wrap { padding: 14px 20px 0; overflow-x: auto; }
+.svc-table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); }
+.svc-table th { padding: 11px 10px; color: #8a4516; background: var(--brand-soft); border: 1px solid var(--brand-border); font-size: 13px; font-weight: 700; text-align: left; white-space: nowrap; }
+.svc-table td { padding: 10px; border: 1px solid #f0e8de; font-size: 13px; vertical-align: middle; white-space: nowrap; }
+.svc-table tbody tr:hover td { background: #fffaf4; }
+.svc-table .wrap { min-width: 150px; white-space: normal; }
+.svc-table .desk { min-width: 200px; color: #475569; }
+.svc-table .center { text-align: center; }
+.svc-table .num { text-align: right; }
+.svc-table td b { display: block; }
+.svc-table td small { color: #7b879b; font-size: 11px; }
+.svc-total { color: var(--brand-dark); font-weight: 700; }
+.svc-table .svc-empty { padding: 30px; color: #64748b; text-align: center; white-space: normal; }
 
-    .dt-page .dt-buttons { display: flex; flex-wrap: wrap; float: none; margin: 0; }
-    .dt-page .dt-button { margin: 0 !important; padding: 8px 12px !important; color: #fff !important; background: #6c757d !important; background-image: none !important; border: none !important; border-radius: 0 !important; font-size: 14px !important; box-shadow: none !important; }
-    .dt-page .dt-button:first-child { border-radius: 4px 0 0 4px !important; }
-    .dt-page .dt-button:last-child { border-radius: 0 4px 4px 0 !important; }
-    .dt-page .dt-button:only-child { border-radius: 4px !important; }
-    .dt-page .dt-button:hover { background: #5a6268 !important; background-image: none !important; }
+/* judul kolom bisa diklik untuk mengurutkan */
+.svc-table th.urut { position: relative; padding-right: 26px; cursor: pointer; user-select: none; transition: background .15s; }
+.svc-table th.urut:hover { background: #fbe9d6; }
+.svc-table th.urut:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--brand); }
+.svc-table th .arr { position: absolute; top: 50%; right: 9px; display: flex; flex-direction: column; gap: 1px; transform: translateY(-50%); line-height: 1; pointer-events: none; }
+.svc-table th .arr i { font-style: normal; font-size: 9px; color: #dcc3ab; }
+.svc-table th[aria-sort=ascending] .arr .up, .svc-table th[aria-sort=descending] .arr .dn { color: var(--brand); }
 
-    .dt-page .dataTables_filter { float: none; margin: 0; }
-    .dt-page .dataTables_filter input { margin-left: 6px; width: 180px; padding: 6px 10px; color: #495057; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; outline: none; }
-    .dt-page .dataTables_filter input:focus { border-color: #80bdff; box-shadow: 0 0 0 3px rgba(0,123,255,.2); }
-    .dt-page .dataTables_info { float: none; padding: 0; color: #212529; }
-    .dt-page .dataTables_paginate { float: none; padding: 0; }
-    .dt-page .dataTables_paginate .paginate_button { padding: 6px 12px !important; margin: 0 0 0 -1px !important; color: #6c757d !important; background: #fff !important; background-image: none !important; border: 1px solid #dee2e6 !important; border-radius: 0 !important; box-shadow: none !important; }
-    .dt-page .dataTables_paginate .paginate_button:first-child { border-radius: 4px 0 0 4px !important; }
-    .dt-page .dataTables_paginate .paginate_button:last-child { border-radius: 0 4px 4px 0 !important; }
-    .dt-page .dataTables_paginate .paginate_button.current { color: #fff !important; background: #007bff !important; border-color: #007bff !important; }
-    .dt-page .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled) { color: #0056b3 !important; background: #e9ecef !important; }
-    .dt-page .dataTables_paginate .paginate_button.disabled { color: #adb5bd !important; cursor: default; }
+/* kolom Aksi menempel di kanan, selalu terlihat */
+.svc-table th.aksi, .svc-table td.aksi { position: sticky; right: 0; z-index: 1; box-shadow: -6px 0 8px -6px rgba(120,70,20,.15); }
+.svc-table td.aksi { background: #fff; }
+.svc-table tbody tr:hover td.aksi { background: #fffaf4; }
 
-    div.dt-button-background { background: transparent !important; }
-    div.dt-button-collection { padding: 6px 0; border: 1px solid #dee2e6; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
-    div.dt-button-collection .dt-button { display: block; width: 100%; color: #212529 !important; background: #fff !important; border: none !important; border-radius: 0 !important; text-align: left; }
-    div.dt-button-collection .dt-button.active, div.dt-button-collection .dt-button.dt-button-active { color: #fff !important; background: #007bff !important; }
+.svc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; color: #1f4f8a; background: #eaf3fd; border: 1px solid #c6dcf5; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.svc-pill::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
 
-    /* ===== STATUS & TOTAL ===== */
-    .dt-page .status { display: inline-flex; align-items: center; justify-content: center; padding: 5px 9px; border: 1px solid transparent; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
-    .dt-page .status.info { color: #0c5460; background: #d1ecf1; border-color: #bee5eb; }
-    .dt-page .dt-total { color: #007bff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* foto kecil */
+.svc-thumb { display: block; width: 56px; height: 42px; margin: 0 auto; object-fit: cover; border: 1px solid var(--brand-border); border-radius: 8px; cursor: zoom-in; }
+.svc-thumb-kosong { display: flex; align-items: center; justify-content: center; color: #d9a877; background: #fdf3e8; cursor: default; }
 
-    .dt-page .dt-actions { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; }
-    .dt-page .dt-actions form { display: inline-flex; margin: 0; padding: 0; }
+/* tombol aksi */
+.svc-aksi { display: inline-flex; align-items: center; gap: 4px; }
+.svc-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: #6b7280; background: #fff; border: 1px solid #e8dfd5; border-radius: 8px; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+.svc-icon:hover { color: var(--brand-dark); background: var(--brand-soft); border-color: var(--brand-border); }
+.svc-icon.is-hapus, .svc-icon.is-hapus:hover { color: #dc3545; }
+.svc-icon.is-hapus:hover { background: #fdeeee; border-color: #f3c9c6; }
+.svc-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* ===== KARTU MOBILE ===== */
-    .dt-page .dt-mobile { display: none; padding: 14px; }
-    .dt-page .dt-card { padding: 15px; margin-bottom: 12px; background: #fff; border: 1px solid #ced4da; border-left: 3px solid #007bff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .dt-page .dt-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #ced4da; }
-    .dt-page .dt-card-grid { display: block; margin-top: 2px; }
-    .dt-page .dt-card-grid > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid #e9ecef; }
-    .dt-page .dt-card-grid > div:last-child { border-bottom: none; }
-    .dt-page .dt-card-grid > div.full { flex-direction: column; gap: 4px; }
-    .dt-page .dt-card-grid > div.full .dt-card-value { text-align: left; }
-    .dt-page .dt-card-label { flex: 0 0 auto; color: #6c757d; font-size: 12px; line-height: 1.6; }
-    .dt-page .dt-card-value { min-width: 0; margin-top: 0; color: #212529; font-size: 13px; font-weight: 600; line-height: 1.6; text-align: right; overflow-wrap: anywhere; }
-    .dt-page .dt-card-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 0; padding: 12px 0; border-top: 1px solid #ced4da; border-bottom: 1px solid #e9ecef; }
-    .dt-page .dt-card-total span:first-child { color: #212529; font-size: 13px; font-weight: 700; }
-    .dt-page .dt-card-total .dt-total { font-size: 16px; }
-    .dt-page .dt-card-actions { display: flex; gap: 8px; margin-top: 4px; padding-top: 14px; border-top: 1px solid #ced4da; }
-    .dt-page .dt-card-actions > a, .dt-page .dt-card-actions > form { flex: 1; margin: 0; }
-    .dt-page .dt-card-actions .dt-btn { width: 100%; min-height: 40px; font-size: 13px; }
-    .dt-page .dt-m-search { width: 100%; margin-bottom: 12px; padding: 10px 12px; color: #495057; background: #fff; border: 1px solid #ced4da; border-radius: 4px; font-family: inherit; font-size: 16px; outline: none; }
-    .dt-page .dt-m-search:focus { border-color: #80bdff; box-shadow: 0 0 0 3px rgba(0,123,255,.2); }
-    .dt-page .dt-m-more { display: none; width: 100%; min-height: 44px; margin-top: 12px; color: #fff; background: #007bff; border: 1px solid #007bff; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .dt-page .dt-m-empty { display: none; padding: 22px 10px; color: #6c757d; font-size: 13px; text-align: center; }
+/* info dan halaman */
+.svc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; font-size: 13px; color: #475569; }
+.svc-pager { display: flex; }
+.svc-pg { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; margin-left: -1px; color: #495057; background: #fff; border: 1px solid #e0d6ca; font-size: 13px; font-weight: 600; cursor: pointer; }
+.svc-pg:first-child { margin-left: 0; border-radius: 8px 0 0 8px; }
+.svc-pg:last-child { border-radius: 0 8px 8px 0; }
+.svc-pg:hover:not(:disabled):not(.on) { background: var(--brand-soft); }
+.svc-pg.on { color: #fff; background: var(--brand); border-color: var(--brand); cursor: default; }
+.svc-pg:disabled { color: #adb5bd; background: #f8f9fa; cursor: default; }
 
-    @media (max-width: 800px) {
-        .dt-page .table-wrapper { display: none; }
-        .dt-page .dt-mobile { display: block; }
-    }
-    @media (max-width: 650px) {
-        .dt-page .panel-header { padding: 12px 14px; }
-        .dt-page .dt-mobile { padding: 10px; }
-    .dt-page .dt-card { padding: 13px; }
-    }
+.svc-empty { padding: 40px 15px; color: #6c757d; font-size: 13px; text-align: center; }
+
+/* konfirmasi hapus */
+.svc-modal { display: none; position: fixed; inset: 0; z-index: 2200; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.55); }
+.svc-modal.show { display: flex; }
+.svc-box { width: 100%; max-width: 390px; padding: 22px 20px 18px; background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.3); }
+.svc-box h4 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.svc-box p { margin: 0 0 18px; color: #6c757d; font-size: 14px; line-height: 1.7; }
+.svc-box-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.svc-box-btns button { min-height: 42px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.svc-box-btns .batal { color: #536682; background: #fff; border: 1px solid #e8dfd5; }
+.svc-box-btns .batal:hover { background: var(--brand-soft); }
+.svc-box-btns .ya { color: #fff; background: #dc3545; border: 1px solid #dc3545; }
+.svc-box-btns .ya:hover { background: #c82333; }
+
+/* foto diperbesar */
+.svc-lb { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.72); }
+.svc-lb.show { display: flex; }
+.svc-lb-box { position: relative; width: min(520px, calc(100vw - 40px)); height: min(520px, calc(100vh - 40px)); overflow: hidden; background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.35); animation: svcLbIn .2s ease; }
+.svc-lb-box img { display: block; width: 100%; height: 100%; padding: 22px; object-fit: contain; }
+.svc-lb-close { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; color: #536682; background: #fff; border: 1px solid #ebe3da; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,.12); cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+.svc-lb-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.svc-lb-close:hover { color: #dc3545; background: #fdeeee; border-color: #f3c9c6; }
+.svc-lb-close:focus-visible { outline: 0; box-shadow: 0 0 0 4px rgba(224,127,46,.35); }
+@keyframes svcLbIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 700px) {
+    .svc-search { width: 100%; margin-left: 0; order: 9; }
+}
 </style>
 @endpush
 
 @section('content')
 @php
     $rp = fn ($n) => 'Rp' . number_format((float) $n, 0, ',', '.');
-    $totalOf = fn ($s) => (float) ($s->harga ?? (($s->harga_barang ?? 0) + ($s->biaya_jasa ?? 0)));
 
-    // Bisa paginator ataupun collection (di controller sebaiknya pakai ->get())
+    // total = harga barang + biaya jasa
+    $totalOf = fn ($s) => (float) (($s->harga_barang ?? 0) + ($s->biaya_jasa ?? 0));
+
+    // alamat foto layanan (kosong kalau belum ada foto)
+    $fotoOf = fn ($s) => $s->gambar ? asset('storage/' . $s->gambar) : null;
+
+    // 90 menit -> "1 jam 30 menit"
+    $waktu = function ($menit) {
+        $menit = (int) $menit;
+
+        if ($menit <= 0) return '-';
+        if ($menit < 60) return $menit . ' menit';
+
+        $sisa = $menit % 60;
+
+        return intdiv($menit, 60) . ' jam' . ($sisa ? ' ' . $sisa . ' menit' : '');
+    };
+
     $items = method_exists($services, 'items') ? collect($services->items()) : collect($services);
-    $totalData = $items->count();
+
+    // pilihan filter: 'nama filter' => [label, [nilai => tulisan]]
+    $filter = [
+        'harga' => ['Harga',    ['' => 'Semua Harga', 'low' => 'Di bawah Rp25.000', 'mid' => 'Rp25.000 - Rp50.000', 'high' => 'Di atas Rp50.000']],
+        'waktu' => ['Estimasi', ['' => 'Semua Estimasi', 'fast' => 'Sampai 30 menit', 'mid' => '31 - 60 menit', 'long' => 'Lebih dari 1 jam']],
+    ];
+
+    // nama kolom => [kunci urut, tipe]. Kunci kosong = tidak bisa diurutkan.
+    $kolom = [
+        'No'           => ['', ''],
+        'Foto'         => ['', ''],
+        'Nama Layanan' => ['nama', 'teks'],
+        'Deskripsi'    => ['desk', 'teks'],
+        'Harga Barang' => ['barang', 'angka'],
+        'Biaya Jasa'   => ['jasa', 'angka'],
+        'Total Harga'  => ['total', 'angka'],
+        'Estimasi'     => ['menit', 'angka'],
+    ];
 @endphp
 
-<div class="content dt-page">
+@if (session('success'))
+    <div class="notice notice-success">{{ session('success') }}</div>
+@endif
 
-    <section class="page-heading">
-        <div>
-            <div class="breadcrumb">Admin / Data Master / Kelola Layanan</div>
-            <h1 class="page-title">Kelola Layanan &amp; Harga</h1>
-            <p class="page-description">Atur daftar servis dan rincian harga layanan Bengkel Royal Motor.</p>
-        </div>
-    </section>
+@if (session('error'))
+    <div class="notice notice-error">{{ session('error') }}</div>
+@endif
 
-    @if (session('success'))
-        <div class="dt-notice dt-notice-success">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="dt-notice dt-notice-error">{{ session('error') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="dt-notice dt-notice-error">
-            <strong>Periksa kembali data yang diisi.</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+<div class="svc-page">
+    <section class="svc-panel">
 
-    <section class="panel">
-        <div class="panel-header">
-            <h2 class="panel-title">Tabel Data Seluruh Layanan</h2>
-            <a href="{{ route('admin.layanan.create') }}" class="dt-btn dt-btn-add">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14"/>
-                </svg>
+        <div class="svc-head">
+            <div>
+                <h3 class="svc-title">Tabel Data Seluruh Layanan</h3>
+                <p class="svc-sub">Klik judul kolom untuk mengurutkan data.</p>
+            </div>
+
+            <a href="{{ route('admin.layanan.create') }}" class="svc-btn svc-btn-main">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Tambah Layanan
             </a>
         </div>
 
         @if ($items->isEmpty())
-            <div class="empty-state">Belum ada data layanan.</div>
+            <div class="svc-empty">Belum ada data layanan.</div>
         @else
 
-            {{-- TABEL DESKTOP --}}
-            <div class="table-wrapper">
-                <table id="tabelLayanan" class="dt-table display">
+            <div class="svc-toolbar" id="svcToolbar">
+
+                <div class="svc-col">
+                    <button type="button" class="svc-btn svc-btn-main" id="svcColBtn">Atur Kolom</button>
+
+                    <div class="svc-col-menu" id="svcColMenu">
+                        <b>Tampilkan / Sembunyikan Kolom</b>
+                        @foreach (array_keys($kolom) as $i => $nama)
+                            <label><input type="checkbox" data-col="{{ $i }}" checked>{{ $nama }}</label>
+                        @endforeach
+                    </div>
+                </div>
+
+                @foreach ($filter as $kunci => [$label, $pilihan])
+                    <select class="svc-select" data-kunci="{{ $kunci }}" aria-label="{{ $label }}">
+                        @foreach ($pilihan as $nilai => $tulisan)
+                            <option value="{{ $nilai }}">{{ $nilai === '' ? $label . ': ' . $tulisan : $tulisan }}</option>
+                        @endforeach
+                    </select>
+                @endforeach
+
+                <button type="button" class="svc-btn svc-btn-reset" id="svcReset">Reset Filter</button>
+
+                <div class="svc-search">
+                    <input type="search" id="svcSearch" placeholder="Cari layanan" autocomplete="off">
+                    <button type="button" id="svcCari" aria-label="Cari">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="svc-wrap">
+                <table id="tabelLayanan" class="svc-table">
                     <thead>
                         <tr>
-                            <th class="t-center">No</th>
-                            <th>Nama Layanan</th>
-                            <th>Deskripsi</th>
-                            <th>Harga Barang</th>
-                            <th>Biaya Jasa</th>
-                            <th>Total Harga</th>
-                            <th class="t-center">Estimasi</th>
-                            <th class="t-center">Aksi</th>
+                            @foreach ($kolom as $nama => [$kunci, $tipe])
+                                @if ($kunci)
+                                    <th class="urut {{ in_array($kunci, ['barang', 'jasa', 'total']) ? 'num' : '' }} {{ $kunci === 'menit' ? 'center' : '' }}"
+                                        data-urut="{{ $kunci }}" data-tipe="{{ $tipe }}"
+                                        tabindex="0" aria-sort="none">{{ $nama }}<span class="arr"><i class="up">▲</i><i class="dn">▼</i></span></th>
+                                @else
+                                    <th class="{{ $nama === 'Foto' ? 'center' : '' }}">{{ $nama }}</th>
+                                @endif
+                            @endforeach
+                            <th class="center aksi">Aksi</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach ($items as $service)
-                            <tr>
-                                <td class="t-center">{{ $loop->iteration }}</td>
-                                <td class="col-wrap" style="min-width:180px">
-                                    <div class="dt-strong">{{ $service->nama_servis }}</div>
-                                    <div class="dt-small">ID Layanan: #{{ $service->id }}</div>
+                            @php $foto = $fotoOf($service); @endphp
+
+                            {{-- data-* dibaca JavaScript untuk cari, urutkan, dan filter --}}
+                            <tr data-i="{{ $loop->index }}"
+                                data-nama="{{ strtolower($service->nama_servis) }}"
+                                data-desk="{{ strtolower($service->deskripsi ?? '') }}"
+                                data-barang="{{ (float) ($service->harga_barang ?? 0) }}"
+                                data-jasa="{{ (float) ($service->biaya_jasa ?? 0) }}"
+                                data-total="{{ $totalOf($service) }}"
+                                data-menit="{{ (int) ($service->estimasi_waktu ?? 0) }}"
+                                data-search="{{ strtolower($service->nama_servis . ' ' . $service->deskripsi . ' ' . $service->id) }}">
+
+                                <td>{{ $loop->iteration }}</td>
+
+                                <td class="center">
+                                    @if ($foto)
+                                        <img src="{{ $foto }}" data-zoom="{{ $foto }}" class="svc-thumb"
+                                             alt="{{ $service->nama_servis }}" title="Klik untuk memperbesar" loading="lazy">
+                                    @else
+                                        <span class="svc-thumb svc-thumb-kosong" title="Belum ada foto">-</span>
+                                    @endif
                                 </td>
-                                <td class="col-wrap" style="min-width:220px">{{ $service->deskripsi ?: '-' }}</td>
-                                <td data-order="{{ (float) ($service->harga_barang ?? 0) }}">{{ $rp($service->harga_barang ?? 0) }}</td>
-                                <td data-order="{{ (float) ($service->biaya_jasa ?? 0) }}">{{ $rp($service->biaya_jasa ?? 0) }}</td>
-                                <td data-order="{{ $totalOf($service) }}"><span class="dt-total">{{ $rp($totalOf($service)) }}</span></td>
-                                <td class="t-center" data-order="{{ (int) $service->estimasi_waktu }}"><span class="status info">{{ $service->estimasi_waktu }} menit</span></td>
-                                <td>
-                                    <div class="dt-actions">
-                                        <a href="{{ route('admin.layanan.show', $service->id) }}" class="dt-btn dt-btn-detail">Detail</a>
-                                        <a href="{{ route('admin.layanan.edit', $service->id) }}" class="dt-btn dt-btn-edit">Edit</a>
-                                        <form action="{{ route('admin.layanan.destroy', $service->id) }}" method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus layanan ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="dt-btn dt-btn-delete">Hapus</button>
-                                        </form>
+
+                                <td class="wrap">
+                                    <b>{{ $service->nama_servis }}</b>
+                                    <small>ID Layanan #{{ $service->id }}</small>
+                                </td>
+
+                                <td class="wrap desk">{{ $service->deskripsi ?: '-' }}</td>
+                                <td class="num">{{ $rp($service->harga_barang) }}</td>
+                                <td class="num">{{ $rp($service->biaya_jasa) }}</td>
+                                <td class="num"><span class="svc-total">{{ $rp($totalOf($service)) }}</span></td>
+                                <td class="center"><span class="svc-pill">{{ $waktu($service->estimasi_waktu) }}</span></td>
+
+                                <td class="center aksi">
+                                    <div class="svc-aksi">
+                                        <a href="{{ route('admin.layanan.show', $service->id) }}" class="svc-icon" title="Detail">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </a>
+
+                                        <a href="{{ route('admin.layanan.edit', $service->id) }}" class="svc-icon" title="Edit">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>
+                                        </a>
+
+                                        <button type="button" class="svc-icon is-hapus" title="Hapus"
+                                                data-hapus-id="{{ $service->id }}"
+                                                data-hapus-nama="{{ $service->nama_servis }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th class="t-center">No</th>
-                            <th>Nama Layanan</th>
-                            <th>Deskripsi</th>
-                            <th>Harga Barang</th>
-                            <th>Biaya Jasa</th>
-                            <th>Total Harga</th>
-                            <th class="t-center">Estimasi</th>
-                            <th class="t-center">Aksi</th>
+
+                        {{-- tampil kalau hasil pencarian kosong --}}
+                        <tr id="svcEmptyRow" style="display:none">
+                            <td colspan="9" class="svc-empty">Layanan tidak ditemukan.</td>
                         </tr>
-                    </tfoot>
+                    </tbody>
                 </table>
             </div>
 
-            {{-- KARTU MOBILE --}}
-            <div class="dt-mobile" id="dtMobile">
-                <input type="search" id="dtMSearch" class="dt-m-search"
-                       placeholder="Cari nama atau deskripsi layanan" autocomplete="off">
-
-                @foreach ($items as $service)
-                    <article class="dt-card"
-                             data-search="{{ strtolower(($service->nama_servis ?? '') . ' ' . ($service->deskripsi ?? '')) }}">
-                        <div class="dt-card-top">
-                            <div>
-                                <div class="dt-strong">{{ $service->nama_servis }}</div>
-                                <div class="dt-small">ID Layanan: #{{ $service->id }}</div>
-                            </div>
-                            <span class="status info">{{ $service->estimasi_waktu }} menit</span>
-                        </div>
-
-                        <div class="dt-card-grid">
-                            <div class="full">
-                                <div class="dt-card-label">Deskripsi</div>
-                                <div class="dt-card-value">{{ $service->deskripsi ?: '-' }}</div>
-                            </div>
-                            <div>
-                                <div class="dt-card-label">Harga Barang</div>
-                                <div class="dt-card-value">{{ $rp($service->harga_barang ?? 0) }}</div>
-                            </div>
-                            <div>
-                                <div class="dt-card-label">Biaya Jasa</div>
-                                <div class="dt-card-value">{{ $rp($service->biaya_jasa ?? 0) }}</div>
-                            </div>
-                        </div>
-
-                        <div class="dt-card-total">
-                            <span>Total harga</span>
-                            <span class="dt-total">{{ $rp($totalOf($service)) }}</span>
-                        </div>
-
-                        <div class="dt-card-actions">
-                            <a href="{{ route('admin.layanan.show', $service->id) }}" class="dt-btn dt-btn-detail">Detail</a>
-                            <a href="{{ route('admin.layanan.edit', $service->id) }}" class="dt-btn dt-btn-edit">Edit</a>
-                            <form action="{{ route('admin.layanan.destroy', $service->id) }}" method="POST"
-                                  onsubmit="return confirm('Yakin ingin menghapus layanan ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="dt-btn dt-btn-delete">Hapus</button>
-                            </form>
-                        </div>
-                    </article>
-                @endforeach
-
-                <div class="dt-m-empty" id="dtMEmpty">Data tidak ditemukan</div>
-                <button type="button" class="dt-m-more" id="dtMMore">Tampilkan lebih banyak</button>
+            <div class="svc-foot">
+                <div id="svcInfo"></div>
+                <div class="svc-pager" id="svcPager"></div>
             </div>
+
         @endif
     </section>
+
+    {{-- konfirmasi hapus --}}
+    <div id="hapusModal" class="svc-modal">
+        <div class="svc-box">
+            <h4>Hapus layanan?</h4>
+            <p>Layanan <strong id="hapusNama">-</strong> akan dihapus. Tindakan ini tidak dapat dibatalkan.</p>
+
+            <form id="formHapus" method="POST" action="#">
+                @csrf
+                @method('DELETE')
+
+                <div class="svc-box-btns">
+                    <button type="button" class="batal" id="hapusBatal">Batal</button>
+                    <button type="submit" class="ya">Ya, Hapus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- jendela foto besar --}}
+    <div class="svc-lb" id="svcLb" aria-hidden="true">
+        <div class="svc-lb-box" role="dialog" aria-modal="true" aria-label="Foto layanan">
+            <button type="button" class="svc-lb-close" id="svcLbTutup" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+            <img src="" alt="Foto layanan">
+        </div>
+    </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-var CFG = { table: { table: '#tabelLayanan', hasActions: true }, cards: { cards: '#dtMobile .dt-card', search: '#dtMSearch', more: '#dtMMore', empty: '#dtMEmpty' } };
 (function () {
-    function loadScript(src, cb) {
-        var s = document.createElement('script');
-        s.src = src; s.onload = cb;
-        document.body.appendChild(s);
-    }
-    function chain(list, done) {
-        if (!list.length) return done();
-        loadScript(list[0], function () { chain(list.slice(1), done); });
-    }
+    const $ = id => document.getElementById(id);
 
-    // Kartu di HP: pencarian + tampil 5 data dulu
-    function initCards(o) {
-        var cards = Array.prototype.slice.call(document.querySelectorAll(o.cards));
-        if (!cards.length) return;
-        var input = document.querySelector(o.search);
-        var more = document.querySelector(o.more);
-        var empty = document.querySelector(o.empty);
-        var step = 5, limit = step;
+    /* ---------- Foto layanan: klik gambar untuk memperbesar. Tutup: tombol X, klik area gelap, atau Esc ---------- */
+    const lb = $('svcLb');
 
-        function render() {
-            var q = (input.value || '').toLowerCase().trim();
-            var matched = cards.filter(function (c) { return c.getAttribute('data-search').indexOf(q) !== -1; });
-            cards.forEach(function (c) { c.style.display = 'none'; });
-            matched.slice(0, limit).forEach(function (c) { c.style.display = ''; });
-            more.style.display = matched.length > limit ? 'block' : 'none';
-            empty.style.display = matched.length ? 'none' : 'block';
+    document.addEventListener('click', e => {
+        const foto = e.target.closest('[data-zoom]');
+
+        if (foto) {
+            lb.querySelector('img').src = foto.dataset.zoom;
+            lb.classList.add('show');
         }
-        input.addEventListener('input', function () { limit = step; render(); });
-        more.addEventListener('click', function () { limit += step; render(); });
-        render();
+
+        if (e.target === lb || e.target.closest('#svcLbTutup')) lb.classList.remove('show');
+    });
+
+    document.addEventListener('keydown', e => e.key === 'Escape' && lb.classList.remove('show'));
+
+    /* ---------- Hapus layanan ---------- */
+    const modal = $('hapusModal');
+    const urlHapus = "{{ route('admin.layanan.destroy', '__ID__') }}";   // __ID__ diganti id layanan
+    const tutup = () => modal.classList.remove('show');
+
+    document.addEventListener('click', e => {
+        const tombol = e.target.closest('[data-hapus-id]');
+
+        if (tombol) {
+            $('hapusNama').textContent = tombol.dataset.hapusNama;
+            $('formHapus').action = urlHapus.replace('__ID__', tombol.dataset.hapusId);
+            modal.classList.add('show');
+        }
+
+        // klik Batal atau area gelap = tutup
+        if (e.target === modal || e.target.id === 'hapusBatal') tutup();
+    });
+
+    document.addEventListener('keydown', e => e.key === 'Escape' && tutup());
+
+
+@if ($items->isNotEmpty())
+    /* ---------- Tabel: cari, filter, urutkan, halaman ---------- */
+    const tbody = $('tabelLayanan').tBodies[0];
+    const kosong = $('svcEmptyRow');
+    const baris = [...tbody.rows].filter(tr => tr !== kosong);
+    const judul = [...document.querySelectorAll('#tabelLayanan th.urut')];
+    const PER_HALAMAN = 5;
+
+    // pilihan yang sedang aktif. urut = kunci kolom, arah = 1 (▲ kecil ke besar) atau -1 (▼ besar ke kecil)
+    const f = { cari: '', harga: '', waktu: '', urut: '', arah: 1, halaman: 1 };
+
+    // aturan tiap pilihan filter
+    const aturan = {
+        harga: { low: t => t < 25000, mid: t => t >= 25000 && t <= 50000, high: t => t > 50000 },
+        waktu: { fast: m => m > 0 && m <= 30, mid: m => m > 30 && m <= 60, long: m => m > 60 },
+    };
+
+    // bandingkan dua baris berdasarkan kolom yang diklik (angka atau teks)
+    function bandingkan(a, b) {
+        if (!f.urut) return a.dataset.i - b.dataset.i;                  // belum ada yang diklik = urutan awal
+
+        const tipe = judul.find(th => th.dataset.urut === f.urut).dataset.tipe;
+        const x = a.dataset[f.urut], y = b.dataset[f.urut];
+        const selisih = tipe === 'angka' ? x - y : x.localeCompare(y, 'id');
+
+        return selisih * f.arah || a.dataset.i - b.dataset.i;
     }
 
-    // Tabel desktop: Copy, PDF, Column visibility, cari, urutkan, pagination
-    function initTable(o) {
-        if (!document.querySelector(o.table)) return;
-        var hasAct = o.hasActions !== false;
-        var exportCols = { columns: hasAct ? ':visible:not(:last-child)' : ':visible' };
+    function tampilkan() {
+        // 1. saring baris, 2. urutkan
+        const hasil = baris
+            .filter(tr => tr.dataset.search.includes(f.cari)
+                && (!f.harga || aturan.harga[f.harga](+tr.dataset.total))
+                && (!f.waktu || aturan.waktu[f.waktu](+tr.dataset.menit)))
+            .sort(bandingkan);
 
-        var colBtn = { extend: 'colvis', text: 'Column visibility', background: false };
-        if (hasAct) colBtn.columns = ':not(:last-child)';
+        // 3. ambil 5 baris untuk halaman ini
+        const jumlahHalaman = Math.max(1, Math.ceil(hasil.length / PER_HALAMAN));
+        f.halaman = Math.min(f.halaman, jumlahHalaman);
 
-        var defs = [{ targets: 0, width: '40px' }];
-        if (hasAct) defs.push({ targets: -1, orderable: false, searchable: false });
+        const awal = (f.halaman - 1) * PER_HALAMAN;
+        const tampil = hasil.slice(awal, awal + PER_HALAMAN);
 
-        jQuery(o.table).DataTable({
-            dom: "<'dt-top'<'dt-btns'B><'dt-search'f>>rt<'dt-bottom'<'dt-info'i><'dt-paging'p>>",
-            stateSave: true,
-            pageLength: 10,
-            order: [],
-            autoWidth: false,
-            buttons: [
-                { extend: 'copy', text: 'Copy', exportOptions: exportCols },
-                { extend: 'pdf',  text: 'PDF',  title: 'Data Layanan & Harga', orientation: 'landscape', pageSize: 'A4', exportOptions: exportCols },
-                colBtn
-            ],
-            columnDefs: defs,
-            language: {
-                search: 'Search:',
-                info: 'Showing _START_ to _END_ of _TOTAL_ entries',
-                infoEmpty: 'Tidak ada data',
-                infoFiltered: '(dari _MAX_ data)',
-                zeroRecords: 'Tidak ada data yang cocok',
-                paginate: { previous: 'Previous', next: 'Next' },
-                buttons: { copyTitle: 'Tersalin', copySuccess: { _: '%d baris tersalin' } }
-            }
+        baris.forEach(tr => tr.style.display = 'none');
+
+        tampil.forEach((tr, i) => {
+            tr.style.display = '';
+            tr.cells[0].textContent = awal + i + 1;   // nomor urut mengikuti halaman
+            tbody.insertBefore(tr, kosong);
+        });
+
+        kosong.style.display = hasil.length ? 'none' : '';
+
+        $('svcInfo').textContent = hasil.length
+            ? `Menampilkan ${awal + 1} sampai ${awal + tampil.length} dari ${hasil.length} layanan`
+                + (hasil.length !== baris.length ? ` (dari total ${baris.length} data)` : '')
+            : 'Tidak ada layanan';
+
+        $('svcPager').innerHTML =
+            `<button type="button" class="svc-pg" data-go="-1" ${f.halaman <= 1 ? 'disabled' : ''}>Sebelumnya</button>`
+            + `<span class="svc-pg on">${f.halaman}</span>`
+            + `<button type="button" class="svc-pg" data-go="1" ${f.halaman >= jumlahHalaman ? 'disabled' : ''}>Berikutnya</button>`;
+
+        // tombol Reset muncul kalau ada filter, pencarian, atau urutan aktif
+        $('svcReset').classList.toggle('show', !!(f.cari || f.harga || f.waktu || f.urut));
+    }
+
+    // dua panah (atas dan bawah) tampil di semua judul, arah yang aktif berwarna oranye
+    function perbaruiPanah() {
+        judul.forEach(th => {
+            const aktif = th.dataset.urut === f.urut;
+
+            th.setAttribute('aria-sort', aktif ? (f.arah === 1 ? 'ascending' : 'descending') : 'none');
         });
     }
 
-    function start() {
-        chain([
-            'https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/buttons.colVis.min.js'
-        ], function () { initTable(CFG.table); });
+    // klik judul kolom: pertama ▲, kedua ▼, ketiga kembali ke ▲
+    function urutkan(th) {
+        const kunci = th.dataset.urut;
+
+        f.arah = (f.urut === kunci && f.arah === 1) ? -1 : 1;
+        f.urut = kunci;
+        f.halaman = 1;
+
+        perbaruiPanah();
+        tampilkan();
     }
 
-    initCards(CFG.cards);
+    judul.forEach(th => {
+        th.addEventListener('click', () => urutkan(th));
+        th.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                urutkan(th);
+            }
+        });
+    });
 
-    if (window.jQuery) start();
-    else loadScript('https://code.jquery.com/jquery-3.7.1.min.js', start);
+    // pencarian: ketik, klik ikon, atau tekan Enter
+    const cari = () => { f.cari = $('svcSearch').value.toLowerCase().trim(); f.halaman = 1; tampilkan(); };
+
+    $('svcSearch').addEventListener('input', cari);
+    $('svcCari').addEventListener('click', cari);
+
+    // dropdown filter (harga dan estimasi)
+    document.querySelectorAll('.svc-select').forEach(pilihan => {
+        pilihan.addEventListener('change', () => {
+            f[pilihan.dataset.kunci] = pilihan.value;
+            f.halaman = 1;
+            pilihan.classList.toggle('aktif', !!pilihan.value);
+            tampilkan();
+        });
+    });
+
+    // reset: hapus pencarian, filter, dan urutan
+    $('svcReset').addEventListener('click', () => {
+        Object.assign(f, { cari: '', harga: '', waktu: '', urut: '', arah: 1, halaman: 1 });
+
+        $('svcSearch').value = '';
+        document.querySelectorAll('.svc-select').forEach(pilihan => { pilihan.value = ''; pilihan.classList.remove('aktif'); });
+
+        perbaruiPanah();
+        tampilkan();
+    });
+
+    // tombol Sebelumnya / Berikutnya
+    $('svcPager').addEventListener('click', e => {
+        const tombol = e.target.closest('[data-go]');
+
+        if (tombol) {
+            f.halaman += +tombol.dataset.go;
+            tampilkan();
+        }
+    });
+
+
+    /* ---------- Atur kolom ---------- */
+    const menu = $('svcColMenu');
+
+    $('svcColBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        menu.classList.toggle('show');
+    });
+
+    // klik di luar menu atau tekan Esc = menu tertutup
+    document.addEventListener('click', e => !menu.contains(e.target) && menu.classList.remove('show'));
+    document.addEventListener('keydown', e => e.key === 'Escape' && menu.classList.remove('show'));
+
+    // centang = tampilkan kolom, hapus centang = sembunyikan (judul dan semua barisnya)
+    menu.addEventListener('change', e => {
+        [...$('tabelLayanan').rows].forEach(tr => {
+            if (tr !== kosong) tr.cells[e.target.dataset.col].style.display = e.target.checked ? '' : 'none';
+        });
+    });
+
+    tampilkan();
+@endif
 })();
 </script>
 @endpush

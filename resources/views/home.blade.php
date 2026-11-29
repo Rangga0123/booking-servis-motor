@@ -80,7 +80,6 @@
                                     <tr class="hover:bg-gray-50 transition">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $index + 1 }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{{ $booking->nama_motor }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 font-mono">{{ $booking->plat_nomor }}</td>
                                         <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">{{ $booking->keluhan }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                                             <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full 

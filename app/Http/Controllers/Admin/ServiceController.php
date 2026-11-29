@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class ServiceController extends Controller
 {
@@ -39,9 +39,15 @@ class ServiceController extends Controller
     {
         $validated = $this->validateService($request);
 
+        // Total harga = harga barang + biaya jasa
         $validated['harga'] =
             (int) $validated['harga_barang']
             + (int) $validated['biaya_jasa'];
+
+        // Simpan foto ke storage/app/public/layanan (kalau ada yang diunggah)
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('layanan', 'public');
+        }
 
         Service::create($validated);
 
@@ -74,6 +80,16 @@ class ServiceController extends Controller
             (int) $validated['harga_barang']
             + (int) $validated['biaya_jasa'];
 
+        // Foto baru diunggah, atau kotak "Hapus foto saat ini" dicentang:
+        // foto lama dihapus dari storage, lalu diganti foto baru (atau dikosongkan)
+        if ($request->hasFile('gambar') || $request->boolean('hapus_gambar')) {
+            $this->hapusFoto($service->gambar);
+
+            $validated['gambar'] = $request->hasFile('gambar')
+                ? $request->file('gambar')->store('layanan', 'public')
+                : null;
+        }
+
         $service->update($validated);
 
         return redirect()
@@ -94,11 +110,22 @@ class ServiceController extends Controller
                 );
         }
 
+        // File foto ikut dihapus supaya storage tidak menumpuk
+        $this->hapusFoto($service->gambar);
+
         $service->delete();
 
         return redirect()
             ->route('admin.layanan.index')
             ->with('success', 'Layanan berhasil dihapus.');
+    }
+
+    // Hapus file foto dari storage (aman dipanggil walau fotonya kosong)
+    private function hapusFoto(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     private function validateService(Request $request): array
@@ -109,6 +136,7 @@ class ServiceController extends Controller
             'harga_barang' => ['required', 'integer', 'min:0'],
             'biaya_jasa' => ['required', 'integer', 'min:0'],
             'estimasi_waktu' => ['required', 'integer', 'min:1'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'nama_servis.required' => 'Nama servis wajib diisi.',
             'deskripsi.required' => 'Deskripsi servis wajib diisi.',
@@ -121,6 +149,9 @@ class ServiceController extends Controller
             'estimasi_waktu.required' => 'Estimasi waktu wajib diisi.',
             'estimasi_waktu.integer' => 'Estimasi waktu harus berupa angka bulat.',
             'estimasi_waktu.min' => 'Estimasi waktu minimal 1 menit.',
+            'gambar.image' => 'File harus berupa gambar.',
+            'gambar.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'gambar.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
     }
 }

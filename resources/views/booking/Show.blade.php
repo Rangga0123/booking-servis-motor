@@ -4,269 +4,334 @@
 
 @push('styles')
 <style>
-.rd-page,.rd-page *{box-sizing:border-box}
-.rd-page{width:100%;max-width:1200px;margin:0 auto;padding:0 0 30px;color:#14213d}
-.rd-head{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:22px;padding:23px 25px;background:linear-gradient(120deg,#fff,#f7faff);border:1px solid #dce5f1;border-left:4px solid #3264d8;border-radius:14px;box-shadow:0 4px 14px rgba(39,61,99,.04)}
-.rd-crumb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;color:#7182a3;font-size:12px}
-.rd-crumb a{color:#7182a3;text-decoration:none}
-.rd-crumb a:hover{color:#3264d8}
-.rd-crumb span:last-child{color:#3264d8;font-weight:700}
-.rd-title{margin:0;color:#14213d;font-size:27px;font-weight:800;line-height:1.35}
-.rd-desc{margin:8px 0 0;color:#7182a3;font-size:13px;line-height:1.8}
-.rd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:11px 18px;border:1px solid #d3dcea;border-radius:9px;background:#fff;color:#52647b;font-family:inherit;font-size:12px;font-weight:750;text-decoration:none;cursor:pointer;transition:.2s}
-.rd-btn:hover{transform:translateY(-2px);background:#f2f6ff}
-.rd-btn-primary{color:#fff;background:#3264d8;border-color:#3264d8;box-shadow:0 5px 13px rgba(50,100,216,.18)}
-.rd-btn-primary:hover{color:#fff;background:#244fb5}
+.pg, .pg * { box-sizing: border-box; }
 
-.rd-alert{padding:14px 16px;margin-bottom:18px;border-radius:10px;font-size:13px;line-height:1.7}
-.rd-reject{color:#bd263e;background:#fff0f2;border:1px solid #ffd1d8;border-left:4px solid #bd263e}
-.rd-reject strong{display:block;margin-bottom:5px}
-.rd-reject p{margin:0;color:#6b3a42;white-space:pre-line;overflow-wrap:anywhere}
-.rd-reject small{display:block;margin-top:8px;color:#8a5a62}
+.pg {
+    --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
+    --brand-soft: #fef5ec; --brand-border: #f7d8bb; --brand-ring: rgba(224,127,46,.16);
+    --line: #ebe3da;
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 0 28px; color: #1e293b;
+}
 
-.rd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:22px}
-.rd-stat{min-width:0;padding:19px 21px;background:#fff;border:1px solid #dce5f1;border-top:3px solid #3264d8;border-radius:13px;box-shadow:0 4px 13px rgba(39,61,99,.04)}
-.rd-stat:nth-child(2){border-top-color:#64748b}
-.rd-stat:nth-child(3){border-top-color:#0f9660}
-.rd-stat-label{color:#60708a;font-size:12px;font-weight:700}
-.rd-stat-value{margin-top:10px;color:#14213d;font-size:20px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
-.rd-stat-value.green{color:#0f9660}
-.rd-stat-sub{margin-top:4px;color:#8491a8;font-size:11px}
+.pg button, .pg input, .pg select, .pg textarea { font-family: inherit; }
 
-.rd-status{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border:1px solid transparent;border-radius:7px;font-size:12px;font-weight:800;white-space:nowrap}
-.rd-status.selesai{color:#087647;background:#e1f8eb;border-color:#bcebd0}
-.rd-status.proses{color:#2457bd;background:#e7efff;border-color:#cbdcff}
-.rd-status.ditolak{color:#bb2942;background:#ffedf0;border-color:#ffd0d8}
-.rd-status.menunggu{color:#956000;background:#fff5dc;border-color:#ffe3a0}
+/* ---------- Baris atas: tombol kembali + keterangan ---------- */
+.pg-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
+.pg-top p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
 
-.rd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.rd-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #dce5f1;border-radius:13px;box-shadow:0 4px 15px rgba(39,61,99,.045)}
-.rd-card.full{grid-column:1/-1}
-.rd-card-head{padding:16px 22px;border-bottom:1px solid #e8edf5;background:#f5f8fd}
-.rd-card-title{margin:0;color:#14213d;font-size:15px;font-weight:800;line-height:1.5}
-.rd-card-sub{margin-top:2px;color:#7182a3;font-size:12px}
-.rd-rows{margin:0;padding:0}
-.rd-row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;padding:13px 22px;border-bottom:1px solid #edf1f7}
-.rd-row:last-child{border-bottom:none}
-.rd-row:nth-child(even){background:#fbfcff}
-.rd-label{color:#7182a3;font-size:12px;line-height:1.7}
-.rd-value{margin:0;color:#14213d;font-size:13px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;white-space:pre-line}
-.rd-value.muted{color:#8491a8;font-weight:400}
-.rd-row.total{background:#edf3ff}
-.rd-row.total .rd-label{color:#3264d8;font-weight:800}
-.rd-row.total .rd-value{color:#3264d8;font-size:15px;font-weight:800}
-.rd-note{margin:0;padding:18px 22px;color:#52647b;font-size:13px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-line}
+.pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 16px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+.pg-btn:hover { text-decoration: none; }
+.pg-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pg-btn-line { color: #536682; background: #fff; border-color: #e8dfd5; }
+.pg-btn-line:hover { color: var(--brand-hover); background: var(--brand-soft); border-color: var(--brand-border); }
 
-.rd-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid #e8edf5}
-.rd-foot-note{color:#8491a8;font-size:12px}
-.rd-actions{display:flex;flex-wrap:wrap;gap:9px}
+/* pesan */
+.pg-alert { padding: 10px 14px; margin-bottom: 12px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.pg-alert.success { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.pg-alert.error   { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
 
-@media(max-width:900px){.rd-stats{grid-template-columns:1fr;gap:12px}}
-@media(max-width:760px){.rd-grid{grid-template-columns:1fr;gap:14px}.rd-card.full{grid-column:auto}.rd-title{font-size:24px}}
-@media(max-width:560px){.rd-head{display:block;padding:17px}.rd-title{font-size:22px}.rd-head .rd-btn{width:100%;margin-top:16px}.rd-row{grid-template-columns:1fr;gap:2px;padding:12px 16px}.rd-card-head{padding:14px 16px}.rd-note{padding:16px}.rd-foot{flex-direction:column;align-items:stretch}.rd-actions{display:grid;grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.rd-btn{transition:none}}
+/* ---------- Ringkasan (satu panel: kartu utama + kotak berwarna gradasi) ---------- */
+.pg-sum { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr); margin-bottom: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.08); }
+
+/* kartu utama: oranye tua -> oranye muda */
+.pg-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 14px 18px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
+.pg-main small { display: block; color: rgba(255,255,255,.88); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pg-main strong { display: block; margin-top: 3px; color: #fff; font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+.pg-sgrid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 2px; min-width: 0; background: #fff; }
+
+/* kotak status: gradasi tua (kiri) -> muda (kanan) */
+.pg-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 16px 10px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
+.pg-cell:hover { filter: brightness(1.04); }
+.pg-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
+.pg-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pg-txt { min-width: 0; text-align: center; }
+.pg-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pg-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.pg-cell.t-ok   { --g1: #2a8a58; --g2: #40a66f; }
+.pg-cell.t-warn { --g1: #c98a2a; --g2: #dda245; }
+.pg-cell.t-cyan { --g1: #2587a0; --g2: #3da5ba; }
+.pg-cell.t-info { --g1: #3a6fb5; --g2: #548bcd; }
+.pg-cell.t-bad  { --g1: #c2474a; --g2: #d96563; }
+
+/* kartu */
+.pg-card { min-width: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
+.pg-card-head { padding: 14px 20px; background: #fdfaf7; border-bottom: 1px solid var(--line); }
+.pg-card-title { margin: 0; color: #1e293b; font-size: 16px; font-weight: 800; line-height: 1.4; }
+.pg-card-sub { margin: 2px 0 0; color: #7b879b; font-size: 12.5px; line-height: 1.5; }
+
+/* peringatan */
+.pg-notice { padding: 12px 16px; margin-bottom: 14px; border: 1px solid; border-left-width: 4px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.pg-notice strong { display: block; margin-bottom: 2px; }
+.pg-notice p { margin: 0; white-space: pre-line; }
+.pg-notice.merah  { color: #721c24; background: #fdf1f2; border-color: #f5c6cb; border-left-color: #dc3545; }
+.pg-notice.kuning { color: #6b4a07; background: #fff8e1; border-color: #ffe08a; border-left-color: #f0ad4e; }
+
+/* dua kartu data */
+.pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+
+.pg-rows { margin: 0; }
+.pg-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 12px 20px; border-bottom: 1px solid #f3ece3; }
+.pg-row:last-child { border-bottom: 0; }
+.pg-label { margin: 0; color: #7b879b; font-size: 13px; }
+.pg-value { margin: 0; color: #1e293b; font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.pg-value.abu { color: #94a3b8; font-weight: 400; }
+
+.pg-row.total { background: var(--brand-soft); border-top: 1px solid var(--brand-border); border-bottom: 1px solid var(--brand-border); }
+.pg-row.total .pg-value { color: var(--brand-dark); font-size: 16px; font-weight: 800; }
+
+.pg-row.stack { grid-template-columns: 1fr; gap: 8px; }
+.pg-note { margin: 0; padding: 12px 16px; color: #334155; background: #fdfaf7; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; font-weight: 400; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .pg-sum { grid-template-columns: 1fr; }
+    .pg-main { border-right: 0; border-bottom: 2px solid #fff; }
+}
+@media (max-width: 860px) {
+    .pg-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .pg-sgrid { grid-template-columns: 1fr 1fr; }
+    .pg-cell { gap: 7px; padding: 12px 8px; }
+    .pg-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .pg-ico { width: 30px; height: 30px; }
+    .pg-ico svg { width: 15px; height: 15px; }
+    .pg-cell strong { font-size: 16px; }
+}
+@media (max-width: 480px) {
+    .pg-row { grid-template-columns: 100px minmax(0, 1fr); padding: 12px 16px; }
+}
 </style>
 @endpush
 
 @section('content')
 @php
-    $jamTampil = $booking->jam_booking ? substr((string) $booking->jam_booking, 0, 5) : '-';
+    // Tanggal dan jam (dipisah)
+    $jam = $booking->jam_booking ? substr((string) $booking->jam_booking, 0, 5) : '-';
 
-    $tanggalTampil = $booking->tanggal_booking
+    $tanggal = $booking->tanggal_booking
         ? \Illuminate\Support\Carbon::parse($booking->tanggal_booking)->format('d M Y')
         : '-';
 
+    // Status: label sama dengan tabel riwayat, warna dikelompokkan jadi 4
     $status = strtolower(trim($booking->status ?? 'menunggu'));
 
-    // Label status sama persis dengan tabel riwayat
-    $statusTampil = ucfirst($booking->status ?? 'Menunggu');
+    if ($status === 'selesai') {
+        $kelas = 'selesai';
+    } elseif (in_array($status, ['ditolak', 'dibatalkan', 'batal'])) {
+        $kelas = 'ditolak';
+    } elseif (in_array($status, ['proses', 'diproses', 'sedang dikerjakan', 'dikerjakan', 'disetujui', 'diterima'])) {
+        $kelas = 'proses';
+    } else {
+        $kelas = 'menunggu';
+    }
 
-    $statusClass = match ($status) {
-        'selesai' => 'selesai',
-        'ditolak', 'dibatalkan', 'batal' => 'ditolak',
-        'proses', 'diproses', 'sedang dikerjakan', 'dikerjakan', 'disetujui', 'diterima' => 'proses',
-        default => 'menunggu',
-    };
+    // Warna kotak status mengikuti kondisi booking
+    $warnaStatus = [
+        'selesai'  => 't-ok',
+        'ditolak'  => 't-bad',
+        'proses'   => 't-cyan',
+        'menunggu' => 't-warn',
+    ][$kelas];
 
-    $bisaDiubah = in_array($status, ['menunggu', 'pending'], true);
-
+    // Data booking (kalau kosong tampilkan "-")
     $pemesan = $booking->nama_pelanggan ?? $booking->user?->name ?? '-';
+    $servis  = $booking->service?->nama_servis ?? $booking->jenis_servis ?? '-';
+    $mekanik = $booking->mechanic?->nama_mekanik ?? 'Ditentukan admin';
 
-    $servis = $booking->service?->nama_servis ?? $booking->jenis_servis ?? '-';
-
-    $namaMekanik = $booking->mechanic?->nama_mekanik ?? 'Ditentukan admin';
-
+    // Metode pembayaran (tulisan tunai diseragamkan)
     $metode = $booking->metode_pembayaran ?: '-';
     if (in_array(strtolower($metode), ['tunai', 'tunai / bayar di kasir', 'tunai (bayar di kasir)'])) {
         $metode = 'Tunai (bayar di kasir)';
     }
 
+    // Biaya
+    $rp = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
+
     $hargaBarang = (float) ($booking->harga_barang ?? 0);
     $biayaJasa   = (float) ($booking->biaya_jasa ?? 0);
-    $totalHarga  = (float) ($booking->harga ?? 0);
+    $total       = (float) ($booking->harga ?? 0);
 
-    $rp = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
+    // Status pembayaran (pesanan yang ditolak tidak punya tagihan)
+    $lunas = $booking->isLunas();
+
+    $labelBayar = in_array($status, ['ditolak', 'dibatalkan', 'batal'])
+        ? null
+        : ($lunas ? 'Lunas' : 'Belum Lunas');
+
+    $dibayarPada = $booking->paid_at
+        ? $booking->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
+        : null;
 @endphp
 
-<div class="rd-page">
+<div class="pg">
 
-    <section class="rd-head">
-        <div>
-            <div class="rd-crumb">
-                <span>Pelanggan</span>
-                <span aria-hidden="true">/</span>
-                <a href="{{ route('booking.index') }}">Riwayat Booking</a>
-                <span aria-hidden="true">/</span>
-                <span>Detail</span>
-            </div>
-            <h1 class="rd-title">Detail Pesanan</h1>
-            <p class="rd-desc">Informasi lengkap booking servis motor kamu.</p>
-        </div>
+    {{-- Baris atas --}}
+    <div class="pg-top">
+        <a href="{{ route('booking.index') }}" class="pg-btn pg-btn-line">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Kembali ke Riwayat
+        </a>
+        <p>Rincian lengkap booking servis kamu, mulai dari jadwal, layanan, hingga status pembayaran.</p>
+    </div>
 
-        <a href="{{ route('booking.index') }}" class="rd-btn">← Kembali ke Riwayat</a>
-    </section>
+    {{-- Pesan dari server --}}
+    @if (session('success'))
+        <div class="pg-alert success">{{ session('success') }}</div>
+    @endif
 
+    @if (session('error'))
+        <div class="pg-alert error">{{ session('error') }}</div>
+    @endif
+
+    {{-- Alasan penolakan --}}
     @if ($status === 'ditolak')
-        <div class="rd-alert rd-reject">
-            <strong>Pesanan kamu ditolak</strong>
+        <div class="pg-notice merah">
+            <strong>Booking tidak dapat diproses</strong>
             <p>{{ $booking->alasan_penolakan ?: 'Admin tidak mencantumkan alasan penolakan.' }}</p>
-            <small>Kamu bisa membuat booking baru dengan jadwal lain lewat menu Booking.</small>
         </div>
     @endif
 
-    <section class="rd-stats">
-        <article class="rd-stat">
-            <div class="rd-stat-label">Status</div>
-            <div class="rd-stat-value">
-                <span class="rd-status {{ $statusClass }}">{{ $statusTampil }}</span>
+    {{-- Pengingat bayar: servis sudah selesai tapi belum lunas --}}
+    @if ($status === 'selesai' && ! $lunas)
+        <div class="pg-notice kuning">
+            <strong>Menunggu pembayaran</strong>
+            <p>Servis motor kamu sudah selesai. Silakan lakukan pembayaran sebesar {{ $rp($total) }} langsung di Bengkel Royal Motor.</p>
+        </div>
+    @endif
+
+    {{-- Ringkasan: total biaya, status, tanggal, jam, pembayaran --}}
+    <section class="pg-sum">
+
+        <div class="pg-main">
+            <small>Total Biaya</small>
+            <strong>{{ $rp($total) }}</strong>
+        </div>
+
+        <div class="pg-sgrid" style="--n: {{ $labelBayar ? 4 : 3 }}">
+
+            <div class="pg-cell {{ $warnaStatus }}">
+                <div class="pg-ico">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="pg-txt">
+                    <small>Status</small>
+                    <strong>{{ ucfirst($status) }}</strong>
+                </div>
             </div>
-        </article>
 
-        <article class="rd-stat">
-            <div class="rd-stat-label">Jadwal</div>
-            <div class="rd-stat-value">{{ $tanggalTampil }}</div>
-            <div class="rd-stat-sub">{{ $jamTampil !== '-' ? $jamTampil . ' WIB' : '-' }}</div>
-        </article>
+            <div class="pg-cell t-info">
+                <div class="pg-ico">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="pg-txt">
+                    <small>Tanggal</small>
+                    <strong>{{ $tanggal }}</strong>
+                </div>
+            </div>
 
-        <article class="rd-stat">
-            <div class="rd-stat-label">Total Biaya</div>
-            <div class="rd-stat-value green">{{ $rp($totalHarga) }}</div>
-            <div class="rd-stat-sub">{{ $metode }}</div>
-        </article>
+            <div class="pg-cell t-info">
+                <div class="pg-ico">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="pg-txt">
+                    <small>Jam</small>
+                    <strong>{{ $jam !== '-' ? $jam . ' WIB' : '-' }}</strong>
+                </div>
+            </div>
+
+            @if ($labelBayar)
+                <div class="pg-cell {{ $lunas ? 't-ok' : 't-warn' }}">
+                    <div class="pg-ico">
+                        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <div class="pg-txt">
+                        <small>Pembayaran</small>
+                        <strong>{{ $labelBayar }}</strong>
+                    </div>
+                </div>
+            @endif
+
+        </div>
     </section>
 
-    <div class="rd-grid">
+    <div class="pg-grid">
 
-        <section class="rd-card">
-            <div class="rd-card-head">
-                <h3 class="rd-card-title">Data Pemesan</h3>
-                <div class="rd-card-sub">Informasi pemesan servis</div>
+        {{-- Pemesan, kendaraan, dan keluhan --}}
+        <section class="pg-card">
+            <div class="pg-card-head">
+                <h3 class="pg-card-title">Pemesan &amp; Kendaraan</h3>
+                <p class="pg-card-sub">Data pemesan dan motor yang akan diservis.</p>
             </div>
-            <dl class="rd-rows">
-                <div class="rd-row">
-                    <dt class="rd-label">Pemesan</dt>
-                    <dd class="rd-value">{{ $pemesan }}</dd>
+
+            <dl class="pg-rows">
+                <div class="pg-row">
+                    <dt class="pg-label">Pemesan</dt>
+                    <dd class="pg-value">{{ $pemesan }}</dd>
                 </div>
-                <div class="rd-row">
-                    <dt class="rd-label">No. HP</dt>
-                    <dd class="rd-value">{{ $booking->no_hp ?: '-' }}</dd>
+                <div class="pg-row">
+                    <dt class="pg-label">No. HP</dt>
+                    <dd class="pg-value">{{ $booking->no_hp ?: '-' }}</dd>
                 </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Email</dt>
-                    <dd class="rd-value {{ empty($booking->email_pelanggan) ? 'muted' : '' }}">
-                        {{ $booking->email_pelanggan ?: 'Email tidak dicantumkan' }}
+                <div class="pg-row">
+                    <dt class="pg-label">Motor</dt>
+                    <dd class="pg-value">{{ $booking->nama_motor ?: '-' }}</dd>
+                </div>
+                <div class="pg-row stack">
+                    <dt class="pg-label">Keluhan / Catatan Servis</dt>
+                    <dd class="pg-value">
+                        <p class="pg-note">{{ $booking->keluhan ?: 'Tidak ada keluhan yang dicantumkan.' }}</p>
                     </dd>
                 </div>
             </dl>
         </section>
 
-        <section class="rd-card">
-            <div class="rd-card-head">
-                <h3 class="rd-card-title">Kendaraan</h3>
-                <div class="rd-card-sub">Motor yang akan diservis</div>
+        {{-- Layanan dan rincian biaya --}}
+        <section class="pg-card">
+            <div class="pg-card-head">
+                <h3 class="pg-card-title">Layanan &amp; Biaya</h3>
+                <p class="pg-card-sub">Layanan yang dipilih beserta rincian biayanya.</p>
             </div>
-            <dl class="rd-rows">
-                <div class="rd-row">
-                    <dt class="rd-label">Nama / Tipe Motor</dt>
-                    <dd class="rd-value">{{ $booking->nama_motor ?: '-' }}</dd>
+
+            <dl class="pg-rows">
+                <div class="pg-row">
+                    <dt class="pg-label">Layanan</dt>
+                    <dd class="pg-value">{{ $servis }}</dd>
                 </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Nomor Polisi</dt>
-                    <dd class="rd-value">{{ $booking->plat_nomor ?: '-' }}</dd>
+                <div class="pg-row">
+                    <dt class="pg-label">Mekanik</dt>
+                    <dd class="pg-value {{ $mekanik === 'Ditentukan admin' ? 'abu' : '' }}">{{ $mekanik }}</dd>
                 </div>
+                <div class="pg-row">
+                    <dt class="pg-label">Harga Barang</dt>
+                    <dd class="pg-value">{{ $rp($hargaBarang) }}</dd>
+                </div>
+                <div class="pg-row">
+                    <dt class="pg-label">Biaya Jasa</dt>
+                    <dd class="pg-value">{{ $rp($biayaJasa) }}</dd>
+                </div>
+                <div class="pg-row total">
+                    <dt class="pg-label">Total</dt>
+                    <dd class="pg-value">{{ $rp($total) }}</dd>
+                </div>
+
+                {{-- Metode dan waktu pembayaran --}}
+                @if ($labelBayar)
+                    <div class="pg-row">
+                        <dt class="pg-label">Metode</dt>
+                        <dd class="pg-value">{{ $metode }}</dd>
+                    </div>
+                @endif
+
+                @if ($lunas && $dibayarPada)
+                    <div class="pg-row">
+                        <dt class="pg-label">Dibayar</dt>
+                        <dd class="pg-value">{{ $dibayarPada }}</dd>
+                    </div>
+                @endif
             </dl>
         </section>
 
-        <section class="rd-card">
-            <div class="rd-card-head">
-                <h3 class="rd-card-title">Layanan & Jadwal</h3>
-                <div class="rd-card-sub">Jenis servis dan waktu booking</div>
-            </div>
-            <dl class="rd-rows">
-                <div class="rd-row">
-                    <dt class="rd-label">Layanan Servis</dt>
-                    <dd class="rd-value">{{ $servis }}</dd>
-                </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Tanggal</dt>
-                    <dd class="rd-value">{{ $tanggalTampil }}</dd>
-                </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Jam</dt>
-                    <dd class="rd-value">{{ $jamTampil !== '-' ? $jamTampil . ' WIB' : '-' }}</dd>
-                </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Mekanik</dt>
-                    <dd class="rd-value {{ $namaMekanik === 'Ditentukan admin' ? 'muted' : '' }}">{{ $namaMekanik }}</dd>
-                </div>
-            </dl>
-        </section>
-
-        <section class="rd-card">
-            <div class="rd-card-head">
-                <h3 class="rd-card-title">Rincian Biaya & Pembayaran</h3>
-                <div class="rd-card-sub">Sesuai data pada tabel riwayat</div>
-            </div>
-            <dl class="rd-rows">
-                <div class="rd-row">
-                    <dt class="rd-label">Harga Barang</dt>
-                    <dd class="rd-value">{{ $rp($hargaBarang) }}</dd>
-                </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Biaya Jasa</dt>
-                    <dd class="rd-value">{{ $rp($biayaJasa) }}</dd>
-                </div>
-                <div class="rd-row total">
-                    <dt class="rd-label">Total Biaya</dt>
-                    <dd class="rd-value">{{ $rp($totalHarga) }}</dd>
-                </div>
-                <div class="rd-row">
-                    <dt class="rd-label">Pembayaran</dt>
-                    <dd class="rd-value">{{ $metode }}</dd>
-                </div>
-            </dl>
-        </section>
-
-        <section class="rd-card full">
-            <div class="rd-card-head">
-                <h3 class="rd-card-title">Keluhan / Catatan Servis</h3>
-                <div class="rd-card-sub">Keluhan yang disampaikan saat booking</div>
-            </div>
-            <p class="rd-note">{{ $booking->keluhan ?: 'Tidak ada keluhan yang ditambahkan.' }}</p>
-        </section>
-
-    </div>
-
-    <div class="rd-foot">
-        <span class="rd-foot-note">Pastikan data booking kamu sudah sesuai.</span>
-
-        <div class="rd-actions">
-            <a href="{{ route('booking.index') }}" class="rd-btn">Kembali ke Riwayat</a>
-
-            @if ($bisaDiubah)
-                <a href="{{ route('booking.edit', $booking->id) }}" class="rd-btn rd-btn-primary">Edit Pesanan</a>
-            @endif
-        </div>
     </div>
 
 </div>

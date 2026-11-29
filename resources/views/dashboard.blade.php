@@ -4,750 +4,566 @@
 
 @push('styles')
 <style>
-    .dashboard-content {
-        width: 100%;
-        max-width: 1500px;
-        margin: 0 auto;
-        padding-bottom: 30px;
-        color: #14213d;
-        box-sizing: border-box;
-    }
-
-    .dashboard-content *,
-    .dashboard-content *::before,
-    .dashboard-content *::after {
-        box-sizing: border-box;
-    }
-
-    /* HEADER DASHBOARD */
-    .page-heading {
-        position: relative;
-        overflow: hidden;
-        margin-bottom: 30px;
-        padding: 23px 25px;
-        background: #fff;
-        border: 1px solid #dce5f1;
-        border-left: 4px solid #3264d8;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(39, 61, 99, .035);
-        animation: headingAppear .45s ease both;
-    }
-
-    .heading-text {
-        min-width: 0;
-        max-width: 850px;
-    }
-
-    .breadcrumb {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 9px;
-        margin-bottom: 18px;
-        color: #7182a3;
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .breadcrumb span:last-child {
-        color: #3264d8;
-        font-weight: 700;
-    }
-
-    .heading-greeting {
-        display: inline-block;
-        margin: 0 0 9px;
-        color: #3264d8;
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1.6;
-    }
-
-    .page-title {
-        margin: 0;
-        color: #14213d;
-        font-size: 27px;
-        font-weight: 800;
-        line-height: 1.35;
-        letter-spacing: -.45px;
-        overflow-wrap: anywhere;
-    }
-
-    .page-description {
-        max-width: 650px;
-        margin: 9px 0 0;
-        color: #7182a3;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    /* JUDUL INFORMASI BENGKEL */
-    .workshop-section-heading {
-        margin: 0 0 17px;
-    }
-
-    .workshop-section-heading h2 {
-        margin: 0;
-        color: #14213d;
-        font-size: 21px;
-        font-weight: 800;
-        line-height: 1.5;
-    }
-
-    .workshop-section-heading p {
-        max-width: 700px;
-        margin: 5px 0 0;
-        color: #7182a3;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    /* PANEL INFORMASI */
-    .dashboard-info {
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid #dce5f1;
-        border-radius: 12px;
-        box-shadow: 0 3px 12px rgba(39, 61, 99, .035);
-        animation: headingAppear .5s ease both;
-    }
-
-    /* DUA FOTO BENGKEL TANPA TEKS */
-    .workshop-photo-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-        padding: 18px;
-    }
-
-    .workshop-photo-card {
-        min-width: 0;
-        overflow: hidden;
-        background: #f0f4f9;
-        border: 1px solid #e3eaf4;
-        border-radius: 9px;
-        transition: border-color .2s ease, box-shadow .2s ease;
-    }
-
-    .workshop-photo-card:hover {
-        border-color: #c7d7f6;
-        box-shadow: 0 5px 15px rgba(39, 61, 99, .07);
-    }
-
-    .workshop-photo-frame {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        background: #f0f4f9;
-    }
-
-    .workshop-photo {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        transition: transform .35s ease;
-    }
-
-    .workshop-photo-card:hover .workshop-photo {
-        transform: scale(1.025);
-    }
-
-    .workshop-photo-placeholder {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        gap: 8px;
-        padding: 15px;
-        color: #8190a8;
-        font-size: 13px;
-        line-height: 1.7;
-        text-align: center;
-    }
-
-    .workshop-photo-placeholder svg {
-        width: 30px;
-        height: 30px;
-        opacity: .7;
-    }
-
-    /* DETAIL INFORMASI */
-    .info-details {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-top: 1px solid #e8edf5;
-        background: #fbfcff;
-    }
-
-    .info-detail {
-        min-width: 0;
-        padding: 20px;
-    }
-
-    .info-detail + .info-detail {
-        border-left: 1px solid #e8edf5;
-    }
-
-    .info-detail-title {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        margin: 0 0 15px;
-        color: #14213d;
-        font-size: 14px;
-        font-weight: 750;
-        line-height: 1.6;
-    }
-
-    .info-detail-title svg {
-        flex: 0 0 19px;
-        width: 19px;
-        height: 19px;
-        color: #3568ce;
-    }
-
-    .dashboard-info-desc {
-        color: #60708a;
-        font-size: 13px;
-        line-height: 1.9;
-        overflow-wrap: anywhere;
-        white-space: pre-line;
-    }
-
-    .dashboard-info-list {
-        display: grid;
-        gap: 12px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .dashboard-info-list li {
-        padding-bottom: 12px;
-        border-bottom: 1px solid #edf1f7;
-        color: #60708a;
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-    }
-
-    .dashboard-info-list li:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .dashboard-info-list strong,
-    .booking-step strong {
-        color: #14213d;
-        font-weight: 700;
-    }
-
-    /* STATUS OPERASIONAL */
-    .operational-status {
-        display: inline-flex;
-        align-items: center;
-        padding: 6px 10px;
-        margin-bottom: 14px;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 750;
-    }
-
-    .operational-status.open {
-        color: #0f7a4d;
-        background: #e4f7ec;
-    }
-
-    .operational-status.closed {
-        color: #c4253f;
-        background: #ffe9ec;
-    }
-
-    .operational-status.unknown {
-        color: #946200;
-        background: #fff2d7;
-    }
-
-    /* INFORMASI BOOKING */
-    .booking-intro {
-        margin: 0 0 16px;
-        color: #60708a;
-        font-size: 13px;
-        line-height: 1.9;
-    }
-
-    .booking-steps {
-        display: grid;
-        gap: 15px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .booking-step {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        color: #60708a;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    .booking-step-number {
-        display: flex;
-        flex: 0 0 27px;
-        width: 27px;
-        height: 27px;
-        align-items: center;
-        justify-content: center;
-        border-radius: 7px;
-        background: #eaf0ff;
-        color: #3264d8;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .booking-step-content {
-        min-width: 0;
-    }
-
-    .booking-step-content strong {
-        display: block;
-        margin-bottom: 2px;
-    }
-
-    /* PENGUMUMAN */
-    .dashboard-announcement {
-        padding: 13px 0;
-        border-bottom: 1px solid #edf1f7;
-    }
-
-    .dashboard-announcement:first-child {
-        padding-top: 0;
-    }
-
-    .dashboard-announcement:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .dashboard-announcement h4 {
-        margin: 0 0 5px;
-        color: #14213d;
-        font-size: 13px;
-        font-weight: 750;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .dashboard-announcement time {
-        display: block;
-        margin-bottom: 7px;
-        color: #8491a8;
-        font-size: 11px;
-    }
-
-    .dashboard-announcement p {
-        margin: 0;
-        color: #60708a;
-        font-size: 13px;
-        line-height: 1.8;
-        overflow-wrap: anywhere;
-        white-space: pre-line;
-    }
-
-    .dashboard-info-empty {
-        margin: 0;
-        color: #8995a9;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    /* ANIMASI RINGAN */
-    @keyframes headingAppear {
-        from {
-            opacity: 0;
-            transform: translateY(7px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* TABLET */
-    @media (max-width: 1050px) {
-        .info-details {
-            grid-template-columns: 1fr;
-        }
-
-        .info-detail + .info-detail {
-            border-top: 1px solid #e8edf5;
-            border-left: none;
-        }
-
-        .info-detail {
-            padding: 19px 20px;
-        }
-    }
-
-    /* HP */
-    @media (max-width: 700px) {
-        .dashboard-content {
-            padding-bottom: 22px;
-        }
-
-        .page-heading {
-            padding: 18px;
-            margin-bottom: 25px;
-            border-radius: 9px;
-        }
-
-        .breadcrumb {
-            gap: 7px;
-            margin-bottom: 14px;
-            font-size: 11px;
-        }
-
-        .heading-greeting {
-            margin-bottom: 7px;
-            font-size: 12px;
-        }
-
-        .page-title {
-            font-size: 23px;
-            line-height: 1.4;
-        }
-
-        .page-description {
-            margin-top: 8px;
-            font-size: 12px;
-            line-height: 1.8;
-        }
-
-        .workshop-section-heading {
-            margin-bottom: 13px;
-        }
-
-        .workshop-section-heading h2 {
-            font-size: 19px;
-        }
-
-        .workshop-section-heading p {
-            font-size: 12px;
-        }
-
-        .workshop-photo-grid {
-            grid-template-columns: 1fr;
-            gap: 14px;
-            padding: 13px;
-        }
-
-        .info-detail {
-            padding: 17px;
-        }
-    }
-
-    @media (max-width: 380px) {
-        .page-heading {
-            padding: 15px;
-        }
-
-        .page-title {
-            font-size: 21px;
-        }
-
-        .workshop-photo-grid {
-            padding: 10px;
-        }
-
-        .info-detail {
-            padding: 15px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .page-heading,
-        .dashboard-info {
-            animation: none;
-        }
-
-        .workshop-photo,
-        .workshop-photo-card {
-            transition: none;
-        }
-    }
+.cd-page, .cd-page * { box-sizing: border-box; }
+.cd-page {
+    --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
+    --brand-soft: #fef5ec; --brand-border: #f7d8bb; --brand-ring: rgba(224,127,46,.16);
+    --line: #ebe3da;
+    width: 100%; max-width: 1500px; margin: auto; padding-bottom: 24px; color: #1e293b; font-family: inherit;
+}
+.cd-page [hidden] { display: none !important; }
+
+/* ---------- Header oranye ---------- */
+.hx {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px; color: #fff; overflow: hidden;
+    background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%);
+}
+.hx.solo { margin-bottom: 14px; border-radius: 14px; box-shadow: 0 8px 26px rgba(120,70,20,.12); }
+.hx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.7), rgba(255,255,255,.1)); }
+.hx::before { content: ""; position: absolute; right: -40px; top: -60px; width: 170px; height: 170px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; box-shadow: 0 0 0 26px rgba(255,255,255,.05); pointer-events: none; }
+.hx-main { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.hx-icon { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.hx-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hx-eyebrow { display: block; margin-bottom: 1px; color: rgba(255,255,255,.9); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.hx-title { margin: 0; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+.hx-sub { margin: 2px 0 0; color: rgba(255,255,255,.92); font-size: 12.5px; line-height: 1.5; }
+.hx-side { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.hx-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32); border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.hx-chip svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+.cd-hero-top, .cd-panel-header, .cd-bk { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.cd-status, .cd-st {
+    display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid transparent;
+    border-radius: 99px; font-weight: 700; white-space: nowrap;
+}
+.cd-status { padding: 5px 12px; font-size: 11.5px; }
+.cd-status::before, .cd-st::before { content: ""; width: 7px; height: 7px; margin-right: 7px; background: currentColor; border-radius: 50%; }
+.open { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.closed { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
+.unknown { color: #856404; background: #fff3cd; border-color: #ffeeba; }
+
+/* Susunan utama */
+.cd-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 16px; align-items: start; }
+.cd-grid.no-foto { grid-template-columns: 1fr; }
+.cd-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cd-panel { width: 100%; min-width: 0; margin: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
+
+/* Judul panel: latar oranye transparan, bukan putih polos */
+.cd-panel-header {
+    padding: 13px 16px;
+    background: linear-gradient(90deg, rgba(224,127,46,.17) 0%, rgba(224,127,46,.07) 60%, rgba(224,127,46,.02) 100%);
+    border-bottom: 1px solid var(--brand-border);
+}
+.cd-panel-title { color: var(--brand-dark); font-size: 15px; font-weight: 800; letter-spacing: -.005em; }
+.cd-panel-tag { padding: 4px 10px; color: var(--brand-dark); background: rgba(255,255,255,.75); border: 1px solid var(--brand-border); border-radius: 99px; font-size: 11px; font-weight: 600; }
+.cd-panel-end { display: flex; align-items: center; gap: 12px; }
+.cd-empty { padding: 24px 15px; color: #6c757d; text-align: center; font-size: 13px; line-height: 1.6; }
+
+/* Accordion */
+.cd-page details > summary { list-style: none; cursor: pointer; user-select: none; }
+.cd-page details > summary::-webkit-details-marker { display: none; }
+.cd-page details > summary:hover { background: linear-gradient(90deg, rgba(224,127,46,.24) 0%, rgba(224,127,46,.1) 60%, rgba(224,127,46,.03) 100%); }
+.cd-page details:not([open]) > summary { border-bottom: 0; }
+.cd-chev { width: 8px; height: 8px; margin: -4px 4px 0 0; border-right: 2px solid var(--brand-dark); border-bottom: 2px solid var(--brand-dark); transform: rotate(45deg); transition: transform .2s; }
+.cd-page details[open] > summary .cd-chev { margin-top: 4px; transform: rotate(-135deg); }
+
+/* Foto bengkel */
+.cd-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 14px; }
+.cd-gallery.is-single { grid-template-columns: 1fr; }
+.cd-photo { position: relative; display: block; width: 100%; height: 170px; padding: 0; overflow: hidden; background: #f1f4f8; border: 1px solid #f0e8de; border-radius: 9px; cursor: zoom-in; }
+.cd-gallery.is-single .cd-photo { height: 210px; }
+.cd-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.cd-photo:hover img { transform: scale(1.055); }
+.cd-photo::after { content: "Perbesar foto"; position: absolute; right: 9px; bottom: 9px; padding: 5px 9px; color: #fff; background: rgba(15,23,42,.72); border-radius: 6px; font-size: 10px; opacity: 0; transition: .2s; }
+.cd-photo:hover::after { opacity: 1; }
+
+/* Lightbox */
+.cd-lightbox { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 55px 24px 24px; background: rgba(5,12,25,.92); opacity: 0; visibility: hidden; pointer-events: none; transition: .25s; }
+.cd-lightbox.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+.cd-lightbox-content { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.cd-lightbox-image { max-width: min(1100px,94vw); max-height: 88vh; object-fit: contain; border-radius: 8px; box-shadow: 0 15px 55px rgba(0,0,0,.45); }
+.cd-lightbox-close { position: absolute; top: -42px; right: 0; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25); border-radius: 50%; font-size: 24px; cursor: pointer; }
+.cd-lightbox-hint { position: absolute; top: -34px; left: 0; color: rgba(255,255,255,.72); font-size: 11px; }
+
+/* Pengumuman */
+.cd-ann { padding: 13px 16px; }
+.cd-ann + .cd-ann { border-top: 1px solid #f3ece3; }
+.cd-ann-list:not(.show-all) .cd-ann.is-extra { display: none; }
+.cd-ann-date { color: #94a3b8; font-size: 11px; font-weight: 600; }
+.cd-ann-title { margin: 2px 0 4px; color: #1e293b; font-size: 14px; font-weight: 700; }
+.cd-ann-text { display: -webkit-box; margin: 0; overflow: hidden; color: #64748b; font-size: 12.5px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.cd-ann.is-open .cd-ann-text { display: block; -webkit-line-clamp: unset; }
+.cd-ann-more { margin-top: 4px; padding: 2px 0; color: var(--brand-hover); background: none; border: 0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cd-ann-all { display: block; width: calc(100% - 32px); min-height: 38px; margin: 2px 16px 14px; color: var(--brand-hover); background: #fff; border: 1px solid var(--brand-border); border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cd-ann-all:hover { background: var(--brand-soft); }
+
+/* Booking terakhir */
+.cd-bk { padding: 12px 16px; }
+.cd-bk + .cd-bk { border-top: 1px solid #f3ece3; }
+.cd-bk-main { flex: 1; min-width: 0; }
+.cd-bk-name { color: #1e293b; font-size: 14px; font-weight: 700; }
+.cd-bk-meta { margin-top: 2px; color: #64748b; font-size: 12px; line-height: 1.5; }
+.cd-st { padding: 3px 9px; font-size: 11px; }
+.cd-st::before { width: 6px; height: 6px; margin-right: 5px; }
+.waiting { color: #856404; background: #fff3cd; border-color: #ffeeba; }
+.process { color: #0c5460; background: #d1ecf1; border-color: #bee5eb; }
+.done { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.cancel { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
+
+/* ---------- Tips perawatan ---------- */
+.cd-tip-group { margin: 6px 16px 0; padding: 6px 0 2px; color: var(--brand-dark); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--brand-border); }
+.cd-tip-group:first-of-type { margin-top: 12px; }
+.cd-tips { margin: 0; padding: 6px 16px 10px; list-style: none; }
+.cd-tip { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; }
+.cd-tip + .cd-tip { border-top: 1px dashed #efe4d6; }
+.cd-tip-ic { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 8px; }
+.cd-tip-ic svg { width: 16px; height: 16px; stroke: var(--brand-dark); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cd-tip strong { display: block; color: #1e293b; font-size: 13px; line-height: 1.4; }
+.cd-tip span { display: block; margin-top: 1px; color: #64748b; font-size: 12px; line-height: 1.55; }
+
+/* Panduan booking */
+.cd-guide { margin-top: 16px; }
+.cd-guide-intro { margin: 0; padding: 12px 16px 0; color: #64748b; font-size: 12.5px; line-height: 1.6; }
+.cd-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin: 16px 0 0; padding: 0 16px 16px; list-style: none; }
+.cd-step { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 15px; background: #fff; border: 1px solid #f0e8de; border-radius: 10px; transition: .2s; }
+.cd-step:hover { border-color: var(--brand-border); box-shadow: 0 3px 10px rgba(224,127,46,.1); }
+.cd-step > div { flex: 1; min-width: 0; }
+.cd-step strong { display: block; margin-bottom: 6px; color: #1e293b; font-size: 13px; line-height: 1.5; }
+.cd-step-desc { display: block; color: #64748b; font-size: 12px; line-height: 1.7; }
+.cd-step-no { display: flex; flex: 0 0 27px; align-items: center; justify-content: center; width: 27px; height: 27px; color: #fff; background: var(--brand); border-radius: 8px; font-size: 11px; font-weight: 700; }
+
+@media (max-width: 900px) {
+    .hx { flex-direction: column; align-items: flex-start; padding: 16px 18px; }
+    .hx-side { justify-content: flex-start; }
+    .cd-grid { grid-template-columns: 1fr; }
+    .cd-steps { grid-template-columns: 1fr; }
+}
 </style>
 @endpush
 
 @section('content')
+@php
+    $namaPelanggan = auth()->user()->name ?? 'Pelanggan';
+    $informasiBengkel = $informasiBengkel ?? null;
 
-<div class="dashboard-content">
+    $namaBengkel = $informasiBengkel?->nama_bengkel ?? 'Bengkel Royal Motor';
 
-    @php
-        $bookings = $bookings ?? collect();
+    $jamOperasional = $jamOperasional
+        ?? (($informasiBengkel?->jam_buka && $informasiBengkel?->jam_tutup)
+            ? $informasiBengkel->jam_buka . ' - ' . $informasiBengkel->jam_tutup . ' WIB'
+            : '13.00 - 22.00 WIB');
 
-        $totalBooking = $bookings->count();
+    $statusOperasional = strtolower(trim(
+        $statusOperasional ?? $informasiBengkel?->status_operasional ?? 'belum diatur'
+    ));
 
-        $totalProses = $bookings->filter(function ($booking) {
-            return in_array(strtolower($booking->status ?? ''), [
-                'proses',
-                'diproses',
-                'sedang dikerjakan',
-                'dikerjakan',
-                'disetujui',
-                'diterima'
-            ]);
-        })->count();
+    [$kelasStatus, $teksStatus] = match ($statusOperasional) {
+        'buka' => ['open', 'Sedang Buka'],
+        'tutup' => ['closed', 'Sedang Tutup'],
+        'libur' => ['closed', 'Sedang Libur'],
+        default => ['unknown', 'Belum Diatur'],
+    };
 
-        $totalSelesai = $bookings->filter(function ($booking) {
-            return strtolower($booking->status ?? '') === 'selesai';
-        })->count();
+    $urutanHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    $hariOperasional = trim((string) ($informasiBengkel?->hari_operasional ?? ''), ' ,');
+    $hariOperasional = $hariOperasional ?: 'Senin–Minggu';
 
-        $namaPelanggan = auth()->user()->name ?? 'Pelanggan';
+    $daftarHari = collect(preg_split('/\s*[,;]\s*/u', $hariOperasional, -1, PREG_SPLIT_NO_EMPTY));
+    $idxHari = $daftarHari->map(fn ($h) => array_search(ucfirst(mb_strtolower(trim($h))), $urutanHari, true));
+    $hariTampil = $hariOperasional;
 
-        $informasiBengkel = $informasiBengkel ?? null;
+    if ($daftarHari->isNotEmpty() && ! $idxHari->contains(fn ($v) => $v === false)) {
+        $idxHari = $idxHari->values();
+        $berurutan = $idxHari->every(fn ($v, $k) => $k === 0 || $v === $idxHari[$k - 1] + 1);
 
-        $namaBengkel = $informasiBengkel?->nama_bengkel
-            ?? 'Bengkel Royal Motor';
-
-        $jamOperasional = $jamOperasional
-            ?? (($informasiBengkel?->jam_buka && $informasiBengkel?->jam_tutup)
-                ? $informasiBengkel->jam_buka . ' - ' . $informasiBengkel->jam_tutup . ' WIB'
-                : '13.00 - 22.00 WIB');
-
-        $statusOperasional = $statusOperasional
-            ?? $informasiBengkel?->status_operasional
-            ?? 'belum diatur';
-
-        $hariOperasional = trim(
-            (string) ($informasiBengkel?->hari_operasional ?? ''),
-            " ,"
-        );
-
-        if ($hariOperasional === '') {
-            $hariOperasional = 'Senin–Minggu';
+        if ($daftarHari->count() === 7) {
+            $hariTampil = 'Setiap hari';
+        } elseif ($daftarHari->count() >= 3 && $berurutan) {
+            $hariTampil = $urutanHari[$idxHari->first()] . ' – ' . $urutanHari[$idxHari->last()];
         }
+    }
 
-        $pengumuman = $pengumuman ?? collect();
+    $bookings = collect($bookings ?? []);
+    $bookingTerakhir = $bookings->sortByDesc(function ($b) {
+        $tanggal = $b->tanggal_booking
+            ? \Carbon\Carbon::parse($b->tanggal_booking)->format('Y-m-d')
+            : '';
 
-        $fotoBengkel1 = $informasiBengkel?->foto_1;
-        $fotoBengkel2 = $informasiBengkel?->foto_2;
-    @endphp
+        return $tanggal . ' ' . str_replace(',', ':', (string) ($b->jam_booking ?? ''));
+    })->take(3)->values();
 
-    {{-- HEADER DASHBOARD --}}
-    <section class="page-heading">
-        <div class="heading-text">
+    $kelasBooking = fn ($status) => match (strtolower(trim((string) $status))) {
+        'selesai' => 'done',
+        'disetujui', 'diterima', 'proses', 'diproses', 'sedang dikerjakan', 'dikerjakan' => 'process',
+        'ditolak', 'dibatalkan', 'batal' => 'cancel',
+        default => 'waiting',
+    };
 
-            <div class="breadcrumb">
-                <span>Pelanggan</span>
-                <span aria-hidden="true">/</span>
-                <span>Dashboard</span>
+    $fotoList = collect([$informasiBengkel?->foto_1, $informasiBengkel?->foto_2])
+        ->filter()
+        ->values();
+@endphp
+
+<div class="cd-page">
+
+    {{-- Header --}}
+    <section class="hx solo">
+        <div class="hx-main">
+            <div class="hx-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
             </div>
+            <div>
+                <span class="hx-eyebrow">Selamat datang</span>
+                <h1 class="hx-title">{{ $namaPelanggan }}!</h1>
+                <p class="hx-sub">{{ $namaBengkel }} siap melayani servis motor kamu.</p>
+            </div>
+        </div>
 
-            <p class="heading-greeting">
-                Selamat datang kembali, {{ $namaPelanggan }}!
-            </p>
-
-            <h1 class="page-title">Dashboard Pelanggan</h1>
-
-            <p class="page-description">
-                Lihat profil Bengkel Royal Motor, cek jam operasional,
-                pelajari cara booking servis, dan baca pengumuman terbaru di sini.
-            </p>
-
+        <div class="hx-side">
+            <span class="cd-status {{ $kelasStatus }}">{{ $teksStatus }}</span>
+            <span class="hx-chip">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {{ $jamOperasional }}
+            </span>
+            <span class="hx-chip">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                {{ $hariTampil }}
+            </span>
         </div>
     </section>
 
-    {{-- JUDUL INFORMASI BENGKEL --}}
-    <section class="workshop-section-heading">
-        <h2>Informasi Bengkel</h2>
-        <p>
-            Kenali profil bengkel, lihat informasi layanan,
-            cek jam operasional, dan dapatkan panduan booking servis.
-        </p>
-    </section>
+    <div class="cd-grid {{ $fotoList->isEmpty() ? 'no-foto' : '' }}">
 
-    {{-- PANEL INFORMASI BENGKEL --}}
-    <div class="dashboard-info">
+        @if ($fotoList->isNotEmpty())
+            <div class="cd-col">
+                <section class="cd-panel">
+                    <div class="cd-panel-header">
+                        <span class="cd-panel-title">Galeri Bengkel</span>
+                    </div>
 
-        {{-- FOTO BENGKEL TANPA JUDUL DAN DESKRIPSI --}}
-        <div class="workshop-photo-grid">
+                    <div class="cd-gallery {{ $fotoList->count() === 1 ? 'is-single' : '' }}">
+                        @foreach ($fotoList as $foto)
+                            <button type="button" class="cd-photo" data-full-image="{{ asset($foto) }}" aria-label="Perbesar foto {{ $namaBengkel }}">
+                                <img src="{{ asset($foto) }}" alt="Foto {{ $namaBengkel }}" loading="lazy">
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+            </div>
+        @endif
 
-            {{-- FOTO PROFIL BENGKEL --}}
-            <article class="workshop-photo-card">
-                <div class="workshop-photo-frame">
-                    @if($fotoBengkel1)
-                        <img
-                            src="{{ asset($fotoBengkel1) }}"
-                            alt="Foto {{ $namaBengkel }}"
-                            class="workshop-photo"
-                            loading="lazy"
-                        >
-                    @else
-                        <div class="workshop-photo-placeholder">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="1.6"
-                                 aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                <circle cx="8.5" cy="8.5" r="1.5"/>
-                                <path d="m21 15-5-5L5 21"/>
-                            </svg>
-                            Foto profil bengkel belum ditambahkan.
-                        </div>
-                    @endif
-                </div>
-            </article>
+        <div class="cd-col">
 
-            {{-- FOTO AKTIVITAS SERVIS --}}
-            <article class="workshop-photo-card">
-                <div class="workshop-photo-frame">
-                    @if($fotoBengkel2)
-                        <img
-                            src="{{ asset($fotoBengkel2) }}"
-                            alt="Aktivitas servis di {{ $namaBengkel }}"
-                            class="workshop-photo"
-                            loading="lazy"
-                        >
-                    @else
-                        <div class="workshop-photo-placeholder">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="1.6"
-                                 aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                <circle cx="8.5" cy="8.5" r="1.5"/>
-                                <path d="m21 15-5-5L5 21"/>
-                            </svg>
-                            Foto aktivitas servis belum ditambahkan.
-                        </div>
-                    @endif
-                </div>
-            </article>
+            <details class="cd-panel" id="annPanel">
+                <summary class="cd-panel-header">
+                    <span class="cd-panel-title">Pengumuman Terbaru</span>
+                    <span class="cd-panel-end">
+                        @if ($pengumuman->isNotEmpty())
+                            <span class="cd-panel-tag">{{ $pengumuman->count() }} info</span>
+                        @endif
+                        <i class="cd-chev"></i>
+                    </span>
+                </summary>
 
-        </div>
-
-        {{-- JAM OPERASIONAL, INFORMASI BOOKING, DAN PENGUMUMAN --}}
-        <div class="info-details">
-
-            {{-- JAM OPERASIONAL --}}
-            <section class="info-detail">
-                <h3 class="info-detail-title">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 7v5l3 2"/>
-                    </svg>
-                    Jam Operasional
-                </h3>
-
-                @if(strtolower($statusOperasional) === 'buka')
-                    <span class="operational-status open">Sedang Buka</span>
-                @elseif(strtolower($statusOperasional) === 'tutup')
-                    <span class="operational-status closed">Sedang Tutup</span>
+                @if ($pengumuman->isEmpty())
+                    <div class="cd-empty">Belum ada pengumuman dari bengkel.</div>
                 @else
-                    <span class="operational-status unknown">Belum Diatur</span>
+                    <div class="cd-ann-list" id="annList">
+                        @foreach ($pengumuman as $item)
+                            <article class="cd-ann {{ $loop->index >= 3 ? 'is-extra' : '' }}">
+                                @if ($item->created_at)
+                                    <span class="cd-ann-date">{{ $item->created_at->format('d M Y') }}</span>
+                                @endif
+
+                                <h3 class="cd-ann-title">{{ $item->judul }}</h3>
+                                <p class="cd-ann-text">{{ $item->isi }}</p>
+                                <button type="button" class="cd-ann-more" hidden>Selengkapnya</button>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if ($pengumuman->count() > 3)
+                        <button type="button" class="cd-ann-all" id="annAll" data-total="{{ $pengumuman->count() }}">
+                            Lihat semua ({{ $pengumuman->count() }})
+                        </button>
+                    @endif
                 @endif
+            </details>
 
-                <ul class="dashboard-info-list">
-                    <li>
-                        <strong>Hari operasional</strong><br>
-                        {{ $hariOperasional }}
+            <details class="cd-panel" id="bookingPanel">
+                <summary class="cd-panel-header">
+                    <span class="cd-panel-title">Booking Terakhir Anda</span>
+                    <span class="cd-panel-end">
+                        @if ($bookings->isNotEmpty())
+                            <span class="cd-panel-tag">{{ $bookings->count() }} booking</span>
+                        @endif
+                        <i class="cd-chev"></i>
+                    </span>
+                </summary>
+
+                @forelse ($bookingTerakhir as $b)
+                    @php
+                        $tglB = $b->tanggal_booking
+                            ? \Carbon\Carbon::parse($b->tanggal_booking)->format('d M Y')
+                            : '-';
+
+                        $jamB = substr(str_replace(',', ':', (string) ($b->jam_booking ?? '')), 0, 5);
+                        $servisB = $b->service?->nama_servis ?? $b->jenis_servis ?? 'Servis';
+                        $motorB = $b->nama_motor ?: '-';
+                    @endphp
+
+                    <div class="cd-bk">
+                        <div class="cd-bk-main">
+                            <div class="cd-bk-name">{{ $servisB }}</div>
+                            <div class="cd-bk-meta">
+                                {{ $tglB }}
+                                @if ($jamB) &middot; {{ $jamB }} WIB @endif
+                                &middot; {{ $motorB }}
+                            </div>
+                        </div>
+                        <span class="cd-st {{ $kelasBooking($b->status) }}">
+                            {{ ucfirst($b->status ?? 'Menunggu') }}
+                        </span>
+                    </div>
+                @empty
+                    <div class="cd-empty">
+                        Anda belum punya booking. Ikuti panduan di bawah untuk booking servis pertama Anda.
+                    </div>
+                @endforelse
+            </details>
+
+            {{-- Tips perawatan (tertutup dulu, buka dengan klik) --}}
+            <details class="cd-panel">
+                <summary class="cd-panel-header">
+                    <span class="cd-panel-title">Tips Perawatan Motor</span>
+                    <span class="cd-panel-end">
+                        <span class="cd-panel-tag">8 tips</span>
+                        <i class="cd-chev"></i>
+                    </span>
+                </summary>
+
+                <div class="cd-tip-group">Paling penting</div>
+                <ul class="cd-tips">
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"/></svg></span>
+                        <div><strong>Ganti oli secara rutin</strong><span>Umumnya tiap 2.000–3.000 km atau sesuai anjuran buku servis. Oli lama membuat mesin cepat aus.</span></div>
                     </li>
-
-                    <li>
-                        <strong>Jam pelayanan</strong><br>
-                        {{ $jamOperasional }}
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></span>
+                        <div><strong>Cek rem sebelum bepergian</strong><span>Kampas rem tipis atau rem terasa blong sangat berbahaya. Segera servis jika bunyi atau terasa kurang pakem.</span></div>
+                    </li>
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
+                        <div><strong>Periksa tekanan dan kondisi ban</strong><span>Ban kurang angin atau sudah gundul mengurangi cengkeraman dan boros bensin.</span></div>
                     </li>
                 </ul>
-            </section>
 
-            {{-- INFORMASI BOOKING --}}
-            <section class="info-detail">
-                <h3 class="info-detail-title">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M16 3v4M8 3v4M3 10h18"/>
-                        <path d="m9 15 2 2 4-4"/>
-                    </svg>
-                    Informasi Booking
-                </h3>
-
-                <p class="booking-intro">
-                    Dengan fitur booking servis online, Anda dapat memilih
-                    layanan servis motor serta menentukan tanggal dan jam
-                    kedatangan sesuai kebutuhan.
-
-                    Buat booking terlebih dahulu agar jadwal servis lebih
-                    teratur dan Anda dapat mempersiapkan kedatangan ke bengkel.
-                </p>
-
-                <ol class="booking-steps">
-                    <li class="booking-step">
-                        <span class="booking-step-number">1</span>
-                        <div class="booking-step-content">
-                            <strong>Pilih layanan servis</strong>
-                            Tentukan layanan yang sesuai dengan kebutuhan motor Anda.
-                        </div>
+                <div class="cd-tip-group">Cek berkala</div>
+                <ul class="cd-tips">
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+                        <div><strong>Perhatikan aki dan busi</strong><span>Mesin susah menyala atau tarikan terasa berat bisa jadi tanda aki atau busi perlu dicek.</span></div>
                     </li>
-
-                    <li class="booking-step">
-                        <span class="booking-step-number">2</span>
-                        <div class="booking-step-content">
-                            <strong>Tentukan jadwal kedatangan</strong>
-                            Pilih tanggal dan jam yang diinginkan, lalu periksa
-                            kembali data booking sebelum dikirim.
-                        </div>
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span>
+                        <div><strong>Bersihkan atau ganti filter udara</strong><span>Filter kotor membuat tenaga turun dan bensin lebih boros.</span></div>
                     </li>
-
-                    <li class="booking-step">
-                        <span class="booking-step-number">3</span>
-                        <div class="booking-step-content">
-                            <strong>Pantau status booking</strong>
-                            Buka menu Riwayat Booking untuk melihat perkembangan
-                            status booking Anda.
-                        </div>
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M7 9h10M7 15h10"/></svg></span>
+                        <div><strong>Rawat rantai atau CVT</strong><span>Rantai perlu dilumasi dan disetel. Pada motor matic, periksa CVT bila terdengar bunyi kasar.</span></div>
                     </li>
-                </ol>
-            </section>
+                </ul>
 
-            {{-- PENGUMUMAN --}}
-            <section class="info-detail">
-                <h3 class="info-detail-title">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.8"
-                         aria-hidden="true">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
-                    </svg>
-                    Pengumuman Terbaru
-                </h3>
-
-                @forelse($pengumuman as $item)
-                    <article class="dashboard-announcement">
-                        <h4>{{ $item->judul }}</h4>
-
-                        <time>
-                            {{ $item->created_at?->format('d M Y') ?? '' }}
-                        </time>
-
-                        <p>{{ $item->isi }}</p>
-                    </article>
-                @empty
-                    <p class="dashboard-info-empty">
-                        Belum ada pengumuman dari bengkel.
-                    </p>
-                @endforelse
-            </section>
+                <div class="cd-tip-group">Pelengkap</div>
+                <ul class="cd-tips">
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></svg></span>
+                        <div><strong>Pastikan lampu dan kelistrikan normal</strong><span>Cek lampu utama, lampu rem, dan sein agar aman dan terlihat pengendara lain.</span></div>
+                    </li>
+                    <li class="cd-tip">
+                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                        <div><strong>Booking sebelum datang</strong><span>Pilih jadwal lebih dulu supaya servis lebih teratur dan tidak perlu menunggu lama.</span></div>
+                    </li>
+                </ul>
+            </details>
 
         </div>
     </div>
 
+    <details class="cd-panel cd-guide" id="guidePanel">
+        <summary class="cd-panel-header">
+            <span class="cd-panel-title">Panduan Booking</span>
+            <i class="cd-chev"></i>
+        </summary>
+
+        <p class="cd-guide-intro">
+            Booking online memudahkan Anda memilih layanan dan jadwal sebelum datang ke bengkel,
+            sehingga kedatangan dapat direncanakan dengan lebih baik.
+        </p>
+
+        <ol class="cd-steps">
+            <li class="cd-step">
+                <span class="cd-step-no">01</span>
+                <div>
+                    <strong>Lengkapi data pelanggan</strong>
+                    <span class="cd-step-desc">Masukkan nama pemesan, nomor HP atau WhatsApp aktif, serta alamat email jika tersedia. Data ini digunakan agar admin dapat mengenali dan menghubungi Anda terkait informasi atau konfirmasi booking.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">02</span>
+                <div>
+                    <strong>Lengkapi data kendaraan</strong>
+                    <span class="cd-step-desc">Masukkan merek dan tipe motor yang akan diservis agar pihak bengkel dapat mengetahui identitas kendaraan Anda.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">03</span>
+                <div>
+                    <strong>Pilih layanan servis</strong>
+                    <span class="cd-step-desc">Pilih jenis layanan sesuai kebutuhan motor Anda, seperti ganti oli, servis rutin, atau layanan lainnya yang tersedia.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">04</span>
+                <div>
+                    <strong>Tentukan jadwal kedatangan</strong>
+                    <span class="cd-step-desc">Pilih tanggal dan jam kedatangan sesuai waktu pelayanan bengkel. Pastikan jadwal yang dipilih sesuai dengan waktu luang Anda.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">05</span>
+                <div>
+                    <strong>Tentukan rencana pembayaran</strong>
+                    <span class="cd-step-desc">Pilih metode pembayaran yang tersedia sesuai rencana Anda. Pilihan ini hanya merupakan rencana pembayaran dan bukan transaksi online.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">06</span>
+                <div>
+                    <strong>Kirim booking dan tunggu konfirmasi</strong>
+                    <span class="cd-step-desc">Periksa kembali data pesanan, kemudian kirim booking. Admin akan memeriksa dan mengonfirmasi pesanan Anda. Pantau statusnya melalui menu Riwayat Booking.</span>
+                </div>
+            </li>
+
+            <li class="cd-step">
+                <span class="cd-step-no">07</span>
+                <div>
+                    <strong>Datang dan lakukan pembayaran</strong>
+                    <span class="cd-step-desc">Datang ke Bengkel Royal Motor sesuai jadwal yang telah dikonfirmasi. Setelah servis selesai, lakukan pembayaran secara langsung di bengkel. Status pembayaran dapat dipantau melalui menu Riwayat Booking.</span>
+                </div>
+            </li>
+        </ol>
+    </details>
+
+</div>
+
+<div class="cd-lightbox" id="cdLightbox" aria-hidden="true">
+    <div class="cd-lightbox-content">
+        <span class="cd-lightbox-hint">Klik area luar atau tekan Esc untuk menutup</span>
+        <button type="button" class="cd-lightbox-close" id="cdLightboxClose" aria-label="Tutup foto">&times;</button>
+        <img src="" alt="Foto bengkel diperbesar" class="cd-lightbox-image" id="cdLightboxImage">
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    // Pengumuman
+    const list = document.getElementById('annList');
+
+    if (list) {
+        const items = [...list.querySelectorAll('.cd-ann')];
+
+        function cekPengumuman() {
+            items.forEach(item => {
+                const teks = item.querySelector('.cd-ann-text');
+                const tombol = item.querySelector('.cd-ann-more');
+
+                if (!teks || !tombol || item.classList.contains('is-open')) return;
+
+                tombol.hidden = teks.scrollHeight <= teks.clientHeight + 1;
+            });
+        }
+
+        items.forEach(item => {
+            const tombol = item.querySelector('.cd-ann-more');
+
+            tombol?.addEventListener('click', () => {
+                const terbuka = item.classList.toggle('is-open');
+                tombol.textContent = terbuka ? 'Tutup' : 'Selengkapnya';
+            });
+        });
+
+        const tombolSemua = document.getElementById('annAll');
+
+        tombolSemua?.addEventListener('click', () => {
+            const terbuka = list.classList.toggle('show-all');
+
+            tombolSemua.textContent = terbuka
+                ? 'Tampilkan lebih sedikit'
+                : 'Lihat semua (' + tombolSemua.dataset.total + ')';
+
+            cekPengumuman();
+        });
+
+        cekPengumuman();
+        window.addEventListener('load', cekPengumuman);
+        window.addEventListener('resize', cekPengumuman);
+
+        document.getElementById('annPanel')?.addEventListener('toggle', function () {
+            if (this.open) requestAnimationFrame(cekPengumuman);
+        });
+    }
+
+    // Perbesar foto bengkel
+    const lightbox = document.getElementById('cdLightbox');
+    const gambar = document.getElementById('cdLightboxImage');
+    const tombolTutup = document.getElementById('cdLightboxClose');
+
+    if (!lightbox || !gambar || !tombolTutup) return;
+
+    let fotoTerakhir = null;
+
+    function tutupFoto() {
+        lightbox.classList.remove('is-active');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        gambar.src = '';
+        fotoTerakhir?.focus();
+    }
+
+    document.querySelectorAll('.cd-photo').forEach(tombol => {
+        tombol.addEventListener('click', () => {
+            fotoTerakhir = tombol;
+            gambar.src = tombol.dataset.fullImage;
+            gambar.alt = tombol.querySelector('img')?.alt || 'Foto bengkel diperbesar';
+
+            lightbox.classList.add('is-active');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            tombolTutup.focus();
+        });
+    });
+
+    tombolTutup.addEventListener('click', tutupFoto);
+
+    lightbox.addEventListener('click', event => {
+        if (event.target === lightbox) tutupFoto();
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && lightbox.classList.contains('is-active')) {
+            tutupFoto();
+        }
+    });
+})();
+</script>
+@endpush

@@ -1,840 +1,202 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Bengkel Royal Motor</title>
+    <title>Login - ROYAL MOTOR</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* Palet oranye kalem: sama dengan layout admin dan pelanggan */
         :root {
-            --navy: #102d4d;
-            --blue: #285c8b;
-            --gold: #d8b77d;
-            --text: #202b3a;
-            --muted: #758194;
+            --brand: #e07f2e;
+            --brand-hover: #cc6f20;
+            --brand-dark: #9c5019;
+            --brand-soft: #fef5ec;
+            --brand-border: #f7d8bb;
+            --text: #1e293b;
+            --abu: #64748b;
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
             color: var(--text);
-            background: #f3f5f8;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        button, input {
-            font: inherit;
-        }
-
-        .page {
-            display: grid;
-            grid-template-columns: 1.05fr .95fr;
-            min-height: 100vh;
-        }
-
-        /* BAGIAN KIRI - INFORMASI BENGKEL */
-        .showcase {
-            position: relative;
-            isolation: isolate;
-            display: flex;
-            align-items: center;
-            min-width: 0;
-            min-height: 100vh;
-            padding: 35px clamp(28px, 4vw, 60px);
-            overflow: hidden;
-            color: white;
-            background: var(--navy);
-        }
-
-        .showcase-image {
-            position: absolute;
-            z-index: -3;
-            inset: -3%;
-            background-image:
-                linear-gradient(
-                    110deg,
-                    rgba(7, 28, 49, .70),
-                    rgba(13, 45, 74, .43)
-                ),
-                url("{{ asset('images/bengkel-royal.jpg') }}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            transform: scale(1.04);
-            transition: transform 1.2s ease;
-        }
-
-        .showcase:hover .showcase-image {
-            transform: scale(1.08);
-        }
-
-        .showcase-overlay {
-            position: absolute;
-            z-index: -2;
-            inset: 0;
-            background: linear-gradient(
-                0deg,
-                rgba(5, 22, 38, .55),
-                transparent 75%
-            );
-        }
-
-        .light-line {
-            position: absolute;
-            top: 0;
-            left: -40%;
-            width: 25%;
-            height: 100%;
-            pointer-events: none;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, .08),
-                transparent
-            );
-            transform: skewX(-18deg);
-            animation: lightSweep 9s ease-in-out infinite;
-        }
-
-        .showcase-content {
-            position: relative;
-            width: 100%;
-            max-width: 520px;
-            margin: auto;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, .55);
-            border-radius: 7px;
-            color: white;
-            background: rgba(255, 255, 255, .1);
             font-size: 14px;
-            font-weight: 800;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .brand-name {
-            font-size: 16px;
-            font-weight: 700;
-        }
+        a { text-decoration: none; }
+        button, input { font: inherit; }
 
-        .brand-subtitle {
-            margin-top: 4px;
-            color: #d6e1ed;
-            font-size: 11px;
-        }
-
-        .eyebrow {
+        /* Halaman: kartu di tengah layar */
+        .page {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 9px;
-            margin-bottom: 12px;
-            color: var(--gold);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.8px;
-            text-transform: uppercase;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 24px 16px;
+            background: linear-gradient(135deg, #c96a1f 0%, #e38a3f 100%);
         }
 
-        .eyebrow::before {
-            content: "";
-            width: 24px;
-            height: 2px;
-            background: var(--gold);
+        /* Kartu login */
+        .box {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 30px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 15px 35px rgba(80, 35, 8, .22);
         }
 
-        .main-title {
-            max-width: 460px;
-            font-size: clamp(29px, 3vw, 40px);
-            line-height: 1.17;
-            letter-spacing: -1px;
-            font-weight: 750;
-        }
+        /* Logo + judul */
+        .heading { margin-bottom: 24px; text-align: center; }
 
-        .intro {
-            max-width: 460px;
-            margin-top: 13px;
-            color: #e2e9f1;
-            font-size: 13px;
-            line-height: 1.75;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 23px;
-        }
-
-        .info-card {
-            min-width: 0;
-            padding: 12px;
-            border: 1px solid rgba(255, 255, 255, .24);
-            border-radius: 7px;
-            background: rgba(7, 27, 47, .52);
-            backdrop-filter: blur(4px);
-            transition:
-                transform .25s ease,
-                border-color .25s ease,
-                background .25s ease;
-        }
-
-        .info-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--gold);
-            background: rgba(7, 27, 47, .78);
-        }
-
-        .info-label {
-            margin-bottom: 6px;
-            color: var(--gold);
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .info-value {
-            color: #fff;
-            font-size: 12px;
-            font-weight: 650;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .info-note {
-            margin-top: 4px;
-            color: #dce5ee;
-            font-size: 10px;
-            line-height: 1.6;
-        }
-
-        .pkl-note {
-            margin-top: 12px;
-            padding: 10px 13px;
-            border-left: 2px solid var(--gold);
-            background: rgba(7, 27, 47, .45);
-        }
-
-        .pkl-note strong {
-            display: block;
-            margin-bottom: 4px;
-            font-size: 11px;
-        }
-
-        .pkl-note p {
-            color: #e0e7ef;
-            font-size: 11px;
-            line-height: 1.6;
-        }
-
-        .left-footer {
-            margin-top: 15px;
-            color: #d0dbe6;
-            font-size: 10px;
-        }
-
-        /* BAGIAN KANAN - LOGIN */
-        .login-panel {
-            position: relative;
-            isolation: isolate;
+        .logo {
             display: flex;
             align-items: center;
             justify-content: center;
-            min-width: 0;
-            min-height: 100vh;
-            padding: 42px clamp(25px, 5vw, 65px);
-            overflow: hidden;
-            background:
-                radial-gradient(
-                    ellipse at 90% 12%,
-                    rgba(69, 145, 235, .16),
-                    transparent 36%
-                ),
-                linear-gradient(145deg, #f5f9ff 0%, #e8f1fc 100%);
-        }
-
-        .login-panel::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            top: -145px;
-            right: -100px;
-            width: 390px;
-            height: 245px;
-            border: 1px solid rgba(40, 92, 139, .12);
-            transform: rotate(-35deg);
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, .8),
-                rgba(190, 216, 249, .3)
-            );
-            pointer-events: none;
-        }
-
-        .login-panel::after {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            right: -160px;
-            bottom: -180px;
-            width: 390px;
-            height: 250px;
-            transform: rotate(-35deg);
-            background: linear-gradient(
-                135deg,
-                rgba(16, 45, 77, .95),
-                rgba(40, 92, 139, .85)
-            );
-            pointer-events: none;
-        }
-
-        .login-box {
-            position: relative;
-            width: 100%;
-            max-width: 440px;
-            padding: 39px 36px 32px;
-            border: 1px solid rgba(255, 255, 255, .9);
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 8px;
             border-radius: 16px;
-            background: rgba(255, 255, 255, .88);
-            box-shadow:
-                0 22px 60px rgba(24, 57, 94, .10),
-                0 3px 12px rgba(24, 57, 94, .04);
-            backdrop-filter: blur(14px);
-            animation: loginEnter .7s cubic-bezier(.2, .75, .25, 1) both;
+            background: #000;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
         }
 
-        .login-heading {
-            margin-bottom: 29px;
-        }
+        .heading h1 { font-size: 22px; font-weight: 700; color: var(--text); }
 
-        .small-heading {
-            margin-bottom: 12px;
-            color: #285c8b;
-            font-size: 11px;
-            font-weight: 750;
-            letter-spacing: 1.8px;
-            text-transform: uppercase;
-        }
-
-        .login-heading h2 {
-            color: #102d4d;
-            font-size: clamp(29px, 2.4vw, 35px);
-            font-weight: 750;
-            letter-spacing: -1px;
-        }
-
-        .login-heading p {
-            margin-top: 10px;
-            color: #758194;
-            font-size: 13px;
-            line-height: 1.8;
-        }
-
+        /* Pesan sukses / error */
         .alert {
-            margin-bottom: 17px;
-            padding: 12px 14px;
-            border: 1px solid #f1cccc;
+            margin-bottom: 16px;
+            padding: 10px 13px;
             border-radius: 8px;
-            color: #a52b2b;
-            background: #fff5f5;
-            font-size: 12px;
-            line-height: 1.7;
+            font-size: 12.5px;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
         }
 
-        .alert-success {
-            border-color: #bde1c8;
-            color: #246a3e;
-            background: #f0faf3;
-        }
+        .alert-success { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
 
-        .field {
-            margin-bottom: 21px;
-        }
+        /* Form */
+        .field { margin-bottom: 16px; }
 
-        .field label {
+        /* Hanya label judul kolom (ikon tidak ikut terkena) */
+        .field > label {
             display: block;
-            margin-bottom: 9px;
-            color: #263b55;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .input-wrap {
-            position: relative;
-        }
-
-        .field input[type="email"],
-        .field input[type="password"],
-        .field input[type="text"] {
-            width: 100%;
-            height: 49px;
-            padding: 0 14px;
-            border: 1px solid #d6e1ef;
-            border-radius: 8px;
-            outline: none;
-            color: #203650;
-            background: #f6f9fd;
+            margin-bottom: 6px;
             font-size: 13px;
-            transition:
-                border-color .25s ease,
-                background .25s ease,
-                box-shadow .25s ease;
+            font-weight: 600;
+            color: #64748b;
         }
 
-        .field input::placeholder {
-            color: #9aa8ba;
+        /* Baris input: kotak ikon + kolom isian */
+        .input-group {
+            display: flex;
+            align-items: stretch;
+            height: 42px;
+            border: 1px solid #e8dfd5;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fdfaf7;
+            transition: border-color .2s ease, box-shadow .2s ease;
         }
 
-        .field input:hover {
-            border-color: #a9c2df;
+        .input-group:focus-within {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 .25rem rgba(224, 127, 46, .18);
         }
 
-        .field input:focus {
-            border-color: #397bb8;
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(40, 92, 139, .10);
-        }
-
-        .field .password-input {
-            padding-right: 105px;
-        }
-
-        .toggle-password {
-            position: absolute;
-            top: 50%;
-            right: 13px;
-            transform: translateY(-50%);
-            padding: 5px 0 5px 8px;
-            border: 0;
-            color: #285c8b;
-            background: transparent;
-            font-size: 11px;
-            font-weight: 700;
+        /* Ikon amplop/gembok: bisa diklik untuk memfokuskan kolom */
+        .icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            color: #a39a90;
+            background: #fdfaf7;
+            border-right: 1px solid #e8dfd5;
             cursor: pointer;
-            transition: color .2s ease;
         }
 
-        .toggle-password:hover {
-            color: #102d4d;
+        .icon-box:hover { color: var(--brand-hover); }
+        .icon-box svg { width: 16px; height: 16px; }
+
+        .input-group input {
+            flex: 1;
+            min-width: 0;
+            padding: 0 12px;
+            border: 0;
+            outline: none;
+            background: #fdfaf7;
+            font-size: 14px;
         }
 
-        .form-options {
+        /* Tombol ikon mata */
+        .eye {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            border: 0;
+            border-left: 1px solid #e8dfd5;
+            color: #a39a90;
+            background: #fdfaf7;
+            cursor: pointer;
+        }
+
+        .eye:hover { color: var(--brand-hover); }
+        .eye svg { width: 16px; height: 16px; }
+
+        /* "Ingat saya" dan "Lupa password?" */
+        .options {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 0 0 24px;
-        }
-
-        .remember {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #68778a;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .remember input {
-            width: 15px;
-            height: 15px;
-            accent-color: #285c8b;
-            cursor: pointer;
-        }
-
-        .link {
-            color: #285c8b;
-            font-size: 12px;
-            font-weight: 700;
-            transition: color .2s ease;
-        }
-
-        .link:hover {
-            color: #102d4d;
-            text-decoration: underline;
-        }
-
-        .submit-button {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            min-height: 49px;
-            overflow: hidden;
-            border: 1px solid #244f7c;
-            border-radius: 8px;
-            color: #fff;
-            background: linear-gradient(105deg, #102d4d, #285c8b);
-            box-shadow: 0 7px 16px rgba(16, 45, 77, .15);
+            margin-bottom: 20px;
             font-size: 13px;
-            font-weight: 750;
+        }
+
+        .remember { display: flex; align-items: center; gap: 6px; color: var(--abu); cursor: pointer; }
+        .remember input { accent-color: var(--brand); }
+
+        .link { font-weight: 600; color: var(--brand-hover); }
+        .link:hover { color: var(--brand-dark); text-decoration: underline; }
+
+        /* Tombol masuk */
+        .button {
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 10px;
+            color: #fff;
+            background: var(--brand);
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
-            transition:
-                transform .25s ease,
-                box-shadow .25s ease,
-                background .25s ease;
+            box-shadow: 0 4px 12px rgba(224, 127, 46, .24);
+            transition: background .2s ease;
         }
 
-        .submit-button::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 65%;
-            height: 100%;
-            transform: skewX(-22deg);
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, .24),
-                transparent
-            );
-        }
+        .button:hover { background: var(--brand-hover); }
 
-        .submit-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 11px 23px rgba(16, 45, 77, .22);
-            background: linear-gradient(105deg, #173e66, #356fa5);
-        }
+        .back-home { margin-top: 18px; font-size: 13px; color: rgba(255,255,255,.92); }
+        .back-home:hover { color: #fff; text-decoration: underline; }
 
-        .submit-button:hover::before {
-            animation: buttonShine .8s ease;
-        }
-
-        .submit-button:active {
-            transform: translateY(0);
-        }
-
-        .button-arrow {
-            display: inline-block;
-            transition: transform .25s ease;
-        }
-
-        .submit-button:hover .button-arrow {
-            transform: translateX(5px);
-        }
-
-        .register-text {
-            margin-top: 23px;
-            color: #7c8795;
-            text-align: center;
-            font-size: 12px;
-            line-height: 1.8;
-        }
-
-        .bottom-note {
-            margin-top: 29px;
-            color: #98a5b5;
-            text-align: center;
-            font-size: 10px;
-            letter-spacing: .15px;
-        }
-
-        /* ANIMASI */
-        .reveal {
-            opacity: 0;
-            transform: translateY(13px);
-            transition:
-                opacity .65s ease,
-                transform .65s ease;
-            transition-delay: var(--delay, 0ms);
-        }
-
-        .reveal.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        @keyframes lightSweep {
-            0%, 65% {
-                left: -40%;
-            }
-            100% {
-                left: 130%;
-            }
-        }
-
-        @keyframes buttonShine {
-            from {
-                left: -120%;
-            }
-            to {
-                left: 150%;
-            }
-        }
-
-        @keyframes loginEnter {
-            from {
-                opacity: 0;
-                transform: translateY(18px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        
-/* TABLET */
-@media (max-width: 900px) {
-    .page {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        min-height: 100svh;
-    }
-
-    .showcase {
-        order: 1;
-        min-height: auto;
-        padding: 24px;
-    }
-
-    .showcase-content {
-        width: 100%;
-        max-width: 560px;
-        margin: auto;
-    }
-
-    .login-panel {
-        order: 2;
-        min-height: auto;
-        padding: 24px;
-    }
-
-    .login-box {
-        width: 100%;
-        max-width: 460px;
-        margin: auto;
-    }
-
-    .main-title {
-        font-size: clamp(27px, 5vw, 35px);
-    }
-
-    .brand {
-        margin-bottom: 18px;
-    }
-
-    .login-heading {
-        margin-bottom: 22px;
-    }
-}
-
-/* HP */
-@media (max-width: 480px) {
-    .page {
-        min-height: 100vh;
-        min-height: 100svh;
-    }
-
-    .showcase {
-        padding: 15px 18px 12px;
-    }
-
-    .brand {
-        gap: 9px;
-        margin-bottom: 12px;
-    }
-
-    .brand-logo {
-        width: 35px;
-        height: 35px;
-        font-size: 12px;
-    }
-
-    .brand-name {
-        font-size: 14px;
-    }
-
-    .brand-subtitle {
-        font-size: 10px;
-    }
-
-    .eyebrow {
-        margin-bottom: 6px;
-        font-size: 9px;
-        letter-spacing: 1.2px;
-    }
-
-    .main-title {
-        font-size: 26px;
-        line-height: 1.15;
-        letter-spacing: -.5px;
-    }
-
-    .intro {
-        margin-top: 7px;
-        font-size: 11px;
-        line-height: 1.5;
-    }
-
-    .info-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-        margin-top: 12px;
-    }
-
-    .info-card {
-        padding: 8px;
-        border-radius: 7px;
-    }
-
-    .info-label {
-        margin-bottom: 4px;
-        font-size: 8px;
-        letter-spacing: .5px;
-    }
-
-    .info-value {
-        font-size: 10px;
-        line-height: 1.4;
-    }
-
-    .info-note {
-        margin-top: 3px;
-        font-size: 9px;
-        line-height: 1.4;
-    }
-
-    .pkl-note,
-    .left-footer {
-        display: none;
-    }
-
-    .login-panel {
-        padding: 12px 14px 18px;
-    }
-
-    .login-box {
-        max-width: 420px;
-        padding: 20px 19px 17px;
-        border-radius: 13px;
-    }
-
-    .login-heading {
-        margin-bottom: 17px;
-    }
-
-    .small-heading {
-        margin-bottom: 7px;
-        font-size: 9px;
-        letter-spacing: 1.2px;
-    }
-
-    .login-heading h2 {
-        font-size: 26px;
-    }
-
-    .login-heading p {
-        margin-top: 5px;
-        font-size: 11px;
-        line-height: 1.5;
-    }
-
-    .field {
-        margin-bottom: 13px;
-    }
-
-    .field label {
-        margin-bottom: 6px;
-        font-size: 11px;
-    }
-
-    .field input[type="email"],
-    .field input[type="password"],
-    .field input[type="text"] {
-        height: 44px;
-        font-size: 16px;
-    }
-
-    .form-options {
-        gap: 8px;
-        margin-bottom: 15px;
-    }
-
-    .remember,
-    .link {
-        font-size: 10px;
-    }
-
-    .submit-button {
-        min-height: 44px;
-        font-size: 12px;
-    }
-
-    .register-text {
-        margin-top: 13px;
-        font-size: 10px;
-    }
-
-    .bottom-note {
-        margin-top: 13px;
-        font-size: 9px;
-    }
-}
-
-/* HP KECIL */
-@media (max-width: 360px) {
-    .showcase {
-        padding: 12px 13px 10px;
-    }
-
-    .main-title {
-        font-size: 23px;
-    }
-
-    .info-card {
-        padding: 7px;
-    }
-
-    .login-panel {
-        padding: 10px 10px 14px;
-    }
-
-    .login-box {
-        padding: 17px 15px;
-    }
-
-    .login-heading h2 {
-        font-size: 24px;
-    }
-}
-
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-
-            .reveal {
-                opacity: 1;
-                transform: none;
-            }
+        /* HP: huruf input 16px supaya iPhone tidak zoom sendiri */
+        @media (max-width: 480px) {
+            .box { padding: 24px 18px; }
+            .input-group input { font-size: 16px; }
         }
     </style>
 </head>
@@ -842,244 +204,105 @@
 <body>
 <div class="page">
 
-    <section class="showcase">
-        <div class="showcase-image"></div>
-        <div class="showcase-overlay"></div>
-        <div class="light-line"></div>
+    <main class="box">
 
-        <div class="showcase-content">
-
-            <div class="brand reveal" style="--delay: 0ms">
-                <div class="brand-logo">RM</div>
-                <div>
-                    <div class="brand-name">Bengkel Royal Motor</div>
-                    <div class="brand-subtitle">Sistem Booking Servis Motor</div>
-                </div>
-            </div>
-
-            <div class="reveal" style="--delay: 100ms">
-                <p class="eyebrow">Layanan Servis Motor</p>
-
-                <h1 class="main-title">
-                    Servis Motor Lebih Mudah dan Praktis
-                </h1>
-
-                <p class="intro">
-                    Masuk ke akun Anda untuk melakukan booking servis
-                    dan melihat informasi layanan bengkel.
-                </p>
-            </div>
-
-            <div class="info-grid">
-                <div class="info-card reveal" style="--delay: 180ms">
-                    <p class="info-label">Pemimpin Bengkel</p>
-                    <p class="info-value">Ardi (MR.DADONE)</p>
-                    <p class="info-note">Bengkel Royal Motor</p>
-                </div>
-
-                <div class="info-card reveal" style="--delay: 260ms">
-                    <p class="info-label">Jam Operasional</p>
-                    <p class="info-value">Senin – Minggu</p>
-                    <p class="info-note">13.00 – 22.00 WIB</p>
-                </div>
-
-                <div class="info-card reveal" style="--delay: 340ms">
-                    <p class="info-label">Lokasi Bengkel</p>
-                    <p class="info-value">Jl. Raya Tj. Kait, Ruko</p>
-                    <p class="info-note">
-                        Sebelah Balai Desa Tj. Anom, Mauk,
-                        Tangerang 15131. RT 01 RW 03.
-                    </p>
-                </div>
-
-                <div class="info-card reveal" style="--delay: 420ms">
-                    <p class="info-label">Jenis Usaha</p>
-                    <p class="info-value">Bengkel & Servis Motor</p>
-                    <p class="info-note">
-                        Perawatan kendaraan roda dua.
-                    </p>
-                </div>
-            </div>
-
-            <div class="pkl-note reveal" style="--delay: 500ms">
-                <strong>Informasi</strong>
-                <p>
-                    Tempat PKL: In Autostar’s. Sistem dirancang
-                    untuk membantu pelanggan menentukan jadwal
-                    kedatangan sebelum servis.
-                </p>
-            </div>
-
-            <p class="left-footer reveal" style="--delay: 580ms">
-                &copy; {{ date('Y') }} Bengkel Royal Motor
-            </p>
-
+        <div class="heading">
+            <div class="logo">RM</div>
+            <h1>ROYAL MOTOR</h1>
         </div>
-    </section>
 
-    <main class="login-panel">
-        <div class="login-box">
+        {{-- Pesan sukses (misal setelah reset password) --}}
+        @if (session('status'))
+            <div class="alert alert-success">{{ session('status') }}</div>
+        @endif
 
-            <div class="login-heading reveal" style="--delay: 80ms">
-                <p class="small-heading">Area Pelanggan</p>
-                <h2>Selamat Datang</h2>
-                <p>
-                    Silakan masuk menggunakan akun yang sudah terdaftar.
-                </p>
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        {{-- Pesan error (misal email atau password salah) --}}
+        @if ($errors->any())
+            <div class="alert">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
+
+            <div class="field">
+                <label for="email">Alamat Email</label>
+                <div class="input-group">
+                    <label class="icon-box" for="email">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg>
+                    </label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}"
+                        placeholder="nama@gmail.com" required autofocus autocomplete="username"
+                        list="daftarEmail">
+                    <datalist id="daftarEmail"></datalist>
+                </div>
             </div>
 
-            @if (session('status'))
-                <div class="alert alert-success">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert">
-                    @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
-
-                <div class="field reveal" style="--delay: 150ms">
-                    <label for="email">Email / Gmail</label>
-                    <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        placeholder="nama@gmail.com"
-                        required
-                        autofocus
-                        autocomplete="username"
-                    >
-                </div>
-
-                <div class="field reveal" style="--delay: 220ms">
-                    <label for="password">Kata Sandi</label>
-
-                    <div class="input-wrap">
-                        <input
-                            class="password-input"
-                            id="password"
-                            type="password"
-                            name="password"
-                            placeholder="Masukkan kata sandi"
-                            required
-                            autocomplete="current-password"
-                        >
-
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            id="togglePassword"
-                            aria-pressed="false"
-                        >Lihat</button>
-                    </div>
-                </div>
-
-                <div class="form-options reveal" style="--delay: 290ms">
-                    <label class="remember">
-                        <input type="checkbox" name="remember" value="1">
-                        Ingat saya
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="input-group">
+                    <label class="icon-box" for="password">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2Zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2ZM5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/></svg>
                     </label>
-
-                    @if (Route::has('password.request'))
-                        <a class="link" href="{{ route('password.request') }}">
-                            Lupa password?
-                        </a>
-                    @endif
-                </div>
-
-                <div class="reveal" style="--delay: 350ms">
-                    <button type="submit" class="submit-button">
-                        Masuk ke Akun
-                        <span class="button-arrow" aria-hidden="true">→</span>
+                    <input id="password" type="password" name="password"
+                        placeholder="••••••••" required autocomplete="current-password">
+                    <button type="button" class="eye" id="togglePassword" aria-label="Lihat password">
+                        <svg viewBox="0 0 16 16" fill="currentColor" id="eyeIcon"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8ZM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8Z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0Z"/></svg>
                     </button>
                 </div>
-            </form>
-
-            <div class="register-text reveal" style="--delay: 420ms">
-                Belum punya akun?
-                <a class="link" href="{{ route('register') }}">
-                    Daftar sekarang
-                </a>
             </div>
 
-            <div class="bottom-note reveal" style="--delay: 480ms">
-                Sistem Informasi Booking Servis Motor
+            <div class="options">
+                <label class="remember">
+                    <input type="checkbox" name="remember" value="1"> Ingat saya
+                </label>
+                <a class="link" href="{{ route('password.request') }}">Lupa password?</a>
             </div>
 
-        </div>
+            <button type="submit" class="button">Masuk ke Akun</button>
+        </form>
+
     </main>
+
+    <a href="{{ url('/') }}" class="back-home">← Kembali ke beranda</a>
 
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Animasi elemen muncul bertahap
-    const elements = document.querySelectorAll('.reveal');
+    // Ikon mata: ganti jenis kolom antara password (titik-titik) dan text (terlihat)
+    const tombol = document.getElementById('togglePassword');
+    const kolom = document.getElementById('password');
 
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.05
-        });
+    tombol.addEventListener('click', function () {
+        kolom.type = kolom.type === 'password' ? 'text' : 'password';
+        tombol.style.color = kolom.type === 'text' ? '#cc6f20' : '';
+    });
 
-        elements.forEach(function (element) {
-            observer.observe(element);
-        });
-    } else {
-        elements.forEach(function (element) {
-            element.classList.add('is-visible');
-        });
-    }
+    // Tampilkan email yang pernah dipakai login (hanya email, tanpa password)
+    const daftarEmail = document.getElementById('daftarEmail');
+    let tersimpan = [];
 
-    // Efek foto mengikuti mouse di laptop
-    const showcase = document.querySelector('.showcase');
-    const photo = document.querySelector('.showcase-image');
+    try { tersimpan = JSON.parse(localStorage.getItem('rm_emails')) || []; } catch (e) {}
 
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        showcase.addEventListener('mousemove', function (event) {
-            const rect = showcase.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - 0.5;
-            const y = (event.clientY - rect.top) / rect.height - 0.5;
+    tersimpan.forEach(function (email) {
+        const opsi = document.createElement('option');
+        opsi.value = email;
+        daftarEmail.appendChild(opsi);
+    });
 
-            photo.style.transform =
-                'scale(1.08) translate(' +
-                (x * -7) + 'px, ' +
-                (y * -7) + 'px)';
-        });
+    // Simpan email saat form dikirim dan "Ingat saya" dicentang
+    document.querySelector('form').addEventListener('submit', function () {
+        const remember = document.querySelector('input[name="remember"]').checked;
+        const email = document.getElementById('email').value.trim();
 
-        showcase.addEventListener('mouseleave', function () {
-            photo.style.transform = '';
-        });
-    }
-
-    // Tampilkan atau sembunyikan password
-    const toggle = document.getElementById('togglePassword');
-    const password = document.getElementById('password');
-
-    if (toggle && password) {
-        toggle.addEventListener('click', function () {
-            const show = password.type === 'password';
-
-            password.type = show ? 'text' : 'password';
-            toggle.textContent = show ? 'Sembunyikan' : 'Lihat';
-            toggle.setAttribute('aria-pressed', String(show));
-        });
-    }
-});
+        if (remember && email) {
+            tersimpan = [email].concat(tersimpan.filter(function (e) { return e !== email; })).slice(0, 5);
+            try { localStorage.setItem('rm_emails', JSON.stringify(tersimpan)); } catch (e) {}
+        }
+    });
 </script>
 
 </body>

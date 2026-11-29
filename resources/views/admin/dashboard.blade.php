@@ -4,375 +4,480 @@
 
 @push('styles')
 <style>
-    .page-heading { gap: 20px; margin-bottom: 26px; align-items: center; }
+.dash-page, .dash-page * { box-sizing: border-box; }
+.dash-page {
+    --brand: #e07f2e; --brand-dark: #9c5019; --brand-soft: #fef5ec; --brand-border: #f7d8bb; --line: #ebe3da;
+    width: 100%; min-width: 0; color: #1e293b;
+}
+.dash-page button { font-family: inherit; }
+.dash-page [hidden] { display: none !important; }
+.sum-main strong, .sum-cell strong, .today-time, .mini-val { font-variant-numeric: tabular-nums; }
 
-    .dash-page,
-    .dash-page * { box-sizing: border-box; }
-    .dash-page { color: #212529; }
+/* ringkasan di atas */
+.dash-summary { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr); margin-bottom: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.08); animation: dashUp .55s cubic-bezier(.2,.7,.2,1) backwards; }
 
-    /* ===== KARTU RINGKASAN ATAS ===== */
-    .dash-page .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .dash-page .kpi { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 18px 20px; background: #fff; border: 1px solid #e9ecef; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-    .dash-page .kpi-icon { width: 50px; height: 50px; display: grid; place-items: center; flex-shrink: 0; border-radius: 8px; }
-    .dash-page .kpi-title { color: #6c757d; font-size: 13px; font-weight: 600; }
-    .dash-page .kpi-number { margin-top: 4px; color: #212529; font-size: clamp(24px, 2.5vw, 30px); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-    .dash-page .kpi-desc { margin-top: 4px; color: #6c757d; font-size: 11px; }
+/* kartu utama: oranye sama seperti header dashboard pelanggan */
+.sum-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
+.sum-main small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; line-height: 1.45; text-transform: uppercase; }
+.sum-main strong { display: block; margin-top: 1px; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.sum-bar { width: 100%; max-width: 120px; height: 4px; margin-top: 5px; overflow: hidden; background: rgba(255,255,255,.3); border-radius: 99px; }
+.sum-bar i { display: block; height: 100%; background: #fff; border-radius: 99px; transform-origin: left; animation: dashGrow .9s cubic-bezier(.2,.7,.2,1) .25s backwards; }
+.sum-main em { margin-top: 3px; color: rgba(255,255,255,.92); font-size: 11px; font-style: normal; font-weight: 600; }
 
-    .dash-page .tone-blue   { background: #e7f1ff; color: #007bff; }
-    .dash-page .tone-orange { background: #fff3cd; color: #d39e00; }
-    .dash-page .tone-green  { background: #d4edda; color: #28a745; }
-    .dash-page .tone-red    { background: #f8d7da; color: #dc3545; }
+.sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; min-width: 0; background: #fff; }
 
-    /* ===== PANEL ===== */
-    .dash-page .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .dash-page .today-panel { grid-column: 1 / -1; }
-    .dash-page .panel { min-width: 0; margin-bottom: 0; overflow: hidden; background: #fff; border: 1px solid #e9ecef; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-    .dash-page .panel-header { padding: 14px 20px; background: #fff; border-bottom: 1px solid #e9ecef; }
-    .dash-page .panel-header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-    .dash-page .panel-title { color: #212529; font-size: 16px; font-weight: 400; }
-    .dash-page .panel-subtitle { margin-top: 3px; color: #6c757d; font-size: 12px; line-height: 1.6; }
+/* kotak: gradasi tua (kiri) -> muda (kanan) */
+.sum-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 12px 10px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
+.sum-cell:hover { filter: brightness(1.04); }
+.sum-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
+.sum-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.sum-txt { min-width: 0; text-align: center; }
+.sum-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; line-height: 1.45; text-transform: uppercase; }
+.sum-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.sum-cell em { display: block; margin-top: 1px; color: rgba(255,255,255,.88); font-size: 11px; font-style: normal; }
+.tone-ok   { --g1: #2a8a58; --g2: #40a66f; }
+.tone-warn { --g1: #c98a2a; --g2: #dda245; }
+.tone-info { --g1: #3a6fb5; --g2: #548bcd; }
 
-    .dash-page .today-badge { padding: 6px 10px; color: #004085; background: #e7f1ff; border: 1px solid #b8daff; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+/* baris bawah ringkasan: status booking dan status mekanik */
+.seg-ok { background: #28a745; }
+.seg-warn { background: #e0a23a; }
+.seg-info { background: #4f9fb8; }
+.seg-off { background: #d9cfc3; }
+.sum-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; grid-column: 1 / -1; padding: 9px 20px; background: #fdfaf7; border-top: 1px solid var(--line); }
+.foot-group { display: flex; flex: 1 1 380px; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.foot-title { color: #68758a; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.sum-track { display: flex; flex: 1 1 70px; height: 6px; overflow: hidden; background: #f0e8de; border-radius: 99px; }
+.sum-track i, .mini-bar i { display: block; height: 100%; transform-origin: left; animation: dashGrow .9s cubic-bezier(.2,.7,.2,1) .25s backwards; }
+.sum-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; color: #718096; font-size: 11px; line-height: 1.5; }
+.sum-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sum-legend b { color: #4a5568; }
+.sum-legend .dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; }
 
-    /* ===== RINGKASAN ===== */
-    .dash-page .summary-content { padding: 18px 20px 20px; }
-    .dash-page .summary-item { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 14px 16px; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; }
-    .dash-page .summary-item:hover { background: #f8f9fa; }
-    .dash-page .summary-icon { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; border-radius: 8px; }
-    .dash-page .summary-label { color: #6c757d; font-size: 13px; font-weight: 600; }
-    .dash-page .summary-number { margin-top: 3px; color: #212529; font-size: 24px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .dash-page .summary-desc { margin-top: 3px; color: #6c757d; font-size: 11px; }
-    .dash-page .summary-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; margin-top: 16px; padding: 8px 14px; color: #fff; background: #007bff; border: 1px solid #007bff; border-radius: 4px; font-size: 14px; font-weight: 600; text-decoration: none; transition: filter .15s ease; }
-    .dash-page .summary-link:hover { filter: brightness(.92); }
+/* dua kolom panel */
+.dash-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+.dash-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash-panel { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; background: #fdfaf7; border-bottom: 1px solid var(--line); }
+.dash-title { font-size: 15px; font-weight: 800; }
+.dash-tag { padding: 4px 11px; color: var(--brand-dark); background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dash-tag.ok { color: #14653a; background: #eaf8ef; border-color: #c5ebd2; }
+.dash-tag.warn { color: #8a5a12; background: #fdf3e0; border-color: #f3dcae; }
+.dash-empty { padding: 28px 15px; color: #7b879b; font-size: 13px; text-align: center; }
 
-    /* ===== JADWAL SERVIS HARI INI ===== */
-    .dash-page .today-list { padding: 16px 20px; display: grid; gap: 10px; }
-    .dash-page .today-item { display: grid; grid-template-columns: 84px minmax(0, 1.6fr) minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 14px; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; }
-    .dash-page .today-item:hover { background: #f8f9fa; }
-    .dash-page .today-time { padding: 8px; color: #004085; background: #e7f1ff; border-radius: 6px; font-size: 16px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-    .dash-page .today-time small { display: block; margin-top: 2px; font-size: 9px; font-weight: 700; letter-spacing: .5px; }
-    .dash-page .customer-name { display: block; color: #212529; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
-    .dash-page .customer-detail { display: block; margin-top: 3px; color: #6c757d; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-    .dash-page .today-mech small { display: block; margin-bottom: 3px; color: #6c757d; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
-    .dash-page .today-mech strong { color: #212529; font-size: 13px; overflow-wrap: anywhere; }
-    .dash-page .today-mech strong.muted { color: #6c757d; font-weight: 500; }
+/* panel yang bisa dilipat (jadwal servis) */
+summary.dash-head { list-style: none; cursor: pointer; user-select: none; }
+summary.dash-head::-webkit-details-marker { display: none; }
+summary.dash-head:hover { background: #fffaf4; }
+details.dash-panel:not([open]) > summary { border-bottom: 0; }
+.dash-head-end { display: flex; align-items: center; gap: 12px; }
+.chev { width: 8px; height: 8px; margin: -4px 4px 0 0; border-right: 2px solid #b99a7c; border-bottom: 2px solid #b99a7c; transform: rotate(45deg); transition: transform .2s, margin .2s; }
+details[open] > summary .chev { margin-top: 4px; transform: rotate(-135deg); }
 
-    .dash-page .status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid transparent; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .dash-page .status.waiting { color: #856404; background: #fff3cd; border-color: #ffeeba; }
-    .dash-page .status.process { color: #0c5460; background: #d1ecf1; border-color: #bee5eb; }
-    .dash-page .status.done    { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+/* perlu perhatian (warna baris: ok, warn, red) */
+.c-ok { --c: #28a745; --c-soft: #d4edda; --p: #155724; --p-bg: #d4edda; }
+.c-warn { --c: #e0a23a; --c-soft: #fdf0d5; --p: #8a5a12; --p-bg: #fdf0d5; }
+.c-red { --c: #dc3545; --c-soft: #f8d7da; --p: #721c24; --p-bg: #f8d7da; }
+.att-row, .mini-row { padding: 12px 16px; border-top: 1px solid #f0e8de; }
+.dash-head + .att-row, .dash-head + .mini-row { border-top: 0; }
+.att-row { display: flex; align-items: center; gap: 12px; }
+.att-dot { flex: 0 0 8px; width: 8px; height: 8px; background: var(--c); border-radius: 50%; box-shadow: 0 0 0 4px var(--c-soft); }
+.att-label { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.att-pill { padding: 3px 10px; color: var(--p); background: var(--p-bg); border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 
-    .dash-page .today-more { padding: 0 20px 14px; color: #6c757d; font-size: 12px; }
-    .dash-page .empty-state { padding: 34px 15px; color: #6c757d; text-align: center; font-size: 13px; line-height: 1.7; }
-    .dash-page .panel-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #f8f9fa; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 12px; }
-    .dash-page .panel-footer a { color: #007bff; font-weight: 700; text-decoration: none; }
-    .dash-page .panel-footer a:hover { text-decoration: underline; }
+/* layanan terlaris */
+.mini-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(40px, 1fr) 74px; align-items: center; gap: 12px; padding: 11px 16px; }
+.mini-name { min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.mini-bar { display: flex; height: 6px; overflow: hidden; background: #f0e8de; border-radius: 99px; }
+.mini-bar i { background: var(--brand); }
+.mini-val { color: #475569; font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; }
 
-    /* ===== RESPONSIF ===== */
-    @media (max-width: 1100px) {
-        .dash-page .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .dash-page .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
-        .dash-page .dash-grid { grid-template-columns: minmax(0, 1fr); }
-        .dash-page .today-panel { grid-column: auto; }
-    }
+/* label status */
+.dash-status { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.dash-status::before { content: ""; width: 6px; height: 6px; margin-right: 5px; background: currentColor; border-radius: 50%; }
+.dash-status.waiting { color: #8a5a12; background: #fdf3e0; border-color: #f3dcae; }
+.dash-status.process { color: #1f4f8a; background: #eaf3fd; border-color: #c6dcf5; }
+.dash-status.done { color: #14653a; background: #eaf8ef; border-color: #c5ebd2; }
 
-    /* Jadwal di HP: jam + status di baris atas, lalu nama, lalu mekanik */
-    @media (max-width: 760px) {
-        .dash-page .today-item {
-            grid-template-columns: auto minmax(0, 1fr);
-            grid-template-areas: "time status" "info info" "mech mech";
-            gap: 10px 12px;
-        }
-        .dash-page .today-time { grid-area: time; justify-self: start; padding: 6px 12px; font-size: 15px; }
-        .dash-page .today-time small { display: inline; margin: 0 0 0 5px; }
-        .dash-page .today-info { grid-area: info; }
-        .dash-page .today-mech { grid-area: mech; padding-top: 10px; border-top: 1px dashed #dee2e6; }
-        .dash-page .today-item .status { grid-area: status; justify-self: end; }
-    }
+/* jadwal servis hari ini */
+.today-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; padding: 12px 14px; }
+.today-item { min-width: 0; padding: 12px; background: #fff; border: 1px solid #f0e8de; border-left: 4px solid #e0a23a; border-radius: 12px; transition: opacity .18s, transform .18s; }
+.today-item.process { border-left-color: #4f9fb8; }
+.today-item.done { border-left-color: #28a745; }
+.today-item.leaving { opacity: 0; transform: scale(.97); }
+.today-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.today-name { flex: 1; min-width: 0; padding-top: 1px; font-size: 14.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.today-close { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; margin: -6px -6px 0 0; padding: 0 0 2px; color: #b99a7c; background: transparent; border: 0; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; transition: color .15s, background .15s; }
+.today-close:hover { color: #dc3545; background: #fdecee; }
+.today-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.today-time { padding: 3px 10px; color: var(--brand-dark); background: var(--brand-soft); border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.today-time small { margin-left: 3px; color: #b99a7c; font-size: 9px; font-weight: 700; letter-spacing: .05em; }
+.today-meta { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 5px 10px; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--brand-border); font-size: 12.5px; line-height: 1.5; }
+.today-meta dt { color: #94a3b8; font-size: 12px; font-weight: 600; }
+.today-meta dd { margin: 0; color: #334155; overflow-wrap: anywhere; }
+.today-meta dd.muted { color: #dc3545; font-weight: 600; }
+.today-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px; color: #7b879b; background: #fdfaf7; border-top: 1px solid var(--line); font-size: 12px; }
+.today-restore { padding: 4px 0; color: var(--brand-dark); background: none; border: 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+.today-restore:hover { text-decoration: underline; }
+.today-more { padding: 0 16px 12px; color: #7b879b; font-size: 12px; }
 
-    @media (max-width: 650px) {
-        .page-heading { align-items: stretch; }
-        .dash-page .kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-        .dash-page .kpi:last-child:nth-child(odd) { grid-column: auto; }
-        .dash-page .kpi { padding: 14px 16px; gap: 12px; }
-        .dash-page .kpi-icon { width: 44px; height: 44px; }
-        .dash-page .panel-header { padding: 12px 14px; }
-        .dash-page .summary-content { padding: 14px; }
-        .dash-page .summary-item { padding: 12px; }
-        .dash-page .summary-link { min-height: 42px; }
-        .dash-page .today-list { padding: 12px; }
-        .dash-page .today-more { padding: 0 14px 12px; }
-        .dash-page .panel-footer { padding: 12px 14px; }
-        .dash-page .today-badge { white-space: normal; }
-    }
+@keyframes dashUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dashGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (max-width: 900px) {
+    .dash-summary, .dash-cols { grid-template-columns: 1fr; }
+    .sum-main { border-right: 0; border-bottom: 2px solid #fff; }
+}
+@media (max-width: 600px) {
+    .sum-grid { grid-template-columns: 1fr 1fr; }
+    .sum-cell { gap: 7px; padding: 12px 8px; }
+    .sum-cell:nth-child(3) { grid-column: 1 / -1; }
+    .sum-ico { display: none; }
+    .sum-cell strong { font-size: 16px; }
+}
 </style>
 @endpush
 
 @section('content')
 @php
-    $totalBooking = $bookings->count();
+    $rupiah = fn ($n) => 'Rp' . number_format((float) $n, 0, ',', '.');
+    $persen = fn ($nilai, $total) => $total > 0 ? round($nilai / $total * 100, 2) : 0;
 
-    $bookingMenunggu = $bookings->filter(function ($booking) {
-        return in_array(strtolower($booking->status ?? ''), ['menunggu', 'pending']);
-    })->count();
+    // fungsi bantu untuk membaca data booking
+    $status  = fn ($b) => strtolower(trim((string) $b->status));
+    $tanggal = fn ($b) => $b->tanggal_booking ? \Carbon\Carbon::parse($b->tanggal_booking)->startOfDay() : null;
 
-    $servisSelesai = $bookings->filter(function ($booking) {
-        return strtolower($booking->status ?? '') === 'selesai';
-    })->count();
+    $hariIni = now()->startOfDay();
+    $hariIniYa = fn ($b) => $tanggal($b)?->equalTo($hariIni);   // true kalau jadwalnya hari ini
 
-    $tanggalHariIni = now()->toDateString();
-
-    $bookingHariIni = $bookings->filter(function ($item) use ($tanggalHariIni) {
-        return $item->tanggal_booking &&
-            \Carbon\Carbon::parse($item->tanggal_booking)->toDateString() === $tanggalHariIni;
-    })->count();
-
-    $mekanikAktif = $mechanics->filter(function ($item) {
-        return strtolower($item->status ?? '') === 'aktif';
-    })->count();
-
-    $mekanikNonaktif = $mechanics->filter(function ($item) {
-        return strtolower($item->status ?? '') === 'nonaktif';
-    })->count();
-
-    // Jadwal servis hari ini (tanpa pesanan ditolak / dibatalkan), urut dari jam paling awal
-    $jadwalHariIni = $bookings->filter(function ($item) use ($tanggalHariIni) {
-        $st = strtolower($item->status ?? '');
-
-        return $item->tanggal_booking
-            && \Carbon\Carbon::parse($item->tanggal_booking)->toDateString() === $tanggalHariIni
-            && ! in_array($st, ['ditolak', 'dibatalkan', 'batal']);
-    })->sortBy(function ($item) {
-        return str_replace(',', ':', (string) $item->jam_booking);
-    })->values();
-
-    $jadwalTampil = $jadwalHariIni->take(8);
-    $jadwalSisa = $jadwalHariIni->count() - $jadwalTampil->count();
-
-    // Warna label status
-    $kelasStatus = function ($status) {
-        return match (strtolower(trim((string) $status))) {
-            'selesai' => 'done',
-            'disetujui', 'diterima', 'proses', 'diproses',
-            'sedang dikerjakan', 'dikerjakan' => 'process',
-            default => 'waiting',
-        };
+    // warna label status: waiting (menunggu), process (diproses), done (selesai)
+    $kelasStatus = fn ($s) => match (strtolower(trim((string) $s))) {
+        'selesai' => 'done',
+        'disetujui', 'diterima', 'proses', 'diproses', 'sedang dikerjakan', 'dikerjakan' => 'process',
+        default => 'waiting',
     };
 
-    // Link ke halaman jadwal servis (dicek dulu agar tidak error bila nama route berbeda)
-    $linkJadwal = '#';
-    foreach (['admin.jadwal-servis', 'admin.jadwal'] as $namaRoute) {
-        if (\Illuminate\Support\Facades\Route::has($namaRoute)) {
-            $linkJadwal = route($namaRoute);
-            break;
-        }
-    }
-@endphp
+    // kelompok booking: aktif (tidak batal), lalu dibagi selesai dan berjalan
+    $aktif    = $bookings->reject(fn ($b) => in_array($status($b), ['ditolak', 'dibatalkan', 'batal']));
+    $selesai  = $aktif->filter(fn ($b) => $status($b) === 'selesai');
+    $berjalan = $aktif->reject(fn ($b) => $status($b) === 'selesai');
 
-<section class="page-heading">
-    <div>
-        <div class="breadcrumb">Admin / Dashboard</div>
-        <h1 class="page-title">Ringkasan Operasional Bengkel</h1>
-        <p class="page-description">Pantau ringkasan booking, data mekanik, dan jadwal servis hari ini dalam satu tempat.</p>
-    </div>
-</section>
+    // statistik booking
+    $total    = $bookings->count();
+    $menunggu = $bookings->filter(fn ($b) => in_array($status($b), ['menunggu', 'pending']))->count();
+    $nSelesai = $selesai->count();
+    $nProses  = $bookings->filter(fn ($b) => $kelasStatus($b->status) === 'process')->count();
+    $nLain    = max(0, $total - $menunggu - $nSelesai - $nProses);
+    $persenSelesai = round($persen($nSelesai, $total));
+
+    // keuangan
+    $pendapatan   = (float) $selesai->sum('harga');    // servis yang sudah selesai
+    $belumDibayar = (float) $berjalan->sum('harga');   // servis yang masih berjalan
+
+    // mekanik
+    $nMekanik  = $mechanics->count();
+    $mAktif    = $mechanics->filter(fn ($m) => strtolower($m->status ?? '') === 'aktif')->count();
+    $mNonaktif = $nMekanik - $mAktif;
+
+    // jadwal hari ini (diurutkan dari jam paling awal), yang ditampilkan maksimal 10
+    $jadwal = $aktif->filter($hariIniYa)->sortBy(fn ($b) => str_replace(',', ':', (string) $b->jam_booking))->values();
+    $tampil = $jadwal->take(10);
+    $sisa   = $jadwal->count() - $tampil->count();
+
+    // perlu perhatian: [tulisan, jumlah, warna, satuan], hanya yang jumlahnya lebih dari 0
+    $perhatian = collect([
+        ['Menunggu konfirmasi', $menunggu, 'c-warn', 'pesanan'],
+        ['Jadwal hari ini tanpa mekanik', $jadwal->filter(fn ($b) => ! $b->mechanic?->nama_mekanik && $status($b) !== 'selesai')->count(), 'c-red', 'jadwal'],
+        ['Lewat jadwal, belum selesai', $berjalan->filter(fn ($b) => $tanggal($b)?->lt($hariIni))->count(), 'c-red', 'pesanan'],
+    ])->filter(fn ($baris) => $baris[1] > 0);
+
+    // 3 layanan terlaris: [nama layanan => jumlah pesanan]
+    $layanan = $aktif->countBy(fn ($b) => $b->service?->nama_servis ?? $b->jenis_servis ?? 'Lainnya')->sortDesc()->take(3);
+    $layananMax = max(1, $layanan->max());
+
+    // tiga kotak di ringkasan: [tulisan, nilai, warna, keterangan, format rupiah?, ikon]
+    $kotak = [
+        ['Pendapatan', $pendapatan, 'ok', "Dari $nSelesai servis selesai", true,
+            '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
+        ['Belum Dibayar', $belumDibayar, 'warn', $berjalan->count() . ' pesanan berjalan', true,
+            '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'],
+        ['Booking Hari Ini', $bookings->filter($hariIniYa)->count(), 'info', 'Jadwal servis hari ini', false,
+            '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'],
+    ];
+@endphp
 
 <div class="dash-page">
 
-    {{-- KARTU RINGKASAN ATAS --}}
-    <section class="kpi-grid">
-        <div class="kpi">
-            <div class="kpi-icon tone-blue">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>
-                </svg>
-            </div>
-            <div>
-                <div class="kpi-title">Total Booking</div>
-                <div class="kpi-number">{{ $totalBooking }}</div>
-                <div class="kpi-desc">Semua pesanan pelanggan</div>
-            </div>
+    {{-- Ringkasan --}}
+    <section class="dash-summary">
+        <div class="sum-main">
+            <small>Total Booking</small>
+            <strong data-count="{{ $total }}">{{ $total }}</strong>
+            <div class="sum-bar"><i style="width: {{ $persenSelesai }}%"></i></div>
+            <em>{{ $persenSelesai }}% sudah selesai</em>
         </div>
 
-        <div class="kpi">
-            <div class="kpi-icon tone-orange">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-                </svg>
-            </div>
-            <div>
-                <div class="kpi-title">Booking Menunggu</div>
-                <div class="kpi-number">{{ $bookingMenunggu }}</div>
-                <div class="kpi-desc">Booking yang belum ditangani</div>
-            </div>
+        <div class="sum-grid">
+            @foreach ($kotak as [$tulisan, $nilai, $warna, $keterangan, $dalamRupiah, $ikon])
+                <div class="sum-cell tone-{{ $warna }}">
+                    <div class="sum-ico"><svg viewBox="0 0 24 24">{!! $ikon !!}</svg></div>
+                    <div class="sum-txt">
+                        <small>{{ $tulisan }}</small>
+                        <strong data-count="{{ $nilai }}" {!! $dalamRupiah ? 'data-fmt="rp"' : '' !!}>{{ $dalamRupiah ? $rupiah($nilai) : $nilai }}</strong>
+                        <em>{{ $keterangan }}</em>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
-        <div class="kpi">
-            <div class="kpi-icon tone-green">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>
-                </svg>
+        <div class="sum-foot">
+            <div class="foot-group">
+                <span class="foot-title">Status booking</span>
+
+                <div class="sum-track" aria-hidden="true">
+                    <i class="seg-ok" style="width: {{ $persen($nSelesai, $total) }}%"></i>
+                    <i class="seg-info" style="width: {{ $persen($nProses, $total) }}%"></i>
+                    <i class="seg-warn" style="width: {{ $persen($menunggu, $total) }}%"></i>
+                    <i class="seg-off" style="width: {{ $persen($nLain, $total) }}%"></i>
+                </div>
+
+                <div class="sum-legend">
+                    <span><i class="dot seg-ok"></i><b>Selesai</b> {{ $nSelesai }} ({{ $persenSelesai }}%)</span>
+                    <span><i class="dot seg-info"></i><b>Diproses</b> {{ $nProses }}</span>
+                    <span><i class="dot seg-warn"></i><b>Menunggu</b> {{ $menunggu }}</span>
+                    @if ($nLain > 0)
+                        <span><i class="dot seg-off"></i><b>Lainnya</b> {{ $nLain }}</span>
+                    @endif
+                </div>
             </div>
-            <div>
-                <div class="kpi-title">Servis Selesai</div>
-                <div class="kpi-number">{{ $servisSelesai }}</div>
-                <div class="kpi-desc">Pesanan yang sudah selesai</div>
+
+            <div class="foot-group">
+                <span class="foot-title">Status mekanik</span>
+
+                <div class="sum-track" aria-hidden="true">
+                    <i class="seg-ok" title="Aktif" style="width: {{ $persen($mAktif, $nMekanik) }}%"></i>
+                    <i class="seg-off" title="Nonaktif" style="width: {{ $persen($mNonaktif, $nMekanik) }}%"></i>
+                </div>
+
+                <div class="sum-legend">
+                    @if ($nMekanik > 0)
+                        <span><i class="dot seg-ok"></i><b>Aktif</b> {{ $mAktif }}</span>
+                        <span><i class="dot seg-off"></i><b>Nonaktif</b> {{ $mNonaktif }}</span>
+                    @else
+                        <span>Belum ada data mekanik.</span>
+                    @endif
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="dash-grid">
+    <div class="dash-cols">
 
-        {{-- RINGKASAN BOOKING --}}
-        <section class="panel">
-            <div class="panel-header">
-                <div class="panel-title">Ringkasan Booking</div>
-                <div class="panel-subtitle">Informasi booking pelanggan untuk memantau operasional bengkel.</div>
-            </div>
+        {{-- Kolom kiri --}}
+        <div class="dash-col">
 
-            <div class="summary-content">
-                <div class="summary-item">
-                    <div class="summary-icon tone-blue">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="summary-label">Booking Hari Ini</div>
-                        <div class="summary-number">{{ $bookingHariIni }}</div>
-                        <div class="summary-desc">Booking dengan tanggal hari ini</div>
-                    </div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="summary-icon tone-orange">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="summary-label">Perlu Ditangani</div>
-                        <div class="summary-number">{{ $bookingMenunggu }}</div>
-                        <div class="summary-desc">Booking yang masih menunggu</div>
-                    </div>
-                </div>
-
-                <a href="{{ route('admin.pelanggan-pesanan') }}" class="summary-link">
-                    Lihat Daftar Pesanan <span aria-hidden="true">→</span>
-                </a>
-            </div>
-        </section>
-
-        {{-- RINGKASAN MEKANIK --}}
-        <section class="panel">
-            <div class="panel-header">
-                <div class="panel-title">Ringkasan Mekanik</div>
-                <div class="panel-subtitle">Pantau jumlah mekanik berdasarkan statusnya.</div>
-            </div>
-
-            <div class="summary-content">
-                <div class="summary-item">
-                    <div class="summary-icon tone-green">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="m5 12 4 4L19 6"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="summary-label">Mekanik Aktif</div>
-                        <div class="summary-number">{{ $mekanikAktif }}</div>
-                        <div class="summary-desc">Status mekanik aktif</div>
-                    </div>
-                </div>
-
-                <div class="summary-item">
-                    <div class="summary-icon tone-red">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M6 6l12 12M18 6 6 18"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="summary-label">Mekanik Nonaktif</div>
-                        <div class="summary-number">{{ $mekanikNonaktif }}</div>
-                        <div class="summary-desc">Status mekanik nonaktif</div>
-                    </div>
-                </div>
-
-                <a href="{{ route('admin.mekanik.index') }}" class="summary-link">
-                    Lihat Data Mekanik <span aria-hidden="true">→</span>
-                </a>
-            </div>
-        </section>
-
-        {{-- JADWAL SERVIS HARI INI --}}
-        <section class="panel today-panel">
-            <div class="panel-header">
-                <div class="panel-header-top">
-                    <div>
-                        <div class="panel-title">Jadwal Servis Hari Ini</div>
-                        <div class="panel-subtitle">Urut dari jam paling awal. Pesanan ditolak dan dibatalkan tidak ditampilkan.</div>
-                    </div>
-
-                    <span class="today-badge">
-                        {{ $jadwalHariIni->count() }} Jadwal · {{ now()->format('d M Y') }}
+            <section class="dash-panel">
+                <div class="dash-head">
+                    <div class="dash-title">Perlu Perhatian</div>
+                    <span class="dash-tag {{ $perhatian->isEmpty() ? 'ok' : 'warn' }}">
+                        {{ $perhatian->isEmpty() ? 'Semua aman' : $perhatian->count() . ' perlu tindakan' }}
                     </span>
                 </div>
-            </div>
 
-            @if ($jadwalHariIni->isEmpty())
-                <div class="empty-state">
-                    Belum ada jadwal servis untuk hari ini.
+                @forelse ($perhatian as [$tulisan, $jumlah, $warna, $satuan])
+                    <div class="att-row {{ $warna }}">
+                        <span class="att-dot"></span>
+                        <span class="att-label">{{ $tulisan }}</span>
+                        <span class="att-pill">{{ $jumlah }} {{ $satuan }}</span>
+                    </div>
+                @empty
+                    <div class="att-row c-ok">
+                        <span class="att-dot"></span>
+                        <span class="att-label">Tidak ada yang perlu ditindak.</span>
+                    </div>
+                @endforelse
+            </section>
+
+            <section class="dash-panel">
+                <div class="dash-head">
+                    <div class="dash-title">Layanan Terlaris</div>
+                    <span class="dash-tag">Top {{ $layanan->count() }}</span>
                 </div>
-            @else
-                <div class="today-list">
-                    @foreach ($jadwalTampil as $item)
-                        @php
-                            $jam = substr(str_replace(',', ':', (string) $item->jam_booking), 0, 5);
-                            $namaMekanik = $item->mechanic?->nama_mekanik;
-                            $namaServis = $item->service?->nama_servis ?? $item->jenis_servis;
-                        @endphp
 
-                        <div class="today-item">
-                            <div class="today-time">
-                                {{ $jam ?: '-' }}
-                                <small>WIB</small>
-                            </div>
+                @forelse ($layanan as $nama => $jumlah)
+                    <div class="mini-row">
+                        <div class="mini-name">{{ $nama }}</div>
+                        <div class="mini-bar"><i style="width: {{ $persen($jumlah, $layananMax) }}%"></i></div>
+                        <div class="mini-val">{{ $jumlah }} pesanan</div>
+                    </div>
+                @empty
+                    <div class="dash-empty">Belum ada data layanan.</div>
+                @endforelse
+            </section>
 
-                            <div class="today-info">
-                                <span class="customer-name">{{ $item->nama_pelanggan ?: '-' }}</span>
-                                <span class="customer-detail">
-                                    {{ $item->nama_motor ?: '-' }}
-                                    · {{ $item->plat_nomor ?: '-' }}
-                                    @if ($namaServis)
-                                        · {{ $namaServis }}
+        </div>
+
+        {{-- Kolom kanan: jadwal hari ini (panel bisa dilipat, tiap kartu bisa ditutup) --}}
+        <div class="dash-col">
+            <details class="dash-panel" id="jadwalPanel" data-hari="{{ $hariIni->format('Y-m-d') }}" data-sisa="{{ $sisa }}" open>
+
+                <summary class="dash-head">
+                    <span class="dash-title">Jadwal Servis Hari Ini</span>
+                    <span class="dash-head-end">
+                        <span class="dash-tag" id="jadwalCount">{{ $jadwal->count() }} jadwal</span>
+                        <i class="chev"></i>
+                    </span>
+                </summary>
+
+                @if ($jadwal->isEmpty())
+                    <div class="dash-empty">Belum ada jadwal servis hari ini.</div>
+                @else
+                    <div class="today-list">
+                        @foreach ($tampil as $item)
+                            @php
+                                $mekanik = $item->mechanic?->nama_mekanik;
+                                $servis  = $item->service?->nama_servis ?? $item->jenis_servis;
+                                $kelas   = $kelasStatus($item->status);
+                            @endphp
+
+                            <article class="today-item {{ $kelas }}" data-id="{{ $item->id ?? $loop->index }}">
+                                <div class="today-top">
+                                    <div class="today-name">{{ $item->nama_pelanggan ?: '-' }}</div>
+                                    <button type="button" class="today-close" title="Sembunyikan"
+                                            aria-label="Sembunyikan jadwal {{ $item->nama_pelanggan }}">&times;</button>
+                                </div>
+
+                                <div class="today-chips">
+                                    <span class="today-time">{{ substr(str_replace(',', ':', (string) $item->jam_booking), 0, 5) ?: '-' }}<small>WIB</small></span>
+                                    <span class="dash-status {{ $kelas }}">{{ ucfirst($item->status ?? 'Menunggu') }}</span>
+                                </div>
+
+                                <dl class="today-meta">
+                                    <dt>Motor</dt>
+                                    <dd>{{ $item->nama_motor ?: '-' }}</dd>
+
+                                    @if ($servis)
+                                        <dt>Servis</dt>
+                                        <dd>{{ $servis }}</dd>
                                     @endif
-                                </span>
-                            </div>
 
-                            <div class="today-mech">
-                                <small>Mekanik</small>
-                                <strong class="{{ $namaMekanik ? '' : 'muted' }}">
-                                    {{ $namaMekanik ?: 'Belum ditentukan' }}
-                                </strong>
-                            </div>
+                                    <dt>Mekanik</dt>
+                                    <dd class="{{ $mekanik ? '' : 'muted' }}">{{ $mekanik ?: 'Belum ditentukan' }}</dd>
+                                </dl>
+                            </article>
+                        @endforeach
+                    </div>
 
-                            <span class="status {{ $kelasStatus($item->status) }}">
-                                {{ ucfirst($item->status ?? 'Menunggu') }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
+                    {{-- muncul kalau semua kartu sudah ditutup --}}
+                    <div class="dash-empty" id="jadwalEmpty" hidden>Semua jadwal hari ini sudah ditutup.</div>
 
-                @if ($jadwalSisa > 0)
-                    <div class="today-more">+ {{ $jadwalSisa }} jadwal lainnya hari ini</div>
+                    @if ($sisa > 0)
+                        <div class="today-more">+ {{ $sisa }} jadwal lainnya hari ini</div>
+                    @endif
+
+                    {{-- info jumlah kartu yang ditutup --}}
+                    <div class="today-foot" id="jadwalFoot" hidden>
+                        <span id="jadwalFootText"></span>
+                        <button type="button" class="today-restore" id="jadwalRestore">Tampilkan lagi</button>
+                    </div>
                 @endif
-            @endif
+            </details>
+        </div>
 
-            <div class="panel-footer">
-                <span>Data diambil dari booking dengan tanggal hari ini.</span>
-                <a href="{{ $linkJadwal }}">Lihat jadwal lengkap →</a>
-            </div>
-        </section>
-
-    </section>
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+
+    /* ---------- Angka ringkasan menghitung naik dari 0 ---------- */
+    const format = new Intl.NumberFormat('id-ID');
+
+    document.querySelectorAll('.dash-page [data-count]').forEach(el => {
+        const target = +el.dataset.count || 0;
+        const mulai = performance.now();
+        const tampil = n => el.textContent = (el.dataset.fmt === 'rp' ? 'Rp' : '') + format.format(Math.round(n));
+
+        function jalan(sekarang) {
+            const progres = Math.min(1, (sekarang - mulai) / 900);
+
+            tampil(target * (1 - Math.pow(1 - progres, 3)));   // melambat di akhir
+            if (progres < 1) requestAnimationFrame(jalan);
+        }
+
+        tampil(0);
+        requestAnimationFrame(jalan);
+    });
+
+
+    /* ---------- Panel jadwal servis ----------
+       Panel bisa dilipat (kondisinya diingat), dan tiap kartu bisa ditutup.
+       Kartu yang ditutup disimpan per tanggal, jadi besok jadwalnya tampil lagi. */
+    const panel = $('jadwalPanel');
+    const KEY = 'dashJadwalHidden:' + panel.dataset.hari;
+    const sisa = +panel.dataset.sisa || 0;
+
+    // baca dan tulis localStorage (pakai try supaya tidak error kalau diblokir browser)
+    const baca = (kunci, cadangan) => { try { return JSON.parse(localStorage.getItem(kunci)) ?? cadangan; } catch (e) { return cadangan; } };
+    const tulis = (kunci, nilai) => { try { localStorage.setItem(kunci, JSON.stringify(nilai)); } catch (e) {} };
+
+    // kondisi panel (terbuka atau terlipat)
+    if (baca('dashJadwalOpen', true) === false) panel.open = false;
+    panel.addEventListener('toggle', () => tulis('dashJadwalOpen', panel.open));
+
+    const kartu = [...panel.querySelectorAll('.today-item')];
+    if (!kartu.length) return;
+
+    let ditutup = baca(KEY, []);   // id kartu yang sedang ditutup
+
+    // hapus data tanggal-tanggal sebelumnya
+    try {
+        Object.keys(localStorage)
+            .filter(k => k.startsWith('dashJadwalHidden:') && k !== KEY)
+            .forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+
+    // perbarui kartu, jumlah jadwal, dan info di bawah panel
+    function perbarui() {
+        kartu.forEach(el => {
+            el.classList.remove('leaving');
+            el.hidden = ditutup.includes(el.dataset.id);
+        });
+
+        const terlihat = kartu.filter(el => !el.hidden).length;
+        const jumlahDitutup = kartu.length - terlihat;
+
+        $('jadwalCount').textContent = (terlihat + sisa) + ' jadwal';
+        $('jadwalEmpty').hidden = terlihat > 0;
+        $('jadwalFoot').hidden = jumlahDitutup === 0;
+        $('jadwalFootText').textContent = jumlahDitutup + ' jadwal ditutup';
+    }
+
+    // klik tombol × pada kartu
+    panel.addEventListener('click', e => {
+        const tombol = e.target.closest('.today-close');
+        if (!tombol) return;
+
+        const item = tombol.closest('.today-item');
+
+        ditutup.push(item.dataset.id);
+        tulis(KEY, ditutup);
+
+        item.classList.add('leaving');
+        setTimeout(perbarui, 180);   // tunggu animasi memudar selesai
+    });
+
+    // klik "Tampilkan lagi"
+    $('jadwalRestore').addEventListener('click', () => {
+        ditutup = [];
+        tulis(KEY, ditutup);
+        perbarui();
+    });
+
+    perbarui();
+})();
+</script>
+@endpush

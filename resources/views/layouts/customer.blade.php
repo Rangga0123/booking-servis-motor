@@ -1,31 +1,58 @@
+@php
+    // Breadcrumb di topbar ditentukan dari nama route halaman yang sedang dibuka.
+    // Format: 'pola route' => [urutan breadcrumb]
+    // Urutannya penting: pola yang lebih spesifik harus ditulis lebih dulu.
+    $petaHalaman = [
+        'dashboard'      => ['Pelanggan', 'Dashboard'],
+        'booking.create' => ['Pelanggan', 'Booking Servis'],
+        'booking.index'  => ['Pelanggan', 'Riwayat Booking'],
+        'booking.show'   => ['Pelanggan', 'Riwayat Booking', 'Detail'],
+        'booking.*'      => ['Pelanggan', 'Booking Servis'],
+        'layanan.*'      => ['Pelanggan', 'Layanan & Harga'],
+        'kontak'         => ['Pelanggan', 'Kontak'],
+        'profile.*'      => ['Pelanggan', 'Profil Akun'],
+    ];
+
+    // Ambil breadcrumb pertama yang cocok dengan halaman saat ini
+    $crumbs = null;
+
+    foreach ($petaHalaman as $pola => $jalur) {
+        if (request()->routeIs($pola)) {
+            $crumbs = $jalur;
+            break;
+        }
+    }
+
+    // Data untuk topbar
+    $namaPelanggan = auth()->user()->name ?? 'Pelanggan';
+    $hariIni = now()->timezone('Asia/Jakarta')->locale('id');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Bengkel Royal Motor')</title>
+    <title>@yield('title', 'Pelanggan') - Bengkel Royal Motor</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Cegah sidebar berkedip saat pindah halaman -->
-    <script>
-        (() => {
-            try {
-                const desktop = window.matchMedia('(min-width: 1001px)').matches;
-                const desktopCollapsed =
-                    sessionStorage.getItem('royalMotorSidebarDesktopCollapsed') === 'true';
+    <!-- Font: Plus Jakarta Sans (sama dengan halaman admin) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-                if (desktop && desktopCollapsed) {
-                    document.documentElement.classList.add('sidebar-initial-hidden');
-                }
-            } catch (error) {
-                // Jika sessionStorage tidak tersedia, pakai kondisi CSS normal.
+    {{-- Kalau sidebar sebelumnya ditutup, langsung sembunyikan supaya tidak berkedip saat pindah halaman --}}
+    <script>
+        try {
+            if (sessionStorage.getItem('royalMotorSidebarDesktopCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-initial-hidden');
             }
-        })();
+        } catch (error) {}
     </script>
 
     <style>
+        /* ---------- Dasar ---------- */
         * {
             margin: 0;
             padding: 0;
@@ -36,23 +63,34 @@
             overflow-y: scroll;
         }
 
+        /* Palet oranye muda: sama persis dengan halaman admin.
+           Oranyenya kalem (tidak neon) dan latarnya krem hangat supaya tidak silau. */
         :root {
-            --sidebar: #14213d;
-            --blue: #3264d8;
-            --border: #dce5f1;
-            --text: #14213d;
-            --muted: #7182a3;
-            --bg: #f4f7fb;
-            --green: #19a875;
-            --red: #f23d5e;
-            --orange: #f7a11a;
+            --brand: #e07f2e;          /* oranye utama (tombol, fokus) */
+            --brand-hover: #cc6f20;    /* oranye hover */
+            --brand-dark: #9c5019;     /* oranye tua (teks aksen) */
+            --brand-soft: #fef5ec;     /* background halus */
+            --brand-border: #f7d8bb;   /* garis oranye muda */
+            --brand-ring: rgba(224,127,46,.16);
+
+            --sidebar: #d4772c;        /* warna dasar sidebar */
+            --sidebar-active: #a35219; /* menu yang sedang dibuka */
+            --sidebar-hover: #e08a40;
+
+            --bg: #fcf8f4;             /* latar halaman: krem hangat */
+            --text: #1e293b;
+            --muted: #7b879b;
+            --border: #ebe3da;
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--bg);
-            color: var(--text);
             min-height: 100vh;
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
         }
 
         a {
@@ -60,255 +98,339 @@
             text-decoration: none;
         }
 
-        button {
+        button, input, select, textarea {
             font: inherit;
+        }
+
+        button {
             cursor: pointer;
         }
 
-        /* SIDEBAR */
+        /* ---------- Sidebar ---------- */
         .sidebar {
             position: fixed;
             inset: 0 auto 0 0;
-            width: 278px;
-            background: linear-gradient(180deg, #172541, #121c34);
-            color: white;
             z-index: 1000;
             display: flex;
             flex-direction: column;
+            width: 278px;
+            background: var(--sidebar);
+            color: white;
+            box-shadow: 8px 0 30px rgba(163,82,25,.14);
             transition: transform .3s ease;
         }
 
+        /* sidebar ditutup lewat tombol menu di topbar */
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        html.sidebar-initial-hidden .sidebar {
+            transform: translateX(-100%);
+        }
+
         .sidebar-brand {
-            min-height: 72px;
-            display: flex;
-            align-items: center;
-            padding: 0 29px;
-            border-bottom: 1px solid #ffffff14;
-        }
-
-        .brand-title {
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: -.35px;
-            line-height: 1.4;
-        }
-
-        .brand-subtitle {
-            font-size: 10px;
-            color: #aeb9cf;
-            margin-top: 5px;
-            letter-spacing: .1px;
-        }
-
-        .sidebar-menu {
-            padding: 27px 12px;
-            flex: 1;
-        }
-
-        .menu-label {
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            color: #91a0bb;
-            padding: 0 20px;
-            margin-bottom: 15px;
-        }
-
-        .menu-link {
-            min-height: 48px;
-            padding: 0 17px;
-            margin-bottom: 6px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            color: #f1f4fa;
-            font-size: 13px;
-            transition: background .22s ease, color .22s ease, padding-left .22s ease;
             position: relative;
-            overflow: hidden;
-        }
-
-        .menu-link svg {
-            width: 21px;
-            height: 21px;
+            display: flex;
+            align-items: center;
             flex-shrink: 0;
-            transition: transform .22s ease;
+            min-height: 78px;
+            padding: 0 25px;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,.2);
         }
 
-        .menu-link::before {
+        /* garis putih di sisi kiri */
+        .sidebar-brand::before {
             content: "";
             position: absolute;
             left: 0;
-            top: 11px;
-            bottom: 11px;
+            top: 22px;
+            bottom: 22px;
             width: 3px;
-            background: #ffffff;
-            border-radius: 0 4px 4px 0;
-            transform: scaleY(0);
-            transition: transform .22s ease;
+            border-radius: 0 5px 5px 0;
+            background: #fff;
+            box-shadow: 0 0 12px rgba(255,255,255,.45);
         }
 
-        .menu-link:hover {
-            background: #ffffff10;
-            color: #ffffff;
-            padding-left: 21px;
+        /* kilau putih yang bergerak di atas brand */
+        .sidebar-brand::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 65%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent);
+            animation: goldShimmer 7s ease-in-out infinite;
         }
 
-        .menu-link:hover svg {
-            transform: translateX(1px);
+        @keyframes goldShimmer {
+            0%, 35%   { left: -100%; }
+            75%, 100% { left: 140%; }
         }
 
-        .menu-link.active {
-            background: linear-gradient(90deg, #3567d9, #355dbb);
-            box-shadow: 0 5px 15px #305fd02b;
-            color: white;
+        .brand-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: .2px;
+            line-height: 1.25;
+            color: #fff;
         }
 
-        .menu-link.active::before {
-            transform: scaleY(1);
+        /* "RM" dibuat tegas dengan lencana kecil */
+        .brand-rm {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 7px;
+            border-radius: 6px;
+            background: rgba(255,255,255,.22);
+            letter-spacing: .5px;
         }
 
-        .sidebar-footer {
-            padding: 16px 18px 18px;
-            border-top: 1px solid #ffffff12;
+        .brand-subtitle {
+            margin-top: 5px;
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: .2px;
+            color: rgba(255,255,255,.9);
         }
 
-        .sidebar-footer-card {
-            padding: 12px 11px;
-            border: 1px solid #ffffff10;
-            background: #ffffff08;
-            border-radius: 11px;
+        /* label di atas daftar menu */
+        .menu-label {
             display: flex;
             align-items: center;
             gap: 10px;
+            padding: 0 16px;
+            margin: 0 0 12px;
+            color: rgba(255,255,255,.95);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
         }
 
-        .footer-status {
-            width: 9px;
-            height: 9px;
-            background: #30cda0;
-            border-radius: 50%;
+        /* garis tipis setelah label */
+        .menu-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,.3);
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 22px 13px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,.3);
+            border-radius: 10px;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            width: 100%;
+            min-height: 46px;
+            padding: 0 16px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: rgba(255,255,255,.95);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: .1px;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .menu-link svg {
+            width: 19px;
+            height: 19px;
             flex-shrink: 0;
-            box-shadow: 0 0 0 4px #30cda018;
+            opacity: .95;
         }
 
-        .footer-text strong {
-            display: block;
-            font-size: 10px;
+        .menu-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        /* menu yang sedang dibuka: lebih gelap + garis putih di kiri + teks tebal */
+        .menu-link.active {
+            background: var(--sidebar-active);
+            box-shadow: inset 4px 0 0 #fff, 0 5px 16px rgba(80,35,8,.25);
+            color: white;
             font-weight: 700;
         }
 
-        .footer-text small {
-            display: block;
-            color: #aeb9cf;
-            font-size: 9px;
-            margin-top: 5px;
-        }
-
-        /* MAIN */
+        /* ---------- Area utama ---------- */
         .main {
             margin-left: 278px;
             min-height: 100vh;
+            min-width: 0;
             transition: margin-left .3s ease;
         }
 
-        /* TOPBAR */
+        .main.sidebar-collapsed {
+            margin-left: 0;
+        }
+
+        html.sidebar-initial-hidden .main {
+            margin-left: 0;
+        }
+
+        /* ---------- Topbar ---------- */
         .topbar {
-            min-height: 72px;
-            width: 100%;
-            background: #fffffff5;
-            border-bottom: 1px solid #e7edf5;
-            display: flex;
-            align-items: center;
-            padding: 0 25px;
             position: sticky;
             top: 0;
             z-index: 800;
-            gap: 15px;
-            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            height: 68px;
+            padding: 0 25px;
+            background: rgba(255,255,255,.92);
+            border-bottom: 1px solid #efe6dc;
+            box-shadow: 0 4px 20px rgba(120,70,20,.04);
+            backdrop-filter: blur(16px);
         }
 
-        /* HAMBURGER */
-        .mobile-menu,
-        .desktop-menu {
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            border: 1px solid transparent;
-            border-radius: 9px;
-            background: transparent;
-            color: #243653;
+        /* garis oranye tipis di bawah topbar */
+        .topbar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                rgba(224,127,46,0),
+                rgba(224,127,46,.55) 18%,
+                rgba(224,127,46,.55) 82%,
+                rgba(224,127,46,0)
+            );
+            pointer-events: none;
+        }
+
+        .sidebar-toggle {
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: background .2s ease, border-color .2s ease, color .2s ease;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ede4da;
+            border-radius: 11px;
+            background: #fff;
+            color: #475569;
+            transition: all .2s ease;
         }
 
-        .mobile-menu {
-            display: none;
-            background: #f3f6fa;
+        .sidebar-toggle:hover {
+            background: var(--brand-soft);
+            border-color: var(--brand-border);
+            color: var(--brand-hover);
         }
 
-        .mobile-menu:hover,
-        .desktop-menu:hover {
-            background: #eaf0fa;
-            border-color: #dce5f1;
-        }
-
-        .mobile-menu:focus-visible,
-        .desktop-menu:focus-visible {
-            outline: 3px solid #3264d833;
+        .sidebar-toggle:focus-visible,
+        .topbar-contact:focus-visible {
+            outline: 3px solid var(--brand-ring);
             outline-offset: 2px;
         }
 
-        .menu-icon {
-            display: block;
-            width: 20px;
-            height: 16px;
+        .topbar-divider {
             flex-shrink: 0;
-        }
-
-        .menu-icon line {
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
+            width: 1px;
+            height: 22px;
+            background: #eadfd3;
         }
 
         .topbar-spacer {
             flex: 1;
-            min-width: 0;
+            min-width: 15px;
         }
 
-        /* KONTAK */
+        /* breadcrumb */
+        .topbar-crumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            font-size: 13px;
+        }
+
+        .crumb-item {
+            color: #8f98a8;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .crumb-sep {
+            color: #d6cdc3;
+            font-weight: 300;
+        }
+
+        .crumb-item.is-current {
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: var(--brand-hover);
+            background: var(--brand-soft);
+            font-weight: 700;
+        }
+
+        /* tanggal hari ini */
+        .topbar-date {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            min-width: 135px;
+            margin-left: 10px;
+            padding-right: 20px;
+            border-right: 1px solid #e6dccf;
+            line-height: 1.3;
+        }
+
+        .topbar-date small {
+            color: var(--brand-hover);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .topbar-date strong {
+            color: #344054;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .1px;
+        }
+
+        /* tombol kontak */
         .topbar-contact {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            flex-shrink: 0;
             min-height: 40px;
-            padding: 0 12px;
-            border: 1px solid #dce5f1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #263b5b;
-            font-size: 12px;
+            padding: 0 14px;
+            border: 1px solid #ede4da;
+            border-radius: 11px;
+            background: #fff;
+            color: #475569;
+            font-size: 13px;
             font-weight: 700;
             white-space: nowrap;
-            flex-shrink: 0;
-            transition: background .2s ease, border-color .2s ease, color .2s ease;
-        }
-
-        .topbar-contact:hover {
-            background: #f0f5ff;
-            border-color: #c8d8f5;
-            color: #3264d8;
-        }
-
-        .topbar-contact:focus-visible {
-            outline: 3px solid #3264d833;
-            outline-offset: 2px;
+            transition: all .2s ease;
         }
 
         .topbar-contact svg {
@@ -317,56 +439,13 @@
             flex-shrink: 0;
         }
 
-        /* JAM DIGITAL */
-        .topbar-clock {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 7px 12px;
-            background: #f4f7ff;
-            border: 1px solid #e0e8fa;
-            border-radius: 12px;
-            flex-shrink: 0;
+        .topbar-contact:hover {
+            background: var(--brand-soft);
+            border-color: var(--brand-border);
+            color: var(--brand-hover);
         }
 
-        .clock-icon {
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #e8efff;
-            color: #3264d8;
-            border-radius: 9px;
-            flex-shrink: 0;
-        }
-
-        .clock-icon svg {
-            width: 19px;
-            height: 19px;
-        }
-
-        .clock-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .clock-date {
-            font-size: 10px;
-            color: #7182a3;
-            white-space: nowrap;
-        }
-
-        .clock-time {
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: .4px;
-            color: #172541;
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* PROFIL */
+        /* ---------- Profil dan dropdown ---------- */
         .profile-wrap {
             position: relative;
             flex-shrink: 0;
@@ -375,62 +454,94 @@
         .profile-trigger {
             display: flex;
             align-items: center;
-            gap: 10px;
-            border: 0;
+            justify-content: center;
+            gap: 11px;
+            min-height: 52px;
+            padding: 5px 8px 5px 10px;
+            border: 1px solid transparent;
+            border-radius: 12px;
             background: transparent;
-            padding: 6px 8px;
-            border-radius: 10px;
             text-align: left;
-            transition: background .2s ease;
+            transition: all .2s ease;
         }
 
         .profile-trigger:hover,
         .profile-trigger[aria-expanded="true"] {
-            background: #f5f7fb;
+            background: var(--brand-soft);
+            border-color: var(--brand-border);
+        }
+
+        .profile-trigger:focus {
+            outline: none;
+        }
+
+        .profile-trigger:focus-visible {
+            outline: 2px solid rgba(224,127,46,.4);
+            outline-offset: 2px;
         }
 
         .avatar {
-            width: 39px;
-            height: 39px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #d9e6ff, #9ebcff);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            color: #224c9c;
-            overflow: hidden;
             flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            overflow: hidden;
+            border: 2px solid white;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fdecda, #f5c08f);
+            box-shadow: 0 0 0 1px rgba(224,127,46,.55);
+            color: var(--brand-dark);
+            font-size: 15px;
+            font-weight: 700;
         }
 
         .avatar img {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
+        }
+
+        .profile-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 4px;
+            min-width: 88px;
         }
 
         .profile-text strong {
             display: block;
-            font-size: 12px;
-            color: #182543;
-            max-width: 130px;
+            max-width: 140px;
             overflow: hidden;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: .1px;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
         .profile-text small {
             display: block;
-            margin-top: 4px;
+            color: var(--brand-dark);
             font-size: 10px;
-            color: #7182a3;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: .7px;
+            text-transform: uppercase;
         }
 
         .chevron {
+            flex-shrink: 0;
             width: 15px;
             height: 15px;
-            color: #7182a3;
+            color: #64748b;
             transition: transform .2s ease;
         }
 
@@ -438,19 +549,21 @@
             transform: rotate(180deg);
         }
 
-        /* DROPDOWN PROFIL */
+        /* kartu dropdown: selebar tombol profil di atasnya */
         .profile-dropdown {
             display: none;
             position: absolute;
             right: 0;
-            top: calc(100% + 9px);
-            width: 225px;
-            background: white;
-            border: 1px solid #e0e7f1;
-            border-radius: 13px;
-            padding: 8px;
-            box-shadow: 0 16px 40px #17254120;
+            top: calc(100% + 8px);
             z-index: 1200;
+            width: 100%;
+            min-width: 176px;
+            padding: 6px;
+            overflow: hidden;
+            border: 1px solid #ede4da;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 12px 30px rgba(120,70,20,.1);
         }
 
         .profile-dropdown.show {
@@ -459,441 +572,638 @@
         }
 
         @keyframes dropIn {
-            from {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-7px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        /* nama dan peran di dalam dropdown */
         .dropdown-heading {
-            padding: 10px 11px 12px;
-            border-bottom: 1px solid #edf1f7;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
+            padding: 10px 12px 12px;
+            border-bottom: 1px solid #f1e9e0;
         }
 
         .dropdown-heading strong {
             display: block;
-            font-size: 13px;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .1px;
             overflow-wrap: anywhere;
         }
 
         .dropdown-heading small {
             display: block;
-            color: #8290a8;
-            font-size: 11px;
             margin-top: 4px;
+            color: var(--brand-dark);
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .dropdown-link {
             display: flex;
             align-items: center;
             gap: 11px;
-            padding: 11px;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #344765;
-            transition: background .18s ease;
-        }
-
-        .dropdown-link:hover {
-            background: #f2f6fc;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .18s ease, color .18s ease;
         }
 
         .dropdown-link svg {
+            flex-shrink: 0;
             width: 17px;
             height: 17px;
-            color: #637795;
-            flex-shrink: 0;
+            color: #94a3b8;
+            transition: color .18s ease;
+        }
+
+        .dropdown-link:hover {
+            background: var(--brand-soft);
+            color: #1e293b;
+        }
+
+        .dropdown-link:hover svg {
+            color: var(--brand);
+        }
+
+        .dropdown-link:focus-visible {
+            outline: 2px solid rgba(224,127,46,.35);
+            outline-offset: -2px;
         }
 
         .dropdown-divider {
             height: 1px;
-            background: #edf1f7;
-            margin: 5px 0;
+            margin: 4px 6px;
+            background: #f1e9e0;
         }
 
         .dropdown-link.logout {
             width: 100%;
             border: 0;
-            background: white;
+            background: transparent;
+            color: #dc2626;
             text-align: left;
-            color: #dc4353;
+        }
+
+        .dropdown-link.logout svg {
+            color: #dc2626;
         }
 
         .dropdown-link.logout:hover {
-            background: #fff0f2;
+            background: #fef2f2;
+            color: #b91c1c;
         }
 
-        /* KONTEN */
+        .dropdown-link.logout:hover svg {
+            color: #b91c1c;
+        }
+
+        /* ---------- Konten halaman ---------- */
         .content {
-            padding: 20px 25px 28px;
+            min-width: 0;
             max-width: 1600px;
             margin: auto;
-            min-width: 0;
+            padding: 26px 32px 40px;
         }
 
-        .overlay {
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* breadcrumb di dalam halaman disembunyikan karena sudah ada di topbar */
+        body.crumb-ready .page-heading .breadcrumb {
             display: none;
         }
 
-        .overlay.show {
+        .page-title {
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .page-description {
+            margin-top: 8px;
+            color: #8390a4;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* ---------- Tombol ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all .2s ease;
+        }
+
+        .btn-primary {
+            background: var(--brand);
+            color: white;
+            box-shadow: 0 4px 12px rgba(224,127,46,.24);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-dark {
+            background: var(--text);
+            color: white;
+        }
+
+        .btn-dark:hover {
+            background: #334155;
+        }
+
+        .btn-light {
+            border: 1px solid var(--border);
+            background: white;
+            color: #536682;
+        }
+
+        .btn-light:hover {
+            background: var(--brand-soft);
+            border-color: var(--brand-border);
+            color: var(--brand-hover);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .btn-edit {
+            background: #fbbf24;
+            color: #3b2600;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* ---------- Notifikasi ---------- */
+        .notice {
+            position: relative;
+            padding: 14px 44px 14px 16px;
+            margin-bottom: 18px;
+            border-radius: 11px;
+            font-size: 13px;
+            line-height: 1.7;
+            transition: opacity .2s ease;
+        }
+
+        .notice-success {
+            background: #e8f8ef;
+            color: #137849;
+            border: 1px solid #bcebd0;
+        }
+
+        .notice-error {
+            background: #fff0f2;
+            color: #bd263e;
+            border: 1px solid #ffd1d8;
+        }
+
+        .notice ul {
+            margin-top: 6px;
+            padding-left: 20px;
+        }
+
+        .notice-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: inherit;
+            font-size: 20px;
+            line-height: 1;
+            opacity: .6;
+            transition: opacity .15s ease, background .15s ease;
+        }
+
+        .notice-close:hover {
+            opacity: 1;
+            background: rgba(0,0,0,.08);
+        }
+
+        /* ---------- Kartu statistik ---------- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 22px;
+            border: 1px solid #efe6dc;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 22px rgba(120,70,20,.04);
+        }
+
+        .stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+        }
+
+        /* nama class tetap .stat-blue supaya view lama tidak perlu diubah, warnanya sekarang oranye */
+        .stat-blue {
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+
+        .stat-green {
+            background: #def6ed;
+            color: #19a875;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stat-number {
+            margin-top: 6px;
+            color: var(--text);
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -.7px;
+        }
+
+        /* ---------- Panel dan tabel ---------- */
+        .panel {
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 22px rgba(120,70,20,.04);
+        }
+
+        .panel-header {
+            padding: 20px 23px;
+            border-bottom: 1px solid #f0e8de;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            margin-top: 5px;
+            color: #8392aa;
+            font-size: 13px;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 190px;
+            padding: 12px 14px;
+            border: 1px solid #e8dfd5;
+            border-radius: 9px;
+            background: #fdfaf7;
+            outline: none;
+            color: #243653;
+            font-size: 14px;
+        }
+
+        .search-input:focus,
+        .form-control:focus {
+            border-color: var(--brand);
+            background: white;
+            box-shadow: 0 0 0 .25rem var(--brand-ring);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 780px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--brand-soft);
+        }
+
+        th {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--brand-border);
+            color: #8a4516;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .25px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0e8de;
+            color: #475569;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fdfaf6;
+        }
+
+        tbody tr:hover {
+            background: var(--brand-soft);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .col-no {
+            width: 70px;
+            text-align: center;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            color: #0f7a4d;
+            background: #d6f5e5;
+        }
+
+        .status-inactive {
+            color: #5f6c82;
+            background: #e6eaf1;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty-state {
+            padding: 44px 18px;
+            color: #8190a8;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .table-footer {
+            padding: 14px 22px;
+            border-top: 1px solid #f0e8de;
+            background: #fefcfa;
+            color: #8190a8;
+            font-size: 13px;
+        }
+
+        /* ---------- Form ---------- */
+        .form-card {
+            max-width: 720px;
+            padding: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .form-group label {
             display: block;
-            position: fixed;
-            inset: 0;
-            background: #0a142873;
-            z-index: 900;
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
         }
 
-        /* DESKTOP */
-        @media (min-width: 1001px) {
-            .sidebar.collapsed {
-                transform: translateX(-100%);
-            }
-
-            .main.sidebar-collapsed {
-                margin-left: 0;
-            }
-
-            /* Kondisi awal sebelum JavaScript sidebar jalan (anti kedip) */
-            html.sidebar-initial-hidden .sidebar {
-                transform: translateX(-100%);
-            }
-
-            html.sidebar-initial-hidden .main {
-                margin-left: 0;
-            }
+        .form-control {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #e8dfd5;
+            border-radius: 9px;
+            background: #fdfaf7;
+            outline: none;
+            color: #243653;
+            font-size: 14px;
+            transition: border .2s ease, box-shadow .2s ease;
         }
 
-        /* TABLET */
-        @media (max-width: 1000px) {
-            .sidebar {
-                transform: translateX(-100%);
-                box-shadow: none;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-                box-shadow: 12px 0 35px #101b302b;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            .mobile-menu {
-                display: flex;
-            }
-
-            .desktop-menu {
-                display: none;
-            }
-        }
-
-        /* HP */
-        @media (max-width: 700px) {
-            .topbar {
-                min-height: 64px;
-                height: 64px;
-                padding: 0 12px;
-                gap: 7px;
-            }
-
-            .content {
-                padding: 14px;
-            }
-
-            .mobile-menu {
-                width: 36px;
-                height: 36px;
-            }
-
-            .menu-icon {
-                width: 19px;
-                height: 15px;
-            }
-
-            .topbar-contact {
-                width: 36px;
-                min-height: 36px;
-                padding: 0;
-                gap: 0;
-            }
-
-            .topbar-contact-label {
-                display: none;
-            }
-
-            .topbar-clock {
-                padding: 5px 8px;
-                gap: 7px;
-            }
-
-            .clock-icon {
-                width: 30px;
-                height: 30px;
-            }
-
-            .clock-icon svg {
-                width: 17px;
-                height: 17px;
-            }
-
-            .clock-date {
-                font-size: 9px;
-            }
-
-            .clock-time {
-                font-size: 13px;
-            }
-
-            .profile-trigger {
-                gap: 6px;
-                padding: 4px;
-            }
-
-            .avatar {
-                width: 36px;
-                height: 36px;
-            }
-
-            .profile-text strong {
-                font-size: 11px;
-                max-width: 85px;
-            }
-
-            .profile-text small {
-                font-size: 10px;
-            }
-
-            .chevron {
-                width: 13px;
-                height: 13px;
-            }
-
-            .profile-dropdown {
-                right: 0;
-                width: 220px;
-            }
-        }
-
-        @media (max-width: 390px) {
-            .topbar {
-                padding: 0 8px;
-                gap: 5px;
-            }
-
-            .topbar-clock {
-                padding: 5px 6px;
-                gap: 6px;
-            }
-
-            .clock-icon {
-                width: 27px;
-                height: 27px;
-            }
-
-            .clock-date {
-                font-size: 8px;
-            }
-
-            .clock-time {
-                font-size: 12px;
-            }
-
-            .profile-text,
-            .chevron {
-                display: none;
-            }
-
-            .avatar {
-                width: 34px;
-                height: 34px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
-                transition-duration: .01ms !important;
-            }
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 6px;
         }
     </style>
 
     @stack('styles')
 </head>
 
-<body>
+<body class="{{ $crumbs ? 'crumb-ready' : '' }}">
 
-@php
-    $namaPelanggan = auth()->user()->name ?? 'Pelanggan';
-@endphp
-
-<div id="overlay" class="overlay" onclick="tutupSidebarMobile()"></div>
-
-<!-- SIDEBAR -->
+{{-- Sidebar --}}
 <aside id="sidebar" class="sidebar">
 
     <div class="sidebar-brand">
         <div>
-            <div class="brand-title">Bengkel Royal Motor</div>
-            <div class="brand-subtitle">Servis Motor, Solusi Perjalananmu</div>
+            <div class="brand-title"><span class="brand-rm">RM</span>Royal Motor</div>
+            <div class="brand-subtitle">Servis tanpa antre, motor siap ngebut!</div>
         </div>
     </div>
 
     <nav class="sidebar-menu">
-        <div class="menu-label">MENU PELANGGAN</div>
 
+        <div class="menu-label">Menu Utama</div>
+
+        {{-- Dashboard --}}
         <a href="{{ route('dashboard') }}"
-           class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-           onclick="tutupSidebarMobile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+           class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 11 12 4l9 7"/>
                 <path d="M5 10v10h14V10"/>
                 <path d="M9 20v-6h6v6"/>
             </svg>
-            <span>Dashboard</span>
+
+            Dashboard
         </a>
 
+        {{-- Booking servis --}}
         <a href="{{ route('booking.create') }}"
-           class="menu-link {{ request()->routeIs('booking.create') ? 'active' : '' }}"
-           onclick="tutupSidebarMobile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+           class="menu-link {{ request()->routeIs('booking.create') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="17" rx="2"/>
                 <path d="M8 2v4M16 2v4M3 10h18"/>
                 <path d="M12 13v5M9.5 15.5h5"/>
             </svg>
-            <span>Booking Servis</span>
+
+            Booking Servis
         </a>
 
+        {{-- Riwayat booking (menu tetap aktif saat membuka halaman detail) --}}
         <a href="{{ route('booking.index') }}"
-           class="menu-link {{ request()->routeIs('booking.index') ? 'active' : '' }}"
-           onclick="tutupSidebarMobile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+           class="menu-link {{ request()->routeIs('booking.index') || request()->routeIs('booking.show') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="3" width="16" height="18" rx="2"/>
                 <path d="M8 8h8M8 12h8M8 16h5"/>
             </svg>
-            <span>Riwayat Booking</span>
+
+            Riwayat Booking
         </a>
 
+        {{-- Layanan dan harga --}}
         <a href="{{ route('layanan.index') }}"
-           class="menu-link {{ request()->routeIs('layanan.*') ? 'active' : '' }}"
-           onclick="tutupSidebarMobile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+           class="menu-link {{ request()->routeIs('layanan.*') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 5h16v14H4z"/>
                 <path d="M8 9h8M8 13h5"/>
                 <path d="M8 2v3M16 2v3"/>
             </svg>
-            <span>Layanan &amp; Harga</span>
-        </a>
-    </nav>
 
-    <div class="sidebar-footer">
-        <div class="sidebar-footer-card">
-            <span class="footer-status"></span>
-            <div class="footer-text">
-                <strong>Bengkel Royal Motor</strong>
-                <small>Layanan booking servis online</small>
-            </div>
-        </div>
-    </div>
+            Layanan &amp; Harga
+        </a>
+
+    </nav>
 </aside>
 
-<!-- MAIN -->
+{{-- Area utama --}}
 <div class="main">
 
     <header class="topbar">
 
-        <button type="button"
-                class="mobile-menu"
-                onclick="toggleSidebar()"
-                aria-label="Buka atau tutup menu"
-                aria-controls="sidebar">
-            <svg class="menu-icon" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-                <line x1="1" y1="2" x2="19" y2="2"/>
-                <line x1="1" y1="8" x2="19" y2="8"/>
-                <line x1="1" y1="14" x2="19" y2="14"/>
-            </svg>
-        </button>
-
-        <button type="button"
-                class="desktop-menu"
+        {{-- Tombol buka/tutup sidebar --}}
+        <button type="button" class="sidebar-toggle"
                 onclick="toggleSidebar()"
                 aria-label="Tampilkan atau sembunyikan menu"
                 aria-controls="sidebar">
-            <svg class="menu-icon" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-                <line x1="1" y1="2" x2="19" y2="2"/>
-                <line x1="1" y1="8" x2="19" y2="8"/>
-                <line x1="1" y1="14" x2="19" y2="14"/>
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round">
+                <path d="M4 6h16"/>
+                <path d="M4 12h16"/>
+                <path d="M4 18h16"/>
             </svg>
         </button>
 
-        <!-- KONTAK: tidak memaksa sidebar terbuka saat pindah halaman -->
+        <span class="topbar-divider"></span>
+
+        {{-- Breadcrumb --}}
+        <nav class="topbar-crumb" id="topbarCrumb" aria-label="Breadcrumb">
+            @if ($crumbs)
+                @foreach ($crumbs as $item)
+                    <span class="crumb-item {{ $loop->last ? 'is-current' : '' }}">{{ $item }}</span>
+                    @if (! $loop->last)<span class="crumb-sep">/</span>@endif
+                @endforeach
+            @else
+                <span class="crumb-item is-current">@yield('title', 'Pelanggan')</span>
+            @endif
+        </nav>
+
+        <div class="topbar-spacer"></div>
+
+        {{-- Tanggal hari ini --}}
+        <div class="topbar-date">
+            <small>{{ $hariIni->translatedFormat('l') }}</small>
+            <strong>{{ $hariIni->translatedFormat('j F Y') }}</strong>
+        </div>
+
+        {{-- Notifikasi --}}
+        @include('partials.notif-bell')
+
+        {{-- Kontak --}}
         <a href="{{ route('kontak') }}"
            class="topbar-contact"
            aria-label="Buka halaman kontak"
            title="Kontak">
 
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8"
-                 stroke-linecap="round"
-                 stroke-linejoin="round"
-                 aria-hidden="true">
-                <path d="M22 16.9v3a2 2 0 0 1-2.2 2
-                        19.8 19.8 0 0 1-8.6-3.1
-                        19.5 19.5 0 0 1-6-6
-                        A19.8 19.8 0 0 1 2.1 4.2
-                        2 2 0 0 1 4.1 2h3
-                        a2 2 0 0 1 2 1.7
-                        c.1 1 .4 1.9.7 2.8
-                        a2 2 0 0 1-.5 2.1L8 9.9
-                        a16 16 0 0 0 6 6l1.3-1.3
-                        a2 2 0 0 1 2.1-.4
-                        c.9.3 1.8.6 2.8.7
-                        a2 2 0 0 1 1.7 2z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
             </svg>
 
-            <span class="topbar-contact-label">Kontak</span>
+            <span>Kontak</span>
         </a>
 
-        <div class="topbar-spacer"></div>
-
-        <!-- JAM DAN TANGGAL -->
-        <div class="topbar-clock">
-            <div class="clock-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7v5l3 2"/>
-                </svg>
-            </div>
-
-            <div class="clock-info">
-                <div class="clock-date" id="topbarDate">Memuat tanggal...</div>
-                <div class="clock-time" id="topbarTime">00:00:00</div>
-            </div>
-        </div>
-
-        <!-- PROFIL -->
+        {{-- Profil dan menu dropdown --}}
         <div class="profile-wrap" id="profileWrap">
-            <button type="button"
-                    class="profile-trigger"
-                    id="profileTrigger"
-                    aria-expanded="false"
+
+            <button type="button" class="profile-trigger"
+                    id="profileTrigger" aria-expanded="false"
                     aria-controls="profileDropdown"
                     onclick="toggleProfileDropdown()">
 
                 <div class="avatar">
-                    @if(auth()->user()->profile_photo_url)
+                    @if (auth()->user()->profile_photo_url)
                         <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil">
                     @else
                         {{ strtoupper(substr($namaPelanggan, 0, 1)) }}
@@ -905,22 +1215,27 @@
                     <small>Pelanggan</small>
                 </div>
 
-                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="chevron" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
                     <path d="m6 9 6 6 6-6"/>
                 </svg>
             </button>
 
             <div class="profile-dropdown" id="profileDropdown">
+
                 <div class="dropdown-heading">
                     <strong>{{ $namaPelanggan }}</strong>
-                    <small>akun pelanggan</small>
+                    <small>Akun Pelanggan</small>
                 </div>
 
                 <a href="{{ route('profile.edit') }}" class="dropdown-link">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="8" r="4"/>
                         <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
                     </svg>
+
                     Profil Akun
                 </a>
 
@@ -928,168 +1243,147 @@
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
+
                     <button type="submit" class="dropdown-link logout">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10 17l5-5-5-5M15 12H3"/>
-                            <path d="M21 19V5a2 2 0 0 0-2-2h-6"/>
+
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/>
                         </svg>
+
                         Logout
                     </button>
                 </form>
             </div>
         </div>
+
     </header>
 
+    {{-- Isi halaman dari masing-masing view --}}
     <main class="content">
         @yield('content')
     </main>
+
 </div>
 
 <script>
-    /* JAM DIGITAL */
-    function updateTopbarClock() {
-        const dateElement = document.getElementById('topbarDate');
-        const timeElement = document.getElementById('topbarTime');
+    /* ---------- Sidebar ---------- */
 
-        if (!dateElement || !timeElement) return;
+    // Kondisi sidebar (tertutup atau terbuka) disimpan di sessionStorage,
+    // jadi tetap sama saat pindah halaman selama browser belum ditutup.
+    // Nama kuncinya harus sama dengan yang ada di <head>.
+    const KUNCI_SIDEBAR = 'royalMotorSidebarDesktopCollapsed';
 
-        const now = new Date();
-
-        dateElement.textContent = new Intl.DateTimeFormat('id-ID', {
-            weekday: 'short',
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            timeZone: 'Asia/Jakarta'
-        }).format(now);
-
-        timeElement.textContent = new Intl.DateTimeFormat('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-            timeZone: 'Asia/Jakarta'
-        }).format(now);
+    // Tutup atau buka sidebar (tutup = true berarti disembunyikan)
+    function aturSidebar(tutup) {
+        document.getElementById('sidebar').classList.toggle('collapsed', tutup);
+        document.querySelector('.main').classList.toggle('sidebar-collapsed', tutup);
     }
 
-    updateTopbarClock();
-    setInterval(updateTopbarClock, 1000);
-
-    /* SIDEBAR: SIMPAN KONDISI SAAT PINDAH HALAMAN */
-    const SIDEBAR_DESKTOP_KEY = 'royalMotorSidebarDesktopCollapsed';
-    const SIDEBAR_MOBILE_KEY = 'royalMotorSidebarMobileOpen';
-
-    function terapkanKondisiSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const main = document.querySelector('.main');
-        const overlay = document.getElementById('overlay');
-
-        if (!sidebar || !main || !overlay) return;
-
-        if (window.innerWidth <= 1000) {
-            const isOpen = sessionStorage.getItem(SIDEBAR_MOBILE_KEY) === 'true';
-
-            sidebar.classList.remove('collapsed');
-            main.classList.remove('sidebar-collapsed');
-            sidebar.classList.toggle('open', isOpen);
-            overlay.classList.toggle('show', isOpen);
-            document.body.style.overflow = isOpen ? 'hidden' : '';
-        } else {
-            const isCollapsed = sessionStorage.getItem(SIDEBAR_DESKTOP_KEY) === 'true';
-
-            sidebar.classList.remove('open');
-            sidebar.classList.toggle('collapsed', isCollapsed);
-            main.classList.toggle('sidebar-collapsed', isCollapsed);
-            overlay.classList.remove('show');
-            document.body.style.overflow = '';
-        }
-    }
-
+    // Dipanggil saat tombol menu di topbar diklik
     function toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const main = document.querySelector('.main');
-        const overlay = document.getElementById('overlay');
+        const tutup = !document.getElementById('sidebar').classList.contains('collapsed');
 
-        if (window.innerWidth <= 1000) {
-            const isOpen = !sidebar.classList.contains('open');
-
-            sidebar.classList.toggle('open', isOpen);
-            overlay.classList.toggle('show', isOpen);
-            document.body.style.overflow = isOpen ? 'hidden' : '';
-            sessionStorage.setItem(SIDEBAR_MOBILE_KEY, isOpen ? 'true' : 'false');
-        } else {
-            const isCollapsed = !sidebar.classList.contains('collapsed');
-
-            sidebar.classList.toggle('collapsed', isCollapsed);
-            main.classList.toggle('sidebar-collapsed', isCollapsed);
-            sessionStorage.setItem(SIDEBAR_DESKTOP_KEY, isCollapsed ? 'true' : 'false');
-        }
+        aturSidebar(tutup);
+        sessionStorage.setItem(KUNCI_SIDEBAR, tutup ? 'true' : 'false');
     }
 
-    /* Tutup sidebar hanya di HP/tablet. Di desktop tidak melakukan apa-apa,
-       jadi klik menu tidak lagi menyembunyikan sidebar. */
-    function tutupSidebarMobile() {
-        if (window.innerWidth > 1000) return;
-
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('overlay');
-
-        sidebar.classList.remove('open');
-        overlay.classList.remove('show');
-        document.body.style.overflow = '';
-        sessionStorage.setItem(SIDEBAR_MOBILE_KEY, 'false');
-    }
-
-    /* TERAPKAN KONDISI SIDEBAR SAAT HALAMAN DIBUKA */
-    terapkanKondisiSidebar();
+    // Saat halaman dibuka: pakai kondisi terakhir yang tersimpan
+    aturSidebar(sessionStorage.getItem(KUNCI_SIDEBAR) === 'true');
     document.documentElement.classList.remove('sidebar-initial-hidden');
 
-    /* SESUAIKAN SIDEBAR SAAT UKURAN LAYAR BERUBAH */
-    window.addEventListener('resize', function () {
-        terapkanKondisiSidebar();
 
-        if (window.innerWidth > 1000) {
-            document.body.style.overflow = '';
-        }
-    });
+    /* ---------- Dropdown profil ---------- */
 
-    /* DROPDOWN PROFIL */
+    const dropdownProfil = document.getElementById('profileDropdown');
+    const tombolProfil   = document.getElementById('profileTrigger');
+    const wadahProfil    = document.getElementById('profileWrap');
+
+    function aturDropdown(buka) {
+        dropdownProfil.classList.toggle('show', buka);
+        tombolProfil.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    }
+
     function toggleProfileDropdown() {
-        const dropdown = document.getElementById('profileDropdown');
-        const trigger = document.getElementById('profileTrigger');
-
-        const isOpen = dropdown.classList.toggle('show');
-
-        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        aturDropdown(!dropdownProfil.classList.contains('show'));
     }
 
-    function closeProfileDropdown() {
-        const dropdown = document.getElementById('profileDropdown');
-        const trigger = document.getElementById('profileTrigger');
-
-        if (dropdown) {
-            dropdown.classList.remove('show');
-        }
-
-        if (trigger) {
-            trigger.setAttribute('aria-expanded', 'false');
-        }
-    }
-
+    // Klik di luar dropdown = dropdown tertutup
     document.addEventListener('click', function (event) {
-        const wrap = document.getElementById('profileWrap');
-
-        if (wrap && !wrap.contains(event.target)) {
-            closeProfileDropdown();
+        if (!wadahProfil.contains(event.target)) {
+            aturDropdown(false);
         }
     });
 
+    // Tekan Esc = dropdown tertutup
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-            closeProfileDropdown();
-            tutupSidebarMobile();
+            aturDropdown(false);
         }
     });
+
+
+    /* ---------- Tombol tutup (x) di notifikasi ---------- */
+
+    document.querySelectorAll('.notice').forEach(function (notice) {
+        // Lewati kalau notifikasi ini sudah punya tombol tutup
+        if (notice.querySelector('.notice-close')) return;
+
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.className = 'notice-close';
+        tombol.setAttribute('aria-label', 'Tutup');
+        tombol.innerHTML = '&times;';
+
+        tombol.addEventListener('click', function () {
+            notice.style.opacity = '0';
+            setTimeout(function () { notice.remove(); }, 200);
+        });
+
+        notice.appendChild(tombol);
+    });
+
+
+    /* ---------- Breadcrumb cadangan ---------- */
+
+    // Kalau halaman tidak terdaftar di $petaHalaman (bagian atas file),
+    // breadcrumb diambil dari elemen .breadcrumb di dalam halaman itu sendiri.
+    (function () {
+        if (document.body.classList.contains('crumb-ready')) return;
+
+        const crumb  = document.getElementById('topbarCrumb');
+        const sumber = document.querySelector('.content .breadcrumb');
+
+        if (!crumb || !sumber) return;
+
+        // Pecah teks "Pelanggan / Dashboard" jadi bagian-bagiannya
+        const bagian = sumber.textContent
+            .split('/')
+            .map(function (teks) { return teks.trim(); })
+            .filter(Boolean);
+
+        if (!bagian.length) return;
+
+        crumb.textContent = '';
+
+        bagian.forEach(function (teks, urutan) {
+            const terakhir = urutan === bagian.length - 1;
+
+            const item = document.createElement('span');
+            item.className = 'crumb-item' + (terakhir ? ' is-current' : '');
+            item.textContent = teks;
+            crumb.appendChild(item);
+
+            if (!terakhir) {
+                const pemisah = document.createElement('span');
+                pemisah.className = 'crumb-sep';
+                pemisah.textContent = '/';
+                crumb.appendChild(pemisah);
+            }
+        });
+
+        document.body.classList.add('crumb-ready');
+    })();
 </script>
 
 @stack('scripts')

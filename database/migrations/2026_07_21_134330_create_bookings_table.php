@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('nama_motor');
-            $table->string('plat_nomor');
             $table->string('jenis_servis')->nullable();
             $table->date('tanggal_booking')->nullable(); // Diubah jadi date
             $table->string('jam_booking')->nullable();    // Kolom jam dipisah di sini

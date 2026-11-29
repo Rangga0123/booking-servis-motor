@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Booking extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -15,9 +16,7 @@ class Booking extends Model
         'mechanic_id',
         'nama_pelanggan',
         'no_hp',
-        'email_pelanggan',
         'nama_motor',
-        'plat_nomor',
         'jenis_servis',
         'tanggal_booking',
         'jam_booking',
@@ -27,6 +26,12 @@ class Booking extends Model
         'harga',
         'harga_barang',
         'biaya_jasa',
+        'payment_status',
+        'paid_at',
+    ];
+
+    protected $casts = [
+        'paid_at' => 'datetime',
     ];
 
     // Booking dimiliki oleh satu pelanggan.
@@ -45,5 +50,11 @@ class Booking extends Model
     public function mechanic()
     {
         return $this->belongsTo(Mechanic::class, 'mechanic_id');
+    }
+
+    // Cek apakah pesanan sudah dibayar.
+    public function isLunas(): bool
+    {
+        return $this->payment_status === 'lunas';
     }
 }

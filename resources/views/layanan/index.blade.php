@@ -1,149 +1,163 @@
 @extends('layouts.customer')
 
-@section('title', 'Layanan & Harga - Bengkel Royal Motor')
+@section('title', 'Layanan & Harga')
 
 @push('styles')
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-
 <style>
-    .dt-page, .dt-page * { box-sizing: border-box; }
-    .dt-page { color: #192740; min-width: 0; }
+.pg, .pg * { box-sizing: border-box; }
 
-    .rl-page { width: 100%; max-width: 1450px; margin: 0 auto; padding: 0 0 30px; }
+.pg {
+    --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
+    --brand-soft: #fef5ec; --brand-border: #f7d8bb; --brand-ring: rgba(224,127,46,.16);
+    --line: #ebe3da;
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 0 28px; color: #1e293b;
+}
 
-    .rl-head {
-        margin-bottom: 22px; padding: 23px 25px;
-        background: linear-gradient(120deg,#fff,#f7faff);
-        border: 1px solid #e3e9f2; border-left: 4px solid #3264d8;
-        border-radius: 18px; box-shadow: 0 5px 22px rgba(31,52,88,.045);
-    }
-    .rl-crumb { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; color:#7182a3; font-size:12px; }
-    .rl-crumb span:last-child { color:#3264d8; font-weight:700; }
-    .rl-label { display:inline-flex; align-items:center; gap:7px; margin-bottom:8px; color:#3264d8; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
-    .rl-label:before { content:""; width:7px; height:7px; border-radius:50%; background:#3264d8; }
-    .rl-title { margin:0; color:#14213d; font-size:27px; font-weight:800; line-height:1.35; }
-    .rl-desc { max-width:650px; margin:8px 0 0; color:#7182a3; font-size:13px; line-height:1.8; }
+.pg button, .pg input, .pg select, .pg textarea { font-family: inherit; }
 
-    .rl-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; margin-bottom:22px; }
-    .rl-stat { min-width:0; padding:19px 21px; background:#fff; border:1px solid #e3e9f2; border-top:3px solid #64748b; border-radius:16px; box-shadow:0 5px 22px rgba(31,52,88,.045); }
-    .rl-stat:nth-child(2) { border-top-color:#0f9660; }
-    .rl-stat:nth-child(3) { border-top-color:#3264d8; }
-    .rl-stat-label { color:#60708a; font-size:12px; font-weight:700; }
-    .rl-stat-number { margin-top:10px; color:#14213d; font-size:26px; font-weight:800; line-height:1.4; overflow-wrap:anywhere; }
-    .rl-stat:nth-child(2) .rl-stat-number { color:#0f9660; }
-    .rl-stat:nth-child(3) .rl-stat-number { color:#3264d8; }
-    .rl-stat-desc { margin-top:5px; color:#8491a8; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+/* ---------- Ringkasan (satu panel: kartu utama + kotak gradasi) ---------- */
+.pg-sum { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr); margin-bottom: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.08); }
 
-    .dt-page .panel { margin-bottom:18px; overflow:hidden; background:#fff; border:1px solid #e3e9f2; border-radius:18px; box-shadow:0 5px 22px rgba(31,52,88,.045); }
-    .dt-page .panel-header { padding:21px 23px; background:linear-gradient(135deg,#fff,#f8faff); border-bottom:1px solid #edf1f7; }
-    .dt-page .panel-header-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
-    .dt-page .panel-heading { display:flex; align-items:center; gap:14px; min-width:0; }
-    .dt-page .panel-heading-icon { width:45px; height:45px; display:grid; place-items:center; flex-shrink:0; border-radius:14px; background:linear-gradient(145deg,#527fff,#3158cb); color:#fff; }
-    .dt-page .panel-title { margin:0; color:#1a2943; font-size:15px; font-weight:800; }
-    .dt-page .panel-subtitle { margin-top:5px; color:#8794a9; font-size:12px; line-height:1.6; }
-    .dt-page .panel-tag { flex-shrink:0; padding:7px 10px; color:#3264d8; background:#edf3ff; border:1px solid #dce7ff; border-radius:7px; font-size:11px; font-weight:750; }
-    .dt-page .empty-state { padding:44px 15px; color:#8a97ab; text-align:center; font-size:13px; line-height:1.8; }
+/* kartu utama: oranye tua -> oranye muda (redup) */
+.pg-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
+.pg-main small { display: block; color: rgba(255,255,255,.88); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pg-main strong { display: block; margin-top: 1px; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pg-main em { margin-top: 2px; color: rgba(255,255,255,.9); font-size: 11px; font-style: normal; font-weight: 600; }
 
-    .dt-page .table-wrapper { width:100%; padding:18px 22px 20px; }
-    .dt-page .dt-strong { color:#14213d; font-size:13px; font-weight:750; line-height:1.6; overflow-wrap:anywhere; }
-    .dt-page .dt-total { color:#3264d8; font-size:13px; font-weight:800; white-space:nowrap; }
+.pg-sgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; min-width: 0; background: #fff; }
 
-    .dt-page table.dt-table { width:100%; border-collapse:collapse; border-spacing:0; border:1px solid #e2e9f3; text-align:left; background:#fff; }
-    .dt-page table.dt-table thead th { padding:15px 14px; color:#60708a; background:#f5f8fd; border-bottom:1px solid #e2e9f3; border-right:1px solid #e2e9f3; font-size:11px; font-weight:800; letter-spacing:.35px; text-transform:uppercase; white-space:nowrap; }
-    .dt-page table.dt-table tbody td { padding:11px 14px; color:#52647b; border-bottom:1px solid #e2e9f3; border-right:1px solid #e2e9f3; font-size:12px; line-height:1.7; vertical-align:middle; white-space:nowrap; }
-    .dt-page table.dt-table tbody td.col-wrap { white-space:normal; overflow-wrap:anywhere; }
-    .dt-page table.dt-table thead th:last-child, .dt-page table.dt-table tbody td:last-child { border-right:none; }
-    .dt-page table.dt-table tbody tr:nth-child(even) { background:#fbfcff; }
-    .dt-page table.dt-table tbody tr:hover { background:#f2f6ff; }
-    .dt-page table.dataTable.no-footer { border-bottom:1px solid #e2e9f3; }
+/* kotak: gradasi tua (kiri) -> muda (kanan) */
+.pg-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 12px 10px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
+.pg-cell:hover { filter: brightness(1.04); }
+.pg-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
+.pg-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pg-txt { min-width: 0; text-align: center; }
+.pg-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pg-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.pg-cell em { display: block; margin-top: 1px; overflow: hidden; color: rgba(255,255,255,.85); font-size: 11px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.pg-cell.t-ok   { --g1: #2a8a58; --g2: #40a66f; }
+.pg-cell.t-bad  { --g1: #c2474a; --g2: #d96563; }
+.pg-cell.t-info { --g1: #3a6fb5; --g2: #548bcd; }
 
-    .dt-page .dataTables_wrapper { width:100%; color:#52647b; font-size:12px; }
-    .dt-page .dt-top, .dt-page .dt-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-    .dt-page .dt-top { margin-bottom:14px; }
-    .dt-page .dt-bottom { margin-top:14px; }
-    .dt-page .dt-buttons { display:flex; flex-wrap:wrap; gap:0; float:none; margin:0; }
-    .dt-page .dt-button { margin:0 !important; padding:8px 13px !important; color:#fff !important; background:#3b4752 !important; background-image:none !important; border:1px solid #2f3a45 !important; border-radius:0 !important; font-size:12px !important; font-weight:700 !important; box-shadow:none !important; }
-    .dt-page .dt-button:first-child { border-radius:7px 0 0 7px !important; }
-    .dt-page .dt-button:last-child { border-radius:0 7px 7px 0 !important; }
-    .dt-page .dt-button:only-child { border-radius:7px !important; }
-    .dt-page .dt-button:hover { background:#2b343d !important; }
+/* kartu */
+.pg-card { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
+.pg-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 20px; background: #fdfaf7; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.pg-card-title { margin: 0; color: #1e293b; font-size: 16px; font-weight: 800; line-height: 1.4; }
+.pg-card-sub { margin: 2px 0 0; color: #7b879b; font-size: 12.5px; line-height: 1.5; }
 
-    .dt-page .dataTables_filter, .dt-page .dataTables_length { float:none; margin:0; }
-    .dt-page .dataTables_filter label { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
-    .dt-page .dataTables_filter input, .dt-page .dataTables_length select { max-width:100%; padding:8px 10px; color:#14213d; background:#fff; border:1px solid #d3dcea; border-radius:7px; font-size:12px; outline:none; }
-    .dt-page .dataTables_filter input:focus { border-color:#3264d8; box-shadow:0 0 0 3px rgba(50,100,216,.12); }
-    .dt-page .dataTables_info { float:none; padding:0; color:#7182a3; line-height:1.7; }
-    .dt-page .dataTables_paginate { display:flex; flex-wrap:wrap; float:none; padding:0; }
-    .dt-page .dataTables_paginate .paginate_button { padding:7px 11px !important; margin:0 0 0 -1px !important; color:#52647b !important; background:#fff !important; background-image:none !important; border:1px solid #d3dcea !important; border-radius:0 !important; box-shadow:none !important; }
-    .dt-page .dataTables_paginate .paginate_button:first-child { border-radius:7px 0 0 7px !important; }
-    .dt-page .dataTables_paginate .paginate_button:last-child { border-radius:0 7px 7px 0 !important; }
-    .dt-page .dataTables_paginate .paginate_button.current { color:#fff !important; background:#3264d8 !important; border-color:#3264d8 !important; }
-    .dt-page .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled) { background:#eef3fc !important; }
-    .dt-page .dataTables_paginate .paginate_button.disabled { color:#a7b2c4 !important; }
-    div.dt-button-background { background:transparent !important; }
-    div.dt-button-collection { padding:6px 0; border:1px solid #dce5f1; border-radius:8px; box-shadow:0 8px 24px rgba(39,61,99,.15); }
-    div.dt-button-collection .dt-button { display:block; width:100%; color:#14213d !important; background:#fff !important; border:none !important; border-radius:0 !important; text-align:left; }
-    div.dt-button-collection .dt-button.active, div.dt-button-collection .dt-button.dt-button-active { color:#fff !important; background:#3264d8 !important; }
+/* tombol */
+.pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 16px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+.pg-btn svg { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pg-btn-blue { color: #fff; background: var(--brand); border-color: var(--brand); box-shadow: 0 5px 14px rgba(224,127,46,.28); }
+.pg-btn-blue:hover { color: #fff; background: var(--brand-hover); transform: translateY(-1px); }
+.pg-btn-line { color: #536682; background: #fff; border-color: #e8dfd5; }
+.pg-btn-line:hover { background: var(--brand-soft); border-color: var(--brand-border); }
+.pg-btn-line.aktif { color: var(--brand-dark); background: var(--brand-soft); border-color: var(--brand); }
+.pg-btn-reset { display: none; color: #b42318; background: #fff; border-color: #f3c9c6; }
+.pg-btn-reset:hover { background: #fdeeee; }
+.pg-btn-reset.show { display: inline-flex; }
 
-    .dt-page .status { display:inline-flex; align-items:center; justify-content:center; padding:6px 9px; border:1px solid transparent; border-radius:7px; font-size:10px; font-weight:800; line-height:1.5; white-space:nowrap; }
-    .dt-page .status.info { color:#2457bd; background:#e7efff; border-color:#cbdcff; }
+/* tabel */
+.pg-table-wrap { padding: 16px 20px 4px; overflow-x: auto; }
+.pg-table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); }
+.pg-table th { padding: 12px; color: #8a4516; background: var(--brand-soft); border: 1px solid var(--brand-border); font-size: 13px; font-weight: 700; text-align: left; white-space: nowrap; }
+.pg-table td { padding: 12px; border: 1px solid #f0e8de; font-size: 13px; vertical-align: middle; white-space: nowrap; }
+.pg-table tbody tr:hover td { background: #fffaf4; }
+.pg-table .wrap { min-width: 150px; white-space: normal; }
+.pg-table .center { text-align: center; }
+.pg-table .num { text-align: right; }
+.pg-bold { font-weight: 700; }
+.pg-empty-cell { padding: 30px; color: #64748b; text-align: center; white-space: normal; }
+.pg-table td.total { color: var(--brand-dark); font-weight: 700; }
+.pg-table td.desk { min-width: 220px; color: #475569; }
+.pg-table td.foto { width: 92px; padding: 8px 12px; }
 
-    .dt-page .dt-mobile { display:none; padding:14px; }
-    .dt-page .dt-card { padding:15px; margin-bottom:12px; background:#fff; border:1px solid #dce5f1; border-left:3px solid #3264d8; border-radius:11px; box-shadow:0 3px 10px rgba(39,61,99,.035); }
-    .dt-page .dt-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-    .dt-page .dt-card-top > .dt-strong { min-width:0; flex:1; font-size:14px; }
-    .dt-page .dt-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:14px; padding-top:14px; border-top:1px solid #e8edf5; }
-    .dt-page .dt-card-grid .full { grid-column:1/-1; }
-    .dt-page .dt-card-label { color:#8491a8; font-size:11px; line-height:1.5; }
-    .dt-page .dt-card-value { margin-top:5px; color:#263752; font-size:12px; font-weight:700; line-height:1.7; overflow-wrap:anywhere; }
-    .dt-page .dt-card-total { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:13px; border-top:1px dashed #d3dcea; }
-    .dt-page .dt-card-total span:first-child { color:#14213d; font-size:12px; font-weight:800; }
-    .dt-page .dt-card-total .dt-total { font-size:15px; }
-    .dt-page .dt-m-search { display:block; width:100%; min-height:44px; margin-bottom:12px; padding:11px 13px; color:#14213d; background:#fff; border:1px solid #d3dcea; border-radius:9px; font-family:inherit; font-size:16px; outline:none; }
-    .dt-page .dt-m-search:focus { border-color:#3264d8; box-shadow:0 0 0 3px rgba(50,100,216,.12); }
-    .dt-page .dt-m-more { display:none; width:100%; min-height:44px; margin-top:12px; color:#3264d8; background:#edf3ff; border:1px solid #dce7ff; border-radius:9px; font-family:inherit; font-size:13px; font-weight:750; cursor:pointer; }
-    .dt-page .dt-m-more:hover { background:#e0eaff; }
-    .dt-page .dt-m-empty { display:none; padding:22px 10px; color:#7182a3; font-size:13px; text-align:center; }
-    .rl-note { margin-top:4px; padding:13px 16px; color:#52647b; background:#f5f8fd; border:1px solid #dce5f1; border-radius:10px; font-size:12px; line-height:1.8; }
-    .rl-foot { margin-top:20px; color:#94a0b2; font-size:11px; line-height:1.7; text-align:center; }
+/* ---------- Foto layanan ---------- */
+.pg-thumb { position: relative; display: block; width: 68px; height: 50px; padding: 0; overflow: hidden; background: #fdf3e8; border: 1px solid var(--brand-border); border-radius: 9px; cursor: zoom-in; }
+.pg-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.pg-thumb:hover img { transform: scale(1.1); }
+.pg-thumb:focus-visible { outline: 0; box-shadow: 0 0 0 4px var(--brand-ring); }
+.pg-thumb .zoom { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(70,35,8,.42); opacity: 0; transition: opacity .15s ease; }
+.pg-thumb:hover .zoom, .pg-thumb:focus-visible .zoom { opacity: 1; }
+.pg-thumb .zoom svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pg-thumb .ph { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; }
+.pg-thumb .ph svg { width: 22px; height: 22px; stroke: #d9a877; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-    @media (max-width:1000px) {
-        .dt-page .table-wrapper { padding:15px; }
-        .rl-stats { gap:12px; }
-    }
-    @media (max-width:800px) {
-        .dt-page .table-wrapper { display:none; }
-        .dt-page .dt-mobile { display:block; }
-        .rl-head { padding:19px; }
-        .rl-title { font-size:24px; }
-        .rl-stats { grid-template-columns:1fr; }
-        .dt-page .dt-top, .dt-page .dt-bottom { align-items:stretch; flex-direction:column; }
-        .dt-page .dt-buttons { width:100%; }
-        .dt-page .dt-button { flex:1 1 auto; }
-        .dt-page .dataTables_filter label { align-items:flex-start; flex-direction:column; }
-        .dt-page .dataTables_filter input { width:100%; margin-left:0 !important; }
-        .dt-page .dataTables_paginate { justify-content:flex-start; }
-    }
-    @media (max-width:560px) {
-        .rl-page { padding-bottom:20px; }
-        .rl-head { padding:16px; border-radius:13px; }
-        .rl-title { font-size:22px; }
-        .rl-desc { font-size:12px; }
-        .rl-stat { padding:16px; border-radius:12px; }
-        .rl-stat-number { font-size:23px; }
-        .dt-page .panel { border-radius:13px; }
-        .dt-page .panel-header { padding:16px; }
-        .dt-page .panel-heading { gap:10px; }
-        .dt-page .panel-heading-icon { width:39px; height:39px; border-radius:11px; }
-        .dt-page .panel-title { font-size:14px; }
-        .dt-page .panel-tag { display:none; }
-        .dt-page .dt-mobile { padding:10px; }
-        .dt-page .dt-card { padding:13px; }
-        .dt-page .dt-card-top { gap:8px; }
-        .dt-page .dt-card-top .status { flex-shrink:0; }
-        .rl-note { font-size:11px; }
-    }
+/* belum ada foto, atau foto gagal dimuat */
+.pg-thumb.kosong, .pg-thumb.rusak { cursor: default; }
+.pg-thumb.kosong .ph, .pg-thumb.rusak .ph { display: flex; }
+.pg-thumb.rusak img, .pg-thumb.rusak .zoom { display: none; }
+
+/* ---------- Jendela foto besar (hanya gambar) ---------- */
+.pg-lb { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.72); }
+.pg-lb.show { display: flex; }
+.pg-lb-box { position: relative; width: min(520px, calc(100vw - 40px)); height: min(520px, calc(100vh - 40px)); overflow: hidden; background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.35); animation: pgLbIn .2s ease; }
+.pg-lb-img { width: 100%; height: 100%; }
+.pg-lb-img img { display: block; width: 100%; height: 100%; padding: 22px; object-fit: contain; }
+.pg-lb-close { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; color: #536682; background: #fff; border: 1px solid #ebe3da; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,.12); cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+.pg-lb-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.pg-lb-close:hover { color: #dc3545; background: #fdeeee; border-color: #f3c9c6; }
+.pg-lb-close:focus-visible { outline: 0; box-shadow: 0 0 0 4px rgba(224,127,46,.35); }
+@keyframes pgLbIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* info dan halaman */
+.pg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; }
+.pg-info { color: #475569; font-size: 13px; }
+.pg-pager { display: flex; }
+.pg-pager button, .pg-pager span { min-height: 34px; padding: 0 14px; margin-left: -1px; color: #495057; background: #fff; border: 1px solid #e0d6ca; font-size: 13px; font-weight: 600; }
+.pg-pager button { cursor: pointer; }
+.pg-pager button:hover:not(:disabled) { background: var(--brand-soft); }
+.pg-pager button:disabled { color: #adb5bd; background: #f8f9fa; cursor: default; }
+.pg-pager span { display: inline-flex; align-items: center; color: #fff; background: var(--brand); border-color: var(--brand); }
+.pg-pager > :first-child { margin-left: 0; border-radius: 8px 0 0 8px; }
+.pg-pager > :last-child { border-radius: 0 8px 8px 0; }
+
+/* toolbar */
+.pg-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 20px 0; }
+
+/* pencarian dengan ikon */
+.pg-search { position: relative; width: 260px; max-width: 100%; margin-left: auto; }
+.pg-search input { display: block; width: 100%; height: 36px; padding: 0 42px 0 12px; color: #243653; background: #fdfaf7; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 13px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.pg-search input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.pg-search button { position: absolute; top: 3px; right: 3px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; background: var(--brand); border: 0; border-radius: 7px; cursor: pointer; transition: background .15s; }
+.pg-search button:hover { background: var(--brand-hover); }
+.pg-search button svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* dropdown (Atur Kolom, Urutkan, Harga, Waktu) */
+.pg-colwrap { position: relative; }
+.pg-colmenu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 10; min-width: 210px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 26px rgba(120,70,20,.14); }
+.pg-colmenu.show { display: block; }
+.pg-colmenu b { display: block; padding: 4px 6px 8px; border-bottom: 1px solid #f0e8de; font-size: 12px; }
+.pg-colmenu label { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.pg-colmenu label:hover { background: var(--brand-soft); }
+.pg-colmenu input { accent-color: var(--brand); }
+
+/* pilihan di dalam dropdown filter */
+.pg-ddopt { position: relative; display: block !important; padding: 0 !important; }
+.pg-ddopt input { position: absolute; opacity: 0; pointer-events: none; }
+.pg-ddopt span { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 10px; border-radius: 6px; color: #475569; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pg-ddopt:hover span { background: var(--brand-soft); }
+.pg-ddopt input:checked + span { color: var(--brand-dark); background: var(--brand-soft); font-weight: 800; }
+.pg-ddopt input:checked + span::after { content: "\2713"; color: var(--brand); font-weight: 800; }
+.pg-ddopt input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-ring); }
+
+@media (max-width: 900px) {
+    .pg-sum { grid-template-columns: 1fr; }
+    .pg-main { border-right: 0; border-bottom: 2px solid #fff; }
+}
+@media (max-width: 700px) {
+    .pg-search { width: 100%; margin-left: 0; order: 9; }
+}
+@media (max-width: 600px) {
+    .pg-sgrid { grid-template-columns: 1fr 1fr; }
+    .pg-cell { gap: 7px; padding: 12px 8px; }
+    .pg-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .pg-ico { display: none; }
+    .pg-cell strong { font-size: 16px; }
+}
+@media (max-width: 480px) {
+    .pg-lb { padding: 12px; }
+}
 </style>
 @endpush
 
@@ -151,15 +165,13 @@
 @php
     $services = $services ?? collect();
 
+    // Format angka jadi rupiah, contoh 150000 -> Rp150.000
     $rp = fn ($n) => 'Rp' . number_format((float) $n, 0, ',', '.');
 
-    $totalOf = fn ($s) => (float) (
-        $s->harga ?? (
-            ($s->harga_barang ?? 0) +
-            ($s->biaya_jasa ?? 0)
-        )
-    );
+    // Total harga = harga barang + biaya jasa
+    $totalOf = fn ($s) => (float) (($s->harga_barang ?? 0) + ($s->biaya_jasa ?? 0));
 
+    // Ubah menit jadi teks, contoh 90 -> "1 jam 30 menit"
     $waktu = function ($menit) {
         $menit = (int) $menit;
 
@@ -171,460 +183,531 @@
             return $menit . ' menit';
         }
 
-        $jam = intdiv($menit, 60);
         $sisa = $menit % 60;
 
-        return $jam . ' jam' . ($sisa ? ' ' . $sisa . ' menit' : '');
+        return intdiv($menit, 60) . ' jam' . ($sisa ? ' ' . $sisa . ' menit' : '');
     };
 
-    // Mendukung collection maupun paginator.
-    $serviceItems = $services instanceof \Illuminate\Contracts\Pagination\Paginator
-        || $services instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
-            ? collect($services->items())
-            : collect($services);
+    // Data bisa berupa collection biasa atau hasil paginate
+    $items = method_exists($services, 'items') ? collect($services->items()) : collect($services);
 
-    $jumlah = $services instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
-        ? $services->total()
-        : $serviceItems->count();
+    // Angka untuk kotak ringkasan
+    $semuaTotal = $items->map($totalOf);
+    $hargaAda   = $semuaTotal->filter(fn ($t) => $t > 0);   // layanan Rp0 tidak dihitung sebagai terendah
+    $menitAda   = $items->map(fn ($s) => (int) ($s->estimasi_waktu ?? 0))->filter(fn ($m) => $m > 0);
 
-    $termurah = $serviceItems->sortBy(fn ($s) => $totalOf($s))->first();
-    $termahal = $serviceItems->sortByDesc(fn ($s) => $totalOf($s))->first();
+    // Layanan di balik angka ringkasan (namanya ditampilkan di bawah angka)
+    $termurah = $items->filter(fn ($s) => $totalOf($s) > 0)->sortBy($totalOf)->first();
+    $termahal = $items->sortByDesc($totalOf)->first();
+    $tercepat = $items->filter(fn ($s) => (int) ($s->estimasi_waktu ?? 0) > 0)->sortBy(fn ($s) => (int) $s->estimasi_waktu)->first();
 @endphp
 
-<div class="rl-page dt-page">
+<div class="pg">
 
-    <section class="rl-head">
-        <div class="rl-crumb">
-            <span>Pelanggan</span>
-            <span aria-hidden="true">/</span>
-            <span>Layanan &amp; Harga</span>
-        </div>
+    @if ($items->isEmpty())
 
-        <div class="rl-label">Informasi Layanan</div>
-
-        <h1 class="rl-title">Layanan &amp; Harga</h1>
-
-        <p class="rl-desc">
-            Daftar layanan servis motor beserta rincian biaya dan estimasi
-            waktu pengerjaan di Bengkel Royal Motor.
-        </p>
-    </section>
-
-    @if ($serviceItems->isEmpty())
-
-        <section class="panel">
-            <div class="empty-state">
-                Belum ada layanan yang tersedia. Silakan cek kembali nanti.
-            </div>
+        <section class="pg-card">
+            <div class="pg-empty-cell">Belum ada layanan yang tersedia. Silakan cek kembali nanti.</div>
         </section>
 
     @else
 
-        <section class="rl-stats">
-            <article class="rl-stat">
-                <div class="rl-stat-label">Total Layanan</div>
-                <div class="rl-stat-number">{{ $jumlah }}</div>
-                <div class="rl-stat-desc">Layanan servis yang tersedia</div>
-            </article>
+        {{-- Ringkasan --}}
+        <section class="pg-sum">
 
-            <article class="rl-stat">
-                <div class="rl-stat-label">Harga Terendah</div>
-                <div class="rl-stat-number">{{ $rp($totalOf($termurah)) }}</div>
-                <div class="rl-stat-desc">{{ $termurah->nama_servis }}</div>
-            </article>
+            <div class="pg-main">
+                <small>Total Layanan</small>
+                <strong>{{ $items->count() }}</strong>
+                <em>layanan servis tersedia</em>
+            </div>
 
-            <article class="rl-stat">
-                <div class="rl-stat-label">Harga Tertinggi</div>
-                <div class="rl-stat-number">{{ $rp($totalOf($termahal)) }}</div>
-                <div class="rl-stat-desc">{{ $termahal->nama_servis }}</div>
-            </article>
+            <div class="pg-sgrid">
+
+                <div class="pg-cell t-ok">
+                    <div class="pg-ico">
+                        <svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                    </div>
+                    <div class="pg-txt">
+                        <small>Harga Terendah</small>
+                        <strong>{{ $hargaAda->isNotEmpty() ? $rp($hargaAda->min()) : '-' }}</strong>
+                        <em>{{ $termurah?->nama_servis ?? '-' }}</em>
+                    </div>
+                </div>
+
+                <div class="pg-cell t-bad">
+                    <div class="pg-ico">
+                        <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </div>
+                    <div class="pg-txt">
+                        <small>Harga Tertinggi</small>
+                        <strong>{{ $rp($semuaTotal->max()) }}</strong>
+                        <em>{{ $termahal?->nama_servis ?? '-' }}</em>
+                    </div>
+                </div>
+
+                <div class="pg-cell t-info">
+                    <div class="pg-ico">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="pg-txt">
+                        <small>Estimasi Tercepat</small>
+                        <strong>{{ $menitAda->isNotEmpty() ? $waktu($menitAda->min()) : '-' }}</strong>
+                        <em>{{ $tercepat?->nama_servis ?? '-' }}</em>
+                    </div>
+                </div>
+
+            </div>
         </section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <div class="panel-header-top">
-                    <div class="panel-heading">
-                        <div class="panel-heading-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24"
-                                 fill="none" stroke="currentColor" stroke-width="2"
-                                 aria-hidden="true">
-                                <rect x="4" y="3" width="16" height="18" rx="2"/>
-                                <path d="M8 7h8M8 11h8M8 15h5"/>
-                            </svg>
-                        </div>
+        <section class="pg-card">
 
-                        <div>
-                            <h2 class="panel-title">Daftar Layanan Servis</h2>
-                            <div class="panel-subtitle">
-                                Harga mencakup barang dan jasa sesuai rincian di bawah.
-                            </div>
-                        </div>
-                    </div>
-
-                    <span class="panel-tag">{{ $jumlah }} Layanan</span>
+            <div class="pg-card-head">
+                <div>
+                    <h3 class="pg-card-title">Daftar Layanan Servis</h3>
+                    <p class="pg-card-sub">Lihat daftar layanan servis lengkap dengan rincian biaya dan estimasi waktunya.</p>
                 </div>
             </div>
 
-            {{-- TABEL DESKTOP: HANYA MELIHAT DATA --}}
-            <div class="table-wrapper">
-                <table id="tabelLayananPelanggan" class="dt-table display">
+            {{-- Satu baris: Atur Kolom, tiga dropdown filter, Reset, dan pencarian --}}
+            <div class="pg-toolbar" id="toolbar">
+
+                {{-- Atur Kolom --}}
+                <div class="pg-colwrap" id="colWrap">
+                    <button type="button" class="pg-btn pg-btn-blue" id="btnKolom">Atur Kolom</button>
+
+                    <div class="pg-colmenu" id="menuKolom">
+                        <b>Tampilkan / Sembunyikan Kolom</b>
+
+                        {{-- data-kolom = nomor kolom di tabel (mulai dari 0) --}}
+                        <label><input type="checkbox" data-kolom="0" checked> No</label>
+                        <label><input type="checkbox" data-kolom="1" checked> Foto</label>
+                        <label><input type="checkbox" data-kolom="3" checked> Deskripsi</label>
+                        <label><input type="checkbox" data-kolom="4" checked> Harga Barang</label>
+                        <label><input type="checkbox" data-kolom="5" checked> Biaya Jasa</label>
+                        <label><input type="checkbox" data-kolom="6" checked> Total Harga</label>
+                        <label><input type="checkbox" data-kolom="7" checked> Estimasi Waktu</label>
+                    </div>
+                </div>
+
+                {{-- Urutkan --}}
+                <div class="pg-colwrap pg-dd">
+                    <button type="button" class="pg-btn pg-btn-line" data-judul="Urutkan">
+                        <span class="t">Urutkan</span>
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pg-colmenu">
+                        <label class="pg-ddopt"><input type="radio" name="urut" value="awal" checked><span>Semua</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="urut" value="termurah"><span>Termurah</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="urut" value="termahal"><span>Termahal</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="urut" value="tercepat"><span>Tercepat</span></label>
+                    </div>
+                </div>
+
+                {{-- Rentang Harga --}}
+                <div class="pg-colwrap pg-dd">
+                    <button type="button" class="pg-btn pg-btn-line" data-judul="Harga">
+                        <span class="t">Harga</span>
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pg-colmenu">
+                        <label class="pg-ddopt"><input type="radio" name="harga" value="semua" checked><span>Semua harga</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="harga" value="murah"><span>&lt; Rp25.000</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="harga" value="sedang"><span>Rp25.000 - Rp50.000</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="harga" value="mahal"><span>&gt; Rp50.000</span></label>
+                    </div>
+                </div>
+
+                {{-- Estimasi Waktu --}}
+                <div class="pg-colwrap pg-dd">
+                    <button type="button" class="pg-btn pg-btn-line" data-judul="Waktu">
+                        <span class="t">Waktu</span>
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pg-colmenu">
+                        <label class="pg-ddopt"><input type="radio" name="waktu" value="semua" checked><span>Semua waktu</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="waktu" value="cepat"><span>&le; 30 menit</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="waktu" value="sedang"><span>31 menit - 2 jam</span></label>
+                        <label class="pg-ddopt"><input type="radio" name="waktu" value="lama"><span>&gt; 2 jam</span></label>
+                    </div>
+                </div>
+
+                {{-- Reset (muncul kalau ada filter aktif) --}}
+                <button type="button" class="pg-btn pg-btn-reset" id="btnReset">Reset</button>
+
+                {{-- Pencarian --}}
+                <div class="pg-search">
+                    <input type="search" id="fCari" placeholder="Cari layanan" autocomplete="off">
+                    <button type="button" id="btnCari" aria-label="Cari">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pg-table-wrap">
+                <table id="tabelLayanan" class="pg-table">
                     <thead>
                         <tr>
                             <th>No</th>
+                            <th class="center">Foto</th>
                             <th>Layanan Servis</th>
                             <th>Deskripsi</th>
-                            <th>Harga Barang</th>
-                            <th>Biaya Jasa</th>
-                            <th>Total Harga</th>
-                            <th>Estimasi Waktu</th>
+                            <th class="num">Harga Barang</th>
+                            <th class="num">Biaya Jasa</th>
+                            <th class="num">Total Harga</th>
+                            <th class="center">Estimasi Waktu</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @foreach ($serviceItems as $service)
-                            <tr>
+                        @foreach ($items as $service)
+                            @php
+                                // Alamat foto (kolom "gambar" di tabel layanan). Kosong = belum ada foto.
+                                $gambarUrl = ($service->gambar ?? null)
+                                    ? asset('storage/' . ltrim($service->gambar, '/'))
+                                    : null;
+                            @endphp
+
+                            {{-- data-* dibaca JavaScript untuk mencari, menyaring, dan mengurutkan --}}
+                            <tr class="data"
+                                data-i="{{ $loop->index }}"
+                                data-total="{{ $totalOf($service) }}"
+                                data-menit="{{ (int) ($service->estimasi_waktu ?? 0) }}"
+                                data-cari="{{ strtolower(($service->nama_servis ?? '') . ' ' . ($service->deskripsi ?? '')) }}">
+
                                 <td>{{ $loop->iteration }}</td>
 
-                                <td class="col-wrap" style="min-width:180px">
-                                    <div class="dt-strong">
-                                        {{ $service->nama_servis }}
-                                    </div>
+                                <td class="center foto">
+                                    @if ($gambarUrl)
+                                        <button type="button" class="pg-thumb"
+                                                data-img="{{ $gambarUrl }}"
+                                                data-nama="{{ $service->nama_servis }}"
+                                                aria-label="Perbesar foto {{ $service->nama_servis }}">
+                                            <img src="{{ $gambarUrl }}" alt="{{ $service->nama_servis }}" loading="lazy">
+                                            <span class="zoom">
+                                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                            </span>
+                                            <span class="ph">
+                                                <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+                                            </span>
+                                        </button>
+                                    @else
+                                        <span class="pg-thumb kosong" title="Belum ada foto">
+                                            <span class="ph">
+                                                <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+                                            </span>
+                                        </span>
+                                    @endif
                                 </td>
 
-                                <td class="col-wrap" style="min-width:240px">
-                                    {{ $service->deskripsi ?: '-' }}
-                                </td>
-
-                                <td data-order="{{ (float) ($service->harga_barang ?? 0) }}">
-                                    {{ $rp($service->harga_barang ?? 0) }}
-                                </td>
-
-                                <td data-order="{{ (float) ($service->biaya_jasa ?? 0) }}">
-                                    {{ $rp($service->biaya_jasa ?? 0) }}
-                                </td>
-
-                                <td data-order="{{ $totalOf($service) }}">
-                                    <span class="dt-total">
-                                        {{ $rp($totalOf($service)) }}
-                                    </span>
-                                </td>
-
-                                <td data-order="{{ (int) ($service->estimasi_waktu ?? 0) }}">
-                                    <span class="status info">
-                                        {{ $waktu($service->estimasi_waktu ?? 0) }}
-                                    </span>
-                                </td>
+                                <td class="wrap pg-bold">{{ $service->nama_servis }}</td>
+                                <td class="wrap desk">{{ $service->deskripsi ?: '-' }}</td>
+                                <td class="num">{{ $rp($service->harga_barang ?? 0) }}</td>
+                                <td class="num">{{ $rp($service->biaya_jasa ?? 0) }}</td>
+                                <td class="num total">{{ $rp($totalOf($service)) }}</td>
+                                <td class="center">{{ $waktu($service->estimasi_waktu ?? 0) }}</td>
                             </tr>
                         @endforeach
+
+                        {{-- Tampil kalau hasil pencarian kosong --}}
+                        <tr id="barisKosong" style="display:none">
+                            <td colspan="8" class="pg-empty-cell">Layanan tidak ditemukan.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
 
-            {{-- KARTU MOBILE --}}
-            <div class="dt-mobile" id="dtMobile">
-                <input
-                    type="search"
-                    id="dtMSearch"
-                    class="dt-m-search"
-                    placeholder="Cari nama layanan atau deskripsi..."
-                    autocomplete="off"
-                    aria-label="Cari layanan"
-                >
-
-                @foreach ($serviceItems as $service)
-                    <article
-                        class="dt-card"
-                        data-search="{{ \Illuminate\Support\Str::lower(($service->nama_servis ?? '') . ' ' . ($service->deskripsi ?? '')) }}"
-                    >
-                        <div class="dt-card-top">
-                            <div class="dt-strong">
-                                {{ $service->nama_servis }}
-                            </div>
-
-                            <span class="status info">
-                                {{ $waktu($service->estimasi_waktu ?? 0) }}
-                            </span>
-                        </div>
-
-                        <div class="dt-card-grid">
-                            <div class="full">
-                                <div class="dt-card-label">Deskripsi</div>
-                                <div class="dt-card-value">
-                                    {{ $service->deskripsi ?: 'Tidak ada deskripsi.' }}
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="dt-card-label">Harga Barang</div>
-                                <div class="dt-card-value">
-                                    {{ $rp($service->harga_barang ?? 0) }}
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="dt-card-label">Biaya Jasa</div>
-                                <div class="dt-card-value">
-                                    {{ $rp($service->biaya_jasa ?? 0) }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="dt-card-total">
-                            <span>Total Harga</span>
-                            <span class="dt-total">
-                                {{ $rp($totalOf($service)) }}
-                            </span>
-                        </div>
-                    </article>
-                @endforeach
-
-                <div class="dt-m-empty" id="dtMEmpty">
-                    Layanan tidak ditemukan.
-                </div>
-
-                <button type="button" class="dt-m-more" id="dtMMore">
-                    Tampilkan lebih banyak
-                </button>
+            <div class="pg-foot">
+                <div class="pg-info" id="info"></div>
+                <div class="pg-pager" id="pager"></div>
             </div>
+
         </section>
 
-        <div class="rl-note">
-            <strong>Informasi:</strong>
-            Harga merupakan informasi awal layanan. Biaya akhir dapat
-            menyesuaikan kondisi motor setelah diperiksa oleh mekanik.
+        {{-- Jendela foto besar (hanya gambar) --}}
+        <div class="pg-lb" id="lb" aria-hidden="true">
+            <div class="pg-lb-box" role="dialog" aria-modal="true" aria-label="Foto layanan">
+                <button type="button" class="pg-lb-close" id="lbTutup" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+                <div class="pg-lb-img"><img id="lbGambar" src="" alt=""></div>
+            </div>
         </div>
 
     @endif
 
-    <div class="rl-foot">
-        Bengkel Royal Motor · Layanan &amp; Harga
-    </div>
 </div>
 @endsection
 
 @push('scripts')
+@if ($items->isNotEmpty())
 <script>
 (function () {
-    'use strict';
+    // Cari, filter, urutkan, dan halaman untuk tabel layanan
+    const tbody       = document.querySelector('#tabelLayanan tbody');
+    const barisKosong = document.getElementById('barisKosong');
+    const fCari       = document.getElementById('fCari');
+    const btnCari     = document.getElementById('btnCari');
+    const info        = document.getElementById('info');
+    const pager       = document.getElementById('pager');
 
-    /* =========================================
-       KARTU HP: PENCARIAN DAN TAMPILKAN LEBIH BANYAK
-    ========================================= */
-    function initMobileCards() {
-        var container = document.getElementById('dtMobile');
+    // Semua baris layanan (tanpa baris "tidak ditemukan")
+    const semuaBaris = Array.from(tbody.querySelectorAll('tr.data'));
 
-        if (!container) return;
+    const PER_HALAMAN = 5;
+    let halaman = 1;
+    let urutan  = 'awal';    // awal, termurah, termahal, atau tercepat
+    let fHarga  = 'semua';   // semua, murah, sedang, mahal
+    let fWaktu  = 'semua';   // semua, cepat, sedang, lama
 
-        var input = document.getElementById('dtMSearch');
-        var more = document.getElementById('dtMMore');
-        var empty = document.getElementById('dtMEmpty');
+    // Layanan tanpa estimasi waktu ditaruh paling akhir saat diurutkan "Tercepat"
+    function menit(baris) {
+        return Number(baris.dataset.menit) || 999999;
+    }
 
-        var cards = Array.prototype.slice.call(
-            container.querySelectorAll('.dt-card')
-        );
+    // Aturan urutan dua baris. Kalau sama, ikut urutan awal.
+    function bandingkan(a, b) {
+        let selisih = 0;
 
-        if (!input || !more || !empty) return;
+        if (urutan === 'termurah') selisih = a.dataset.total - b.dataset.total;
+        if (urutan === 'termahal') selisih = b.dataset.total - a.dataset.total;
+        if (urutan === 'tercepat') selisih = menit(a) - menit(b);
 
-        var step = 5;
-        var limit = step;
+        return selisih || (a.dataset.i - b.dataset.i);
+    }
 
-        function render() {
-            var query = (input.value || '').toLowerCase().trim();
+    // Filter rentang harga (berdasarkan total harga)
+    function lolosHarga(baris) {
+        const total = Number(baris.dataset.total);
 
-            var matched = cards.filter(function (card) {
-                var text = (card.getAttribute('data-search') || '').toLowerCase();
-                return text.indexOf(query) !== -1;
-            });
+        if (fHarga === 'murah')  return total < 25000;
+        if (fHarga === 'sedang') return total >= 25000 && total <= 50000;
+        if (fHarga === 'mahal')  return total > 50000;
 
-            cards.forEach(function (card) {
-                card.style.display = 'none';
-            });
+        return true;
+    }
 
-            matched.slice(0, limit).forEach(function (card) {
-                card.style.display = '';
-            });
+    // Filter estimasi waktu (layanan tanpa estimasi tidak ikut kalau filter waktu dipakai)
+    function lolosWaktu(baris) {
+        const m = Number(baris.dataset.menit);
 
-            more.style.display = matched.length > limit ? 'block' : 'none';
-            empty.style.display = matched.length === 0 ? 'block' : 'none';
+        if (fWaktu === 'semua') return true;
+        if (m <= 0) return false;
+
+        if (fWaktu === 'cepat')  return m <= 30;
+        if (fWaktu === 'sedang') return m > 30 && m <= 120;
+        if (fWaktu === 'lama')   return m > 120;
+
+        return true;
+    }
+
+    function tampilkan() {
+        const cari = fCari.value.toLowerCase().trim();
+
+        // 1. saring (pencarian, harga, waktu), 2. urutkan
+        const hasil = semuaBaris
+            .filter(function (baris) {
+                return baris.dataset.cari.includes(cari) && lolosHarga(baris) && lolosWaktu(baris);
+            })
+            .sort(bandingkan);
+
+        // 3. ambil baris untuk halaman yang aktif
+        const jumlahHalaman = Math.max(1, Math.ceil(hasil.length / PER_HALAMAN));
+
+        if (halaman > jumlahHalaman) halaman = jumlahHalaman;
+
+        const awal = (halaman - 1) * PER_HALAMAN;
+        const tampil = hasil.slice(awal, awal + PER_HALAMAN);
+
+        semuaBaris.forEach(function (baris) {
+            baris.style.display = 'none';
+        });
+
+        tampil.forEach(function (baris, i) {
+            baris.style.display = '';
+            baris.cells[0].textContent = awal + i + 1;       // nomor urut
+            tbody.insertBefore(baris, barisKosong);          // susun sesuai urutan
+        });
+
+        barisKosong.style.display = hasil.length ? 'none' : '';
+
+        info.textContent = hasil.length
+            ? 'Menampilkan ' + (awal + 1) + ' sampai ' + (awal + tampil.length) + ' dari ' + hasil.length + ' layanan'
+            : 'Tidak ada layanan';
+
+        pager.innerHTML =
+            '<button type="button" data-ke="-1"' + (halaman <= 1 ? ' disabled' : '') + '>Sebelumnya</button>' +
+            '<span>' + halaman + '</span>' +
+            '<button type="button" data-ke="1"' + (halaman >= jumlahHalaman ? ' disabled' : '') + '>Berikutnya</button>';
+    }
+
+    // ---------- Pencarian ----------
+    fCari.addEventListener('input', function () {
+        halaman = 1;
+        tampilkan();
+    });
+
+    // Klik ikon cari (atau tekan Enter)
+    btnCari.addEventListener('click', function () {
+        halaman = 1;
+        tampilkan();
+        fCari.focus();
+    });
+
+    fCari.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            halaman = 1;
+            tampilkan();
         }
+    });
 
-        input.addEventListener('input', function () {
-            limit = step;
-            render();
-        });
+    // Tombol Sebelumnya / Berikutnya
+    pager.addEventListener('click', function (event) {
+        const tombol = event.target.closest('button');
 
-        more.addEventListener('click', function () {
-            limit += step;
-            render();
-        });
-
-        render();
-    }
-
-    /* =========================================
-       MEMUAT LIBRARY TANPA DUPLIKASI
-    ========================================= */
-    function loadScript(src, callback) {
-        var script = document.createElement('script');
-        script.src = src;
-        script.onload = callback;
-        script.onerror = function () {
-            console.error('Gagal memuat library:', src);
-        };
-        document.head.appendChild(script);
-    }
-
-    function loadSequentially(list, callback) {
-        var index = 0;
-
-        function next() {
-            if (index >= list.length) {
-                callback();
-                return;
-            }
-
-            var item = list[index++];
-
-            if (item.check()) {
-                next();
-                return;
-            }
-
-            loadScript(item.src, next);
+        if (tombol) {
+            halaman += Number(tombol.dataset.ke);
+            tampilkan();
         }
+    });
 
-        next();
-    }
+    // ---------- Buka / tutup dropdown (Atur Kolom, Urutkan, Harga, Waktu) ----------
+    const semuaWrap = Array.from(document.querySelectorAll('#toolbar .pg-colwrap'));
 
-    /* =========================================
-       DATATABLE DESKTOP
-       Tidak ada tombol tambah, edit, atau hapus.
-    ========================================= */
-    function initDesktopTable() {
-        var table = document.getElementById('tabelLayananPelanggan');
-
-        if (!table || !window.jQuery || !jQuery.fn.DataTable) return;
-
-        if (jQuery.fn.DataTable.isDataTable(table)) return;
-
-        var dataTable = jQuery(table).DataTable({
-            dom:
-                "<'dt-top'<'dt-buttons'B><'dt-search'f>>" +
-                "rt" +
-                "<'dt-bottom'<'dt-info'i><'dt-paging'p>>",
-
-            pageLength: 10,
-            lengthChange: false,
-            searching: true,
-            ordering: true,
-            autoWidth: false,
-            scrollX: true,
-            stateSave: true,
-            order: [],
-
-            columnDefs: [
-                {
-                    targets: 0,
-                    width: '42px',
-                    orderable: false,
-                    searchable: false
-                }
-            ],
-
-            buttons: [
-                {
-                    extend: 'copyHtml5',
-                    text: 'Copy',
-                    exportOptions: {
-                        columns: ':visible'
-                    }
-                },
-                {
-                    extend: 'colvis',
-                    text: 'Pengaturan Kolom',
-                    background: false
-                }
-            ],
-
-            language: {
-                emptyTable: 'Belum ada layanan yang tersedia.',
-                search: 'Cari:',
-                searchPlaceholder: 'Cari layanan...',
-                info: 'Menampilkan _START_–_END_ dari _TOTAL_ layanan',
-                infoEmpty: 'Tidak ada data layanan',
-                infoFiltered: '(disaring dari _MAX_ layanan)',
-                zeroRecords: 'Layanan tidak ditemukan.',
-                paginate: {
-                    first: 'Pertama',
-                    last: 'Terakhir',
-                    previous: '‹',
-                    next: '›'
-                },
-                buttons: {
-                    copyTitle: 'Data tersalin',
-                    copySuccess: {
-                        _: '%d baris berhasil disalin'
-                    }
-                }
-            }
-        });
-
-        jQuery(window).on('resize', function () {
-            dataTable.columns.adjust();
+    function tutupSemua(kecuali) {
+        semuaWrap.forEach(function (wrap) {
+            if (wrap !== kecuali) wrap.querySelector('.pg-colmenu').classList.remove('show');
         });
     }
 
-    function init() {
-        initMobileCards();
+    semuaWrap.forEach(function (wrap) {
+        wrap.querySelector('.pg-btn').addEventListener('click', function () {
+            tutupSemua(wrap);
+            wrap.querySelector('.pg-colmenu').classList.toggle('show');
+        });
+    });
 
-        if (!document.getElementById('tabelLayananPelanggan')) return;
+    // Klik di luar = semua dropdown tertutup
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('#toolbar .pg-colwrap')) tutupSemua(null);
+    });
 
-        var scripts = [
-            {
-                src: 'https://code.jquery.com/jquery-3.7.1.min.js',
-                check: function () {
-                    return !!window.jQuery;
-                }
-            },
-            {
-                src: 'https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js',
-                check: function () {
-                    return !!(window.jQuery && jQuery.fn.DataTable);
-                }
-            },
-            {
-                src: 'https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js',
-                check: function () {
-                    return !!(window.jQuery && jQuery.fn.dataTable &&
-                        jQuery.fn.dataTable.Buttons);
-                }
-            },
-            {
-                src: 'https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js',
-                check: function () {
-                    return !!(window.jQuery &&
-                        jQuery.fn.dataTable &&
-                        jQuery.fn.dataTable.ext.buttons.copyHtml5);
-                }
-            },
-            {
-                src: 'https://cdn.datatables.net/buttons/2.4.2/js/buttons.colVis.min.js',
-                check: function () {
-                    return !!(window.jQuery &&
-                        jQuery.fn.dataTable &&
-                        jQuery.fn.dataTable.ext.buttons.colvis);
-                }
+    // ---------- Filter ----------
+    const dropdownFilter = Array.from(document.querySelectorAll('.pg-dd'));
+    const btnReset       = document.getElementById('btnReset');
+
+    // Judul tombol ikut pilihan yang aktif, contoh "Urutkan: Termurah"
+    function perbaruiTombol() {
+        let adaAktif = false;
+
+        dropdownFilter.forEach(function (dd) {
+            const tombol  = dd.querySelector('.pg-btn');
+            const dipilih = dd.querySelector('input:checked');
+            const bawaan  = dd.querySelector('input');            // pilihan pertama = bawaan
+            const aktif   = dipilih !== bawaan;
+
+            tombol.querySelector('.t').textContent =
+                tombol.dataset.judul + (aktif ? ': ' + dipilih.nextElementSibling.textContent : '');
+            tombol.classList.toggle('aktif', aktif);
+
+            if (aktif) adaAktif = true;
+        });
+
+        btnReset.classList.toggle('show', adaAktif);
+    }
+
+    dropdownFilter.forEach(function (dd) {
+        dd.addEventListener('change', function (event) {
+            const nama = event.target.name;
+
+            if (nama === 'urut')  urutan = event.target.value;
+            if (nama === 'harga') fHarga = event.target.value;
+            if (nama === 'waktu') fWaktu = event.target.value;
+
+            dd.querySelector('.pg-colmenu').classList.remove('show');   // menu menutup setelah memilih
+
+            halaman = 1;
+            perbaruiTombol();
+            tampilkan();
+        });
+    });
+
+    // Reset semua filter
+    btnReset.addEventListener('click', function () {
+        urutan = 'awal';
+        fHarga = 'semua';
+        fWaktu = 'semua';
+
+        dropdownFilter.forEach(function (dd) {
+            dd.querySelector('input').checked = true;
+        });
+
+        halaman = 1;
+        perbaruiTombol();
+        tampilkan();
+    });
+
+    // ---------- Atur kolom ----------
+    const menuKolom = document.getElementById('menuKolom');
+
+    // Dicentang = kolom tampil, tidak dicentang = kolom disembunyikan (judul dan semua barisnya)
+    menuKolom.addEventListener('change', function (event) {
+        const nomor = Number(event.target.dataset.kolom);
+
+        document.querySelectorAll('#tabelLayanan tr').forEach(function (baris) {
+            if (baris !== barisKosong) {
+                baris.cells[nomor].style.display = event.target.checked ? '' : 'none';
             }
-        ];
+        });
+    });
 
-        loadSequentially(scripts, initDesktopTable);
+    // ---------- Foto layanan: perbesar (hanya gambar) ----------
+    const lb       = document.getElementById('lb');
+    const lbGambar = document.getElementById('lbGambar');
+
+    function bukaFoto(tombol) {
+        lbGambar.src = tombol.dataset.img;
+        lbGambar.alt = tombol.dataset.nama;
+
+        lb.classList.add('show');
+        lb.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
+    function tutupFoto() {
+        lb.classList.remove('show');
+        lb.setAttribute('aria-hidden', 'true');
+        lbGambar.src = '';
+        document.body.style.overflow = '';
     }
+
+    tbody.addEventListener('click', function (event) {
+        const tombol = event.target.closest('button.pg-thumb');
+
+        if (tombol && !tombol.classList.contains('rusak')) bukaFoto(tombol);
+    });
+
+    // Foto gagal dimuat: tampilkan kotak ikon dan matikan perbesar
+    tbody.addEventListener('error', function (event) {
+        if (event.target.tagName === 'IMG') {
+            const kotak = event.target.closest('.pg-thumb');
+
+            if (kotak) kotak.classList.add('rusak');
+        }
+    }, true);
+
+    document.getElementById('lbTutup').addEventListener('click', tutupFoto);
+
+    // Klik area gelap di luar kotak = tutup
+    lb.addEventListener('click', function (event) {
+        if (event.target === lb) tutupFoto();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && lb.classList.contains('show')) tutupFoto();
+    });
+
+    perbaruiTombol();
+    tampilkan();
 })();
 </script>
+@endif
 @endpush

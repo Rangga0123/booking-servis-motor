@@ -14,6 +14,7 @@ class Service extends Model
     protected $fillable = [
         'nama_servis',
         'deskripsi',
+        'gambar',          // path foto di storage/app/public, contoh: layanan/abc.jpg
         'harga',
         'estimasi_waktu',
         'harga_barang',

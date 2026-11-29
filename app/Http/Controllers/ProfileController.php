@@ -19,13 +19,18 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        return view($user->role === 'admin' ? 'profile.admin' : 'profile.edit', [
-            'user' => $user,
-        ]);
+        return view(
+            $user->role === 'admin'
+                ? 'profile.admin'
+                : 'profile.pelanggan',
+            [
+                'user' => $user,
+            ]
+        );
     }
 
     /**
-     * Update nama dan email.
+     * Update informasi profil.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -42,7 +47,12 @@ class ProfileController extends Controller
     public function updatePhoto(Request $request): RedirectResponse
     {
         $request->validateWithBag('updatePhoto', [
-            'profile_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'profile_photo' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
         ]);
 
         $user = $request->user();
@@ -53,6 +63,7 @@ class ProfileController extends Controller
 
         $user->profile_photo = $request->file('profile_photo')
             ->store('profile-photos', 'public');
+
         $user->save();
 
         return Redirect::to(route('profile.edit') . '#profile-photo')
@@ -68,6 +79,7 @@ class ProfileController extends Controller
 
         if ($user->profile_photo) {
             Storage::disk('public')->delete($user->profile_photo);
+
             $user->profile_photo = null;
             $user->save();
         }

@@ -4,234 +4,298 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
 <style>
-.rb-page,.rb-page *{box-sizing:border-box}
-.rb-page{width:100%;max-width:1450px;margin:0 auto;padding:0 0 30px;color:#14213d}
-.rb-head{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:25px;padding:23px 25px;background:linear-gradient(120deg,#fff,#f7faff);border:1px solid #dce5f1;border-left:4px solid #3264d8;border-radius:14px;box-shadow:0 4px 14px rgba(39,61,99,.04)}
-.rb-head-text{min-width:0}
-.rb-crumb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;color:#7182a3;font-size:12px}
-.rb-crumb span:last-child{color:#3264d8;font-weight:700}
-.rb-heading-label{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;color:#3264d8;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.rb-heading-label:before{content:"";width:7px;height:7px;border-radius:50%;background:#3264d8}
-.rb-title{margin:0;color:#14213d;font-size:27px;font-weight:800;line-height:1.35}
-.rb-desc{max-width:650px;margin:8px 0 0;color:#7182a3;font-size:13px;line-height:1.8}
-.rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:11px 16px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:750;text-decoration:none;cursor:pointer;transition:.2s}
-.rb-btn:hover{transform:translateY(-2px)}
-.rb-btn-primary{flex-shrink:0;color:#fff;background:#3264d8;box-shadow:0 5px 13px rgba(50,100,216,.18)}
-.rb-btn-primary:hover{color:#fff;background:#244fb5}
-.rb-alert{padding:14px 16px;margin-bottom:18px;border-radius:10px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-.rb-alert.success{color:#137849;background:#e8f8ef;border:1px solid #bcebd0}
-.rb-alert.error{color:#bd263e;background:#fff0f2;border:1px solid #ffd1d8}
-.rb-alert ul{margin:7px 0 0;padding-left:20px}
-.rb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:24px}
-.rb-stat{position:relative;min-width:0;padding:21px;background:#fff;border:1px solid #dce5f1;border-top:3px solid #64748b;border-radius:13px;box-shadow:0 4px 13px rgba(39,61,99,.04);transition:.2s}
-.rb-stat:nth-child(2){border-top-color:#3264d8}
-.rb-stat:nth-child(3){border-top-color:#0f9660}
-.rb-stat:hover{transform:translateY(-3px)}
-.rb-stat-label{padding-right:48px;color:#60708a;font-size:12px;font-weight:700;line-height:1.6}
-.rb-stat-number{margin-top:12px;color:#14213d;font-size:32px;font-weight:800;line-height:1.2}
-.rb-stat-number.blue{color:#3264d8}
-.rb-stat-number.green{color:#0f9660}
-.rb-stat-desc{margin-top:8px;color:#8491a8;font-size:11px;line-height:1.7}
-.rb-stat-icon{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#edf1f7;color:#52647b;font-size:19px;font-weight:800}
-.rb-stat:nth-child(2) .rb-stat-icon{color:#3264d8;background:#e7efff}
-.rb-stat:nth-child(3) .rb-stat-icon{color:#0f9660;background:#e1f8eb}
-.rb-panel{min-width:0;overflow:hidden;background:#fff;border:1px solid #dce5f1;border-radius:13px;box-shadow:0 4px 15px rgba(39,61,99,.045)}
-.rb-panel-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 22px;border-bottom:1px solid #e8edf5}
-.rb-panel-title{margin:0;color:#14213d;font-size:17px;font-weight:800;line-height:1.5}
-.rb-panel-sub{margin-top:5px;color:#7182a3;font-size:12px;line-height:1.7}
-.rb-panel-tag{flex-shrink:0;padding:7px 10px;color:#3264d8;background:#edf3ff;border:1px solid #dce7ff;border-radius:7px;font-size:11px;font-weight:750}
+.rb-page,
+.rb-page * { box-sizing: border-box; }
 
-/* ===== Tabel + DataTables ===== */
-.rb-table-wrap{width:100%;padding:18px 22px 20px;overflow-x:auto}
-.rb-table{width:100%!important;border-collapse:collapse;border-spacing:0;text-align:left;background:#fff}
-.rb-table thead{background:#f5f8fd}
-.rb-table th{padding:15px 14px;color:#60708a;background:#f5f8fd;border-bottom:1px solid #e2e9f3;font-size:11px;font-weight:800;letter-spacing:.35px;white-space:nowrap;text-transform:uppercase}
-.rb-table td{padding:15px 14px;color:#52647b;border-bottom:1px solid #edf1f7;font-size:12px;line-height:1.7;vertical-align:middle}
-.rb-table tbody tr:nth-child(even){background:#fbfcff}
-.rb-table tbody tr:hover{background:#f2f6ff}
-.rb-strong{color:#14213d;font-size:13px;font-weight:750;line-height:1.6;overflow-wrap:anywhere}
-.rb-small{margin-top:4px;color:#8491a8;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.rb-page {
+    --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
+    --brand-soft: #fef5ec; --brand-border: #f7d8bb; --brand-ring: rgba(224,127,46,.16);
+    --line: #ebe3da;
+    width: 100%; max-width: 1200px; min-width: 0; margin: 0 auto; padding: 0 0 24px;
+    color: #1e293b; font-family: inherit;
+}
 
-.rb-table-wrap .dataTables_wrapper{font-size:12px;color:#52647b}
-.rb-dt-top,.rb-dt-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.rb-dt-top{margin-bottom:14px}
-.rb-dt-bottom{margin-top:14px}
-.rb-table-wrap .dt-buttons{display:flex;flex-wrap:wrap;gap:0;float:none;margin:0}
-.rb-table-wrap .dt-button{margin:0!important;padding:8px 15px!important;color:#fff!important;background:#3b4752!important;background-image:none!important;border:1px solid #2f3a45!important;border-radius:0!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important}
-.rb-table-wrap .dt-button:first-child{border-radius:7px 0 0 7px!important}
-.rb-table-wrap .dt-button:last-child{border-radius:0 7px 7px 0!important}
-.rb-table-wrap .dt-button:only-child{border-radius:7px!important}
-.rb-table-wrap .dt-button:hover{background:#2b343d!important;background-image:none!important}
-.rb-table-wrap .dataTables_filter,.rb-table-wrap .dataTables_length{float:none;margin:0}
-.rb-table-wrap .dataTables_filter input,.rb-table-wrap .dataTables_length select{padding:7px 10px;color:#14213d;border:1px solid #d3dcea;border-radius:7px;font-size:12px;outline:none}
-.rb-table-wrap .dataTables_filter input:focus{border-color:#3264d8;box-shadow:0 0 0 3px rgba(50,100,216,.12)}
-.rb-table-wrap .dataTables_info{float:none;padding:0;color:#7182a3}
-.rb-table-wrap .dataTables_paginate{float:none;padding:0}
-.rb-table-wrap .dataTables_paginate .paginate_button{padding:6px 12px!important;margin:0 0 0 -1px!important;color:#52647b!important;background:#fff!important;background-image:none!important;border:1px solid #d3dcea!important;border-radius:0!important;box-shadow:none!important}
-.rb-table-wrap .dataTables_paginate .paginate_button:first-child{border-radius:7px 0 0 7px!important}
-.rb-table-wrap .dataTables_paginate .paginate_button:last-child{border-radius:0 7px 7px 0!important}
-.rb-table-wrap .dataTables_paginate .paginate_button.current{color:#fff!important;background:#3264d8!important;border-color:#3264d8!important}
-.rb-table-wrap .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled){background:#eef3fc!important}
-.rb-table-wrap .dataTables_paginate .paginate_button.disabled{color:#a7b2c4!important}
-table.dataTable.rb-table thead th,table.dataTable.rb-table thead td{border-bottom:1px solid #e2e9f3}
-table.dataTable.rb-table.no-footer{border-bottom:1px solid #e2e9f3}
-/* Garis pemisah antar kolom */
-table.dataTable.rb-table{border:1px solid #e2e9f3}
-table.dataTable.rb-table thead th,table.dataTable.rb-table tbody td{border-right:1px solid #e2e9f3}
-table.dataTable.rb-table thead th:last-child,table.dataTable.rb-table tbody td:last-child{border-right:none}
-table.dataTable.rb-table tbody td{border-bottom:1px solid #e2e9f3}
-div.dt-button-background{background:transparent!important}
-div.dt-button-collection{padding:6px 0;border:1px solid #dce5f1;border-radius:8px;box-shadow:0 8px 24px rgba(39,61,99,.15)}
-div.dt-button-collection .dt-button{display:block;width:100%;color:#14213d!important;background:#fff!important;border:none!important;border-radius:0!important;text-align:left}
-div.dt-button-collection .dt-button.active,div.dt-button-collection .dt-button.dt-button-active{color:#fff!important;background:#3264d8!important}
+.rb-page button, .rb-page input, .rb-page select, .rb-page textarea,
+.rb-modal button, .rb-modal select, .rb-modal textarea { font-family: inherit; }
 
-.rb-status{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid transparent;border-radius:7px;font-size:10px;font-weight:800;line-height:1.5;white-space:nowrap}
-.rb-status.selesai{color:#087647;background:#e1f8eb;border-color:#bcebd0}
-.rb-status.proses{color:#2457bd;background:#e7efff;border-color:#cbdcff}
-.rb-status.ditolak{color:#bb2942;background:#ffedf0;border-color:#ffd0d8}
-.rb-status.menunggu{color:#956000;background:#fff5dc;border-color:#ffe3a0}
-.rb-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
-.rb-actions form{display:inline-flex;margin:0}
-.rb-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:7px 10px;border:1px solid transparent;border-radius:7px;font-family:inherit;font-size:10px;font-weight:800;line-height:1.4;text-decoration:none;white-space:nowrap;cursor:pointer;transition:.2s}
-.rb-link:hover{transform:translateY(-1px)}
-.rb-link.detail{color:#1854b4;background:#eaf2ff;border-color:#d2e2ff}
-.rb-link.edit{color:#8a5800;background:#fff4d9;border-color:#ffe3a0}
-.rb-link.cancel{color:#bd2942;background:#fff0f2;border-color:#ffd1d8}
-.rb-empty{padding:48px 20px;text-align:center}
-.rb-empty-icon{display:grid;place-items:center;width:55px;height:55px;margin:0 auto 16px;color:#3264d8;background:#edf3ff;border:1px solid #dce7ff;border-radius:15px;font-size:25px}
-.rb-empty h3{margin:0;color:#14213d;font-size:17px;font-weight:800}
-.rb-empty p{max-width:420px;margin:9px auto 19px;color:#7182a3;font-size:13px;line-height:1.8}
-.rb-mobile{display:none;padding:14px}
-.rb-card{padding:15px;margin-bottom:12px;background:#fff;border:1px solid #dce5f1;border-left:3px solid #3264d8;border-radius:11px;box-shadow:0 3px 10px rgba(39,61,99,.035)}
-.rb-card:last-child{margin-bottom:0}
-.rb-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.rb-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px;padding-top:14px;border-top:1px solid #e8edf5}
-.rb-card-grid .full{grid-column:1/-1}
-.rb-card-label{color:#8491a8;font-size:11px;line-height:1.5}
-.rb-card-value{margin-top:5px;color:#263752;font-size:12px;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
-.rb-card .rb-actions{justify-content:flex-start;margin-top:14px;padding-top:13px;border-top:1px solid #e8edf5}
-.rb-m-search{width:100%;margin-bottom:12px;padding:11px 13px;color:#14213d;background:#fff;border:1px solid #d3dcea;border-radius:9px;font-family:inherit;font-size:16px;outline:none}
-.rb-m-search:focus{border-color:#3264d8;box-shadow:0 0 0 3px rgba(50,100,216,.12)}
-.rb-m-more{display:none;width:100%;min-height:44px;margin-top:12px;color:#3264d8;background:#edf3ff;border:1px solid #dce7ff;border-radius:9px;font-family:inherit;font-size:13px;font-weight:750;cursor:pointer}
-.rb-m-empty{display:none;padding:22px 10px;color:#7182a3;font-size:13px;text-align:center}
-.rb-foot{margin-top:20px;color:#94a0b2;font-size:11px;line-height:1.7;text-align:center}
-@media(max-width:1050px){.rb-page{max-width:100%}.rb-stats{gap:12px}.rb-stat{padding:18px}}
-@media(max-width:800px){.rb-head{align-items:flex-start;padding:19px}.rb-title{font-size:24px}.rb-stats{grid-template-columns:1fr;gap:12px}.rb-stat-number{font-size:28px}.rb-table-wrap{display:none}.rb-mobile{display:block}.rb-panel-head{padding:17px}}
-@media(max-width:560px){.rb-page{padding-bottom:22px}.rb-head{display:block;margin-bottom:19px;padding:17px}.rb-title{font-size:22px}.rb-desc{font-size:12px}.rb-head .rb-btn{width:100%;margin-top:16px}.rb-panel-head{align-items:flex-start;padding:15px}.rb-panel-title{font-size:15px}.rb-panel-sub{font-size:11px}.rb-panel-tag{display:none}.rb-mobile{padding:10px}.rb-card{padding:13px}.rb-card .rb-actions{gap:7px}.rb-link{min-height:34px;padding:8px 10px}.rb-empty{padding:35px 17px}}
-@media(max-width:360px){.rb-title{font-size:20px}.rb-card-grid{gap:10px}.rb-card-top{flex-direction:column}}
-@media(prefers-reduced-motion:reduce){.rb-stat,.rb-btn,.rb-link{transition:none}}
+/* ---------- Pesan ---------- */
+.rb-alert { position: relative; padding: 10px 40px 10px 14px; margin-bottom: 12px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; transition: opacity .2s ease; }
+.rb-alert.success { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.rb-alert.error   { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
+.rb-alert ul { margin: 6px 0 0; padding-left: 20px; }
+.rb-alert-close { position: absolute; top: 7px; right: 8px; width: 26px; height: 26px; padding: 0; color: inherit; background: transparent; border: 0; border-radius: 6px; font-size: 20px; line-height: 1; opacity: .6; cursor: pointer; }
+.rb-alert-close:hover { opacity: 1; background: rgba(0,0,0,.08); }
+
+/* ---------- Ringkasan (satu panel: kartu utama + kotak berwarna gradasi) ---------- */
+.rb-sum { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr); margin-bottom: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.08); animation: rbFadeUp .45s cubic-bezier(.2,.7,.2,1) backwards; }
+
+/* kartu utama: oranye tua -> oranye muda */
+.rb-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
+.rb-main small { display: block; color: rgba(255,255,255,.88); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.rb-main strong { display: block; margin-top: 1px; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.rb-bar { width: 100%; max-width: 120px; height: 4px; margin: 5px auto 0; overflow: hidden; background: rgba(255,255,255,.28); border-radius: 99px; }
+.rb-bar i { display: block; height: 100%; background: #fff; border-radius: 99px; transform-origin: left; animation: rbGrow .9s cubic-bezier(.2,.7,.2,1) .25s backwards; }
+.rb-main em { margin-top: 3px; color: rgba(255,255,255,.92); font-size: 11px; font-style: normal; font-weight: 600; }
+
+.rb-sgrid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 2px; min-width: 0; background: #fff; }
+
+/* kotak status: gradasi tua (kiri) -> muda (kanan) */
+.rb-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 12px 10px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
+.rb-cell:hover { filter: brightness(1.04); }
+.rb-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
+.rb-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.rb-txt { min-width: 0; text-align: center; }
+.rb-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.rb-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.rb-cell.t-ok   { --g1: #2a8a58; --g2: #40a66f; }
+.rb-cell.t-warn { --g1: #c98a2a; --g2: #dda245; }
+.rb-cell.t-cyan { --g1: #2587a0; --g2: #3da5ba; }
+.rb-cell.t-bad  { --g1: #c2474a; --g2: #d96563; }
+
+/* ---------- Kartu utama ---------- */
+.rb-card { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); animation: rbFadeUp .5s cubic-bezier(.2,.7,.2,1) .06s backwards; }
+.rb-card-head { padding: 14px 20px; background: #fdfaf7; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.rb-card-title { margin: 0; color: #1e293b; font-size: 16px; font-weight: 800; line-height: 1.4; }
+.rb-card-sub { margin: 2px 0 0; color: #7b879b; font-size: 12.5px; line-height: 1.5; }
+
+.rb-btn-new { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 20px; color: #fff; background: var(--brand); border: 1px solid var(--brand); border-radius: 9px; font-size: 13.5px; font-weight: 800; white-space: nowrap; text-decoration: none; box-shadow: 0 6px 16px rgba(224,127,46,.32); transition: background .15s ease, transform .15s ease; }
+.rb-btn-new:hover { color: #fff; background: var(--brand-hover); transform: translateY(-1px); text-decoration: none; }
+
+/* ---------- Filter + cari ---------- */
+.rb-toolbar { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) auto; align-items: end; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #f3ece3; }
+.rb-field { min-width: 0; }
+.rb-field label { display: block; margin-bottom: 4px; color: #7b879b; font-size: 11px; font-weight: 700; }
+.rb-control { display: block; width: 100%; min-width: 0; height: 38px; padding: 0 10px; color: #243653; background: #fdfaf7; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 13px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.rb-control:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.rb-tb-actions { display: flex; align-items: center; gap: 10px; }
+.rb-reset { height: 38px; padding: 0 16px; color: #536682; background: #fff; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s ease; }
+.rb-reset:hover { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand-hover); }
+
+/* pencarian dengan ikon */
+.rb-search { position: relative; }
+.rb-search .rb-control { padding-right: 44px; }
+.rb-search button { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; background: var(--brand); border: 0; border-radius: 7px; cursor: pointer; transition: background .15s; }
+.rb-search button:hover { background: var(--brand-hover); }
+.rb-search button svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Data kosong ---------- */
+.rb-empty { padding: 40px 20px; text-align: center; }
+.rb-empty h3 { margin: 0; color: #1e293b; font-size: 16px; font-weight: 800; }
+.rb-empty p { max-width: 420px; margin: 8px auto 16px; color: #6c757d; font-size: 13px; line-height: 1.8; }
+
+/* ---------- Tabel ---------- */
+.rb-table-wrap { width: 100%; padding: 16px 20px 4px; overflow-x: auto; }
+.rb-page table.rb-table { width: 100% !important; margin: 0 !important; border-collapse: collapse; border: 1px solid var(--line); background: #fff; }
+.rb-page table.rb-table thead th { padding: 12px; color: #8a4516; background: var(--brand-soft); border: 1px solid var(--brand-border); border-bottom: 2px solid var(--brand-border); font-size: 13px; font-weight: 700; text-align: left; white-space: nowrap; }
+.rb-page table.rb-table tbody td { padding: 12px; color: #1e293b; border: 1px solid #f0e8de; font-size: 13px; vertical-align: middle; white-space: nowrap; }
+.rb-page table.rb-table tbody td.rb-wrap { white-space: normal; min-width: 150px; }
+.rb-page table.dataTable.no-footer { border-bottom: 1px solid var(--line); }
+.rb-page table.rb-table thead th.rb-center,
+.rb-page table.rb-table tbody td.rb-center { text-align: center; }
+
+/* kolom yang sedang diurutkan tidak diberi warna abu-abu */
+.rb-page table.dataTable.display tbody tr > .sorting_1,
+.rb-page table.dataTable.display tbody tr > .sorting_2,
+.rb-page table.dataTable.display tbody tr > .sorting_3 { background-color: transparent !important; }
+.rb-page table.dataTable.display tbody tr:hover > td,
+.rb-page table.dataTable.display tbody tr:hover > .sorting_1,
+.rb-page table.dataTable.display tbody tr:hover > .sorting_2,
+.rb-page table.dataTable.display tbody tr:hover > .sorting_3 { background-color: #fffaf4 !important; }
+
+.rb-page table.dataTable thead .sorting,
+.rb-page table.dataTable thead .sorting_asc,
+.rb-page table.dataTable thead .sorting_desc { background-image: none !important; cursor: pointer; }
+.rb-page table.dataTable thead .sorting_asc::after  { content: " \25B2"; font-size: 9px; color: var(--brand-dark); }
+.rb-page table.dataTable thead .sorting_desc::after { content: " \25BC"; font-size: 9px; color: var(--brand-dark); }
+
+.rb-strong { font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.rb-total { color: #16734a; font-weight: 800; }
+
+/* ---------- Info dan halaman ---------- */
+.rb-page .dataTables_wrapper { color: #212529; font-size: 13px; }
+.rb-dt-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 20px 16px; }
+.rb-page .dataTables_info { float: none !important; padding: 0 !important; color: #475569 !important; font-size: 13px; }
+.rb-page .dataTables_paginate { float: none !important; padding: 0 !important; }
+.rb-page .dataTables_paginate .paginate_button { padding: 6px 14px !important; margin: 0 0 0 -1px !important; color: #495057 !important; background: #fff !important; background-image: none !important; border: 1px solid #e0d6ca !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 600; }
+.rb-page .dataTables_paginate .paginate_button:first-child { border-radius: 8px 0 0 8px !important; }
+.rb-page .dataTables_paginate .paginate_button:last-child  { border-radius: 0 8px 8px 0 !important; }
+.rb-page .dataTables_paginate .paginate_button.current { color: #fff !important; background: var(--brand) !important; border-color: var(--brand) !important; }
+.rb-page .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled) { color: var(--brand-dark) !important; background: var(--brand-soft) !important; }
+.rb-page .dataTables_paginate .paginate_button.disabled { color: #adb5bd !important; cursor: default; }
+.rb-page .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.current),
+.rb-page .dataTables_paginate .ellipsis { display: none !important; }
+
+/* ---------- Label status ---------- */
+.rb-status { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; padding: 3px 10px; border: 1px solid transparent; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.rb-status::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.rb-status.selesai  { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.rb-status.proses   { color: #0c5460; background: #d1ecf1; border-color: #bee5eb; }
+.rb-status.ditolak  { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
+.rb-status.menunggu { color: #856404; background: #fff3cd; border-color: #ffeeba; }
+
+/* ---------- Aksi ---------- */
+.rb-actions { display: grid; grid-template-columns: repeat(3, 32px); gap: 4px; width: max-content; margin: 0 auto; }
+.rb-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: #6c757d; background: #fdfaf7; border: 1px solid #ebe3da; border-radius: 8px; text-decoration: none; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.rb-icon:hover { color: var(--brand-hover); background: var(--brand-soft); border-color: var(--brand-border); text-decoration: none; }
+.rb-icon.is-batal, .rb-icon.is-batal:hover { color: #dc3545; }
+.rb-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.rb-foot { margin-top: 14px; color: #94a3b8; font-size: 11px; text-align: center; }
+
+/* ---------- Konfirmasi batal (dengan alasan) ---------- */
+.rb-modal { display: none; position: fixed; inset: 0; z-index: 2000; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.55); overflow-y: auto; }
+.rb-modal.show { display: flex; }
+.rb-confirm-box { width: 100%; max-width: 440px; max-height: calc(100vh - 40px); padding: 22px 22px 18px; overflow-y: auto; background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: rbModalIn .22s ease; }
+.rb-confirm-box * { box-sizing: border-box; }
+.rb-confirm-box h4 { margin: 0 0 6px; color: #1e293b; font-size: 16px; font-weight: 800; }
+.rb-confirm-box p { margin: 0 0 14px; color: #6c757d; font-size: 13.5px; line-height: 1.7; }
+.rb-confirm-box p strong { color: #212529; }
+
+.rb-reason-field { margin-bottom: 12px; }
+.rb-reason-field label { display: block; margin-bottom: 5px; color: #334155; font-size: 12.5px; font-weight: 700; }
+.rb-reason-field label span { color: #dc3545; }
+.rb-reason-field label em { color: #94a3b8; font-style: normal; font-weight: 500; }
+.rb-reason-input { display: block; width: 100%; min-height: 40px; padding: 8px 12px; color: #243653; background: #fdfaf7; border: 1px solid #e8dfd5; border-radius: 9px; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.rb-reason-input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.rb-reason-input.salah { border-color: #dc3545; box-shadow: 0 0 0 4px rgba(220,53,69,.12); }
+textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6; }
+.rb-reason-error { display: none; margin-top: 5px; color: #dc3545; font-size: 12px; }
+.rb-reason-error.show { display: block; }
+.rb-reason-hint { margin: 2px 0 14px !important; color: #94a3b8 !important; font-size: 12px !important; line-height: 1.5 !important; }
+
+.rb-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rb-confirm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; transition: filter .15s ease; }
+.rb-confirm-btn:hover { filter: brightness(.94); }
+.rb-confirm-btn-ghost  { color: #495057; background: #fff; border: 1px solid #ced4da; }
+.rb-confirm-btn-danger { color: #fff; background: #dc3545; border: 1px solid #dc3545; }
+
+@keyframes rbFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rbGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rbModalIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 900px) {
+    .rb-sum { grid-template-columns: 1fr; }
+    .rb-main { border-right: 0; border-bottom: 2px solid #fff; }
+}
+@media (max-width: 860px) {
+    .rb-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rb-field-search { grid-column: 1 / -1; }
+    .rb-tb-actions { grid-column: 1 / -1; }
+    .rb-tb-actions .rb-reset,
+    .rb-tb-actions .rb-btn-new { flex: 1; }
+}
+@media (max-width: 600px) {
+    .rb-sgrid { grid-template-columns: 1fr 1fr; }
+    .rb-cell { gap: 7px; padding: 12px 8px; }
+    .rb-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .rb-ico { width: 30px; height: 30px; }
+    .rb-ico svg { width: 15px; height: 15px; }
+    .rb-cell strong { font-size: 16px; }
+}
+@media (max-width: 480px) {
+    .rb-confirm-box { padding: 20px 16px 16px; }
+}
 </style>
 @endpush
 
 @section('content')
+@php
+    $bookings = $bookings ?? collect();
+
+    // Format angka jadi rupiah, contoh 150000 -> Rp150.000
+    $rp = fn ($n) => 'Rp' . number_format((float) $n, 0, ',', '.');
+
+    // Status yang dianggap "sedang diproses"
+    $statusProses = ['proses', 'diproses', 'sedang dikerjakan', 'dikerjakan', 'disetujui', 'diterima'];
+
+    // Rincian lengkap (pemesan, No. HP, mekanik, pembayaran, dll) ada di halaman Detail
+    $daftar = $bookings->map(function ($booking) use ($rp, $statusProses) {
+
+        // Status dikelompokkan jadi 4: menunggu, proses, selesai, ditolak
+        $statusKey = strtolower(trim($booking->status ?? ''));
+        if ($statusKey === '') {
+            $statusKey = 'menunggu';
+        }
+
+        if ($statusKey === 'selesai') {
+            $kelas = 'selesai';
+        } elseif (in_array($statusKey, ['ditolak', 'dibatalkan', 'batal'])) {
+            $kelas = 'ditolak';
+        } elseif (in_array($statusKey, $statusProses)) {
+            $kelas = 'proses';
+        } else {
+            $kelas = 'menunggu';
+        }
+
+        // Tanggal dan jam (dipisah)
+        $tanggalRaw = $booking->tanggal_booking
+            ? \Illuminate\Support\Carbon::parse($booking->tanggal_booking)
+            : null;
+
+        $jam = $booking->jam_booking ? substr((string) $booking->jam_booking, 0, 5) : '-';
+
+        $total = (float) ($booking->harga ?? 0);
+
+        return [
+            'kelas'         => $kelas,
+            'statusLabel'   => ucfirst($statusKey),
+            'motor'         => $booking->nama_motor ?: '-',
+            'tanggal'       => $tanggalRaw ? $tanggalRaw->format('d M Y') : '-',
+            'tanggalFilter' => $tanggalRaw ? $tanggalRaw->format('Y-m-d') : '',
+            'jamRaw'        => $jam,
+            'jam'           => $jam !== '-' ? $jam . ' WIB' : '-',
+            'servis'        => $booking->service?->nama_servis ?? $booking->jenis_servis ?? '-',
+            'total'         => $total,
+            'totalRp'       => $rp($total),
+            'bisaUbah'      => in_array($statusKey, ['menunggu', 'pending']),
+            'urlShow'       => route('booking.show', $booking->id),
+            'urlEdit'       => route('booking.edit', $booking->id),
+            'urlBatal'      => route('booking.cancel', $booking->id),
+        ];
+    })->values();
+
+    // Hitung jumlah per status untuk ringkasan
+    $totalBooking = $daftar->count();
+    $nMenunggu    = $daftar->where('kelas', 'menunggu')->count();
+    $nProses      = $daftar->where('kelas', 'proses')->count();
+    $nSelesai     = $daftar->where('kelas', 'selesai')->count();
+    $nDitolak     = $daftar->where('kelas', 'ditolak')->count();
+
+    // Persentase booking yang sudah selesai
+    $persenSelesai = $totalBooking > 0 ? round($nSelesai / $totalBooking * 100) : 0;
+
+    // Pilihan alasan saat membatalkan booking
+    $alasanBatal = [
+        'Jadwal berubah / tidak bisa datang',
+        'Salah memilih layanan atau jadwal',
+        'Ingin membuat booking ulang',
+        'Servis dikerjakan di tempat lain',
+        'Lainnya',
+    ];
+@endphp
+
 <div class="rb-page">
 
-    @php
-        $bookings = $bookings ?? collect();
-
-        $totalBooking = $bookings->count();
-
-        $totalProses = $bookings->filter(function ($booking) {
-            return in_array(strtolower($booking->status ?? ''), [
-                'proses', 'diproses', 'sedang dikerjakan',
-                'dikerjakan', 'disetujui', 'diterima',
-            ]);
-        })->count();
-
-        $totalSelesai = $bookings->filter(function ($booking) {
-            return strtolower($booking->status ?? '') === 'selesai';
-        })->count();
-
-        $dataRiwayat = $bookings->map(function ($booking) {
-            $status = strtolower($booking->status ?? 'menunggu');
-
-            $statusClass = match ($status) {
-                'selesai' => 'selesai',
-                'ditolak', 'dibatalkan' => 'ditolak',
-                'proses', 'diproses', 'sedang dikerjakan',
-                'dikerjakan', 'disetujui', 'diterima' => 'proses',
-                default => 'menunggu',
-            };
-
-            $tanggalRaw = $booking->tanggal_booking
-                ? \Illuminate\Support\Carbon::parse($booking->tanggal_booking)
-                : null;
-
-            $tanggal = $tanggalRaw ? $tanggalRaw->format('d M Y') : '-';
-            $tanggalSort = $tanggalRaw ? $tanggalRaw->format('Y-m-d') : '';
-
-            $jam = $booking->jam_booking
-                ? substr((string) $booking->jam_booking, 0, 5)
-                : '-';
-
-            $metode = $booking->metode_pembayaran ?? '-';
-
-            if (in_array(strtolower($metode), [
-                'tunai',
-                'tunai / bayar di kasir',
-                'tunai (bayar di kasir)',
-            ])) {
-                $metode = 'Tunai (bayar di kasir)';
-            }
-
-            return [
-                'booking' => $booking,
-                'statusClass' => $statusClass,
-                'bisaUbah' => in_array($status, ['menunggu', 'pending']),
-                'pemesan' => $booking->nama_pelanggan
-                    ?? $booking->user?->name
-                    ?? '-',
-                'hp' => $booking->no_hp ?: '-',
-                'motor' => $booking->nama_motor ?: '-',
-                'plat' => $booking->plat_nomor ?: '-',
-                'tanggal' => $tanggal,
-                'tanggalSort' => $tanggalSort . ' ' . $jam,
-                'jam' => $jam,
-                'servis' => $booking->service?->nama_servis
-                    ?? $booking->jenis_servis
-                    ?? '-',
-                'mekanik' => $booking->mechanic?->nama_mekanik
-                    ?? 'Ditentukan admin',
-                'hargaBarang' => (float) ($booking->harga_barang ?? 0),
-                'biayaJasa' => (float) ($booking->biaya_jasa ?? 0),
-                'totalHarga' => (float) ($booking->harga ?? 0),
-                'metode' => $metode,
-            ];
-        });
-    @endphp
-
-    <section class="rb-head">
-        <div class="rb-head-text">
-            <div class="rb-crumb">
-                <span>Pelanggan</span>
-                <span aria-hidden="true">/</span>
-                <span>Riwayat Booking</span>
-            </div>
-            <div class="rb-heading-label">Area Pelanggan</div>
-            <h1 class="rb-title">Riwayat Booking</h1>
-            <p class="rb-desc">
-                Pantau data pemesan, kendaraan, jadwal servis, biaya,
-                pembayaran, dan status booking di Bengkel Royal Motor.
-            </p>
-        </div>
-
-        <a href="{{ route('booking.create') }}" class="rb-btn rb-btn-primary">
-            <span aria-hidden="true">＋</span> Booking Baru
-        </a>
-    </section>
-
+    {{-- Pesan dari server --}}
     @if (session('success'))
-        <div class="rb-alert success">{{ session('success') }}</div>
+        <div class="rb-alert success" role="status" data-auto="6000">
+            {{ session('success') }}
+            <button type="button" class="rb-alert-close" aria-label="Tutup">&times;</button>
+        </div>
     @endif
 
     @if (session('error'))
-        <div class="rb-alert error">{{ session('error') }}</div>
+        <div class="rb-alert error" role="alert">
+            {{ session('error') }}
+            <button type="button" class="rb-alert-close" aria-label="Tutup">&times;</button>
+        </div>
     @endif
 
     @if ($errors->any())
-        <div class="rb-alert error">
+        <div class="rb-alert error" role="alert">
+            <button type="button" class="rb-alert-close" aria-label="Tutup">&times;</button>
             <strong>Terjadi kesalahan:</strong>
             <ul>
                 @foreach ($errors->all() as $error)
@@ -241,124 +305,190 @@ div.dt-button-collection .dt-button.active,div.dt-button-collection .dt-button.d
         </div>
     @endif
 
-    <section class="rb-stats">
-        <article class="rb-stat">
-            <div class="rb-stat-icon" aria-hidden="true">#</div>
-            <div class="rb-stat-label">Total Booking</div>
-            <div class="rb-stat-number">{{ $totalBooking }}</div>
-            <div class="rb-stat-desc">Semua pesanan milik kamu</div>
-        </article>
+    {{-- Ringkasan jumlah booking --}}
+    <section class="rb-sum">
 
-        <article class="rb-stat">
-            <div class="rb-stat-icon" aria-hidden="true">↻</div>
-            <div class="rb-stat-label">Sedang Diproses</div>
-            <div class="rb-stat-number blue">{{ $totalProses }}</div>
-            <div class="rb-stat-desc">Pesanan yang sedang ditangani</div>
-        </article>
-
-        <article class="rb-stat">
-            <div class="rb-stat-icon" aria-hidden="true">✓</div>
-            <div class="rb-stat-label">Servis Selesai</div>
-            <div class="rb-stat-number green">{{ $totalSelesai }}</div>
-            <div class="rb-stat-desc">Pesanan yang telah selesai</div>
-        </article>
-    </section>
-
-    <section class="rb-panel">
-        <div class="rb-panel-head">
-            <div>
-                <h2 class="rb-panel-title">Riwayat Booking Saya</h2>
-                <div class="rb-panel-sub">
-                    Informasi booking sesuai data yang disimpan.
-                </div>
-            </div>
-            <span class="rb-panel-tag">{{ $totalBooking }} Pesanan</span>
+        <div class="rb-main">
+            <small>Total Booking</small>
+            <strong data-count="{{ $totalBooking }}">{{ $totalBooking }}</strong>
+            <div class="rb-bar"><i style="width: {{ $persenSelesai }}%"></i></div>
+            <em>{{ $persenSelesai }}% selesai</em>
         </div>
 
-        @if ($dataRiwayat->isEmpty())
+        <div class="rb-sgrid" style="--n: {{ $nDitolak > 0 ? 4 : 3 }}">
+
+            <div class="rb-cell t-warn">
+                <div class="rb-ico">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="rb-txt">
+                    <small>Menunggu</small>
+                    <strong data-count="{{ $nMenunggu }}">{{ $nMenunggu }}</strong>
+                </div>
+            </div>
+
+            <div class="rb-cell t-cyan">
+                <div class="rb-ico">
+                    <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+                </div>
+                <div class="rb-txt">
+                    <small>Diproses</small>
+                    <strong data-count="{{ $nProses }}">{{ $nProses }}</strong>
+                </div>
+            </div>
+
+            <div class="rb-cell t-ok">
+                <div class="rb-ico">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>
+                </div>
+                <div class="rb-txt">
+                    <small>Selesai</small>
+                    <strong data-count="{{ $nSelesai }}">{{ $nSelesai }}</strong>
+                </div>
+            </div>
+
+            @if ($nDitolak > 0)
+                <div class="rb-cell t-bad">
+                    <div class="rb-ico">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                    </div>
+                    <div class="rb-txt">
+                        <small>Ditolak</small>
+                        <strong data-count="{{ $nDitolak }}">{{ $nDitolak }}</strong>
+                    </div>
+                </div>
+            @endif
+
+        </div>
+    </section>
+
+    {{-- Kartu riwayat --}}
+    <section class="rb-card">
+
+        <div class="rb-card-head">
+            <h3 class="rb-card-title">Riwayat Booking Saya</h3>
+            <p class="rb-card-sub">Pantau status booking kamu. Klik ikon mata untuk melihat rincian lengkap.</p>
+        </div>
+
+        @if ($daftar->isEmpty())
+            {{-- Belum ada booking --}}
             <div class="rb-empty">
-                <div class="rb-empty-icon" aria-hidden="true">▤</div>
                 <h3>Belum Ada Booking</h3>
                 <p>
                     Kamu belum memiliki riwayat booking servis.
                     Buat booking baru untuk memilih jadwal servis motor.
                 </p>
-                <a href="{{ route('booking.create') }}" class="rb-btn rb-btn-primary">
-                    <span aria-hidden="true">＋</span> Booking Sekarang
-                </a>
+                <a href="{{ route('booking.create') }}" class="rb-btn-new">+ Booking Sekarang</a>
             </div>
         @else
+            {{-- Filter dan pencarian: satu baris --}}
+            <div class="rb-toolbar">
+                <div class="rb-field">
+                    <label for="rbFStatus">Status</label>
+                    <select id="rbFStatus" class="rb-control">
+                        <option value="">Semua Status</option>
+                        <option value="menunggu">Menunggu</option>
+                        <option value="proses">Diproses</option>
+                        <option value="selesai">Selesai</option>
+                        <option value="ditolak">Ditolak / Dibatalkan</option>
+                    </select>
+                </div>
 
-            {{-- TABEL DESKTOP (DataTables) --}}
+                <div class="rb-field">
+                    <label for="rbFDari">Dari tanggal</label>
+                    <input type="date" id="rbFDari" class="rb-control">
+                </div>
+
+                <div class="rb-field">
+                    <label for="rbFSampai">Sampai tanggal</label>
+                    <input type="date" id="rbFSampai" class="rb-control">
+                </div>
+
+                <div class="rb-field rb-field-search">
+                    <label for="rbSearch">Cari</label>
+                    <div class="rb-search">
+                        <input type="search" id="rbSearch" class="rb-control" placeholder="Motor atau layanan" autocomplete="off">
+                        <button type="button" id="rbCari" aria-label="Cari">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rb-tb-actions">
+                    <button type="button" class="rb-reset" id="rbReset">Reset</button>
+                    <a href="{{ route('booking.create') }}" class="rb-btn-new">+ Booking Baru</a>
+                </div>
+            </div>
+
+            {{-- Tabel riwayat --}}
             <div class="rb-table-wrap">
                 <table id="tabelRiwayat" class="rb-table display">
                     <thead>
                         <tr>
                             <th>No</th>
-                            <th>Pemesan</th>
-                            <th>No. HP</th>
                             <th>Kendaraan</th>
-                            <th>Jadwal</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
                             <th>Layanan Servis</th>
-                            <th>Mekanik</th>
-                            <th>Rincian Biaya</th>
-                            <th>Pembayaran</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
+                            <th>Total Biaya</th>
+                            <th class="rb-center">Status</th>
+                            <th class="rb-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($dataRiwayat as $item)
-                            @php $booking = $item['booking']; @endphp
-                            <tr>
+                        @foreach ($daftar as $d)
+                            {{-- data-kelas dan data-tanggal dipakai untuk filter --}}
+                            <tr data-kelas="{{ $d['kelas'] }}" data-tanggal="{{ $d['tanggalFilter'] }}">
                                 <td>{{ $loop->iteration }}</td>
-                                <td><div class="rb-strong">{{ $item['pemesan'] }}</div></td>
-                                <td>{{ $item['hp'] }}</td>
-                                <td>
-                                    <div class="rb-strong">{{ $item['motor'] }}</div>
-                                    <div class="rb-small">{{ $item['plat'] }}</div>
+
+                                <td class="rb-wrap">
+                                    <div class="rb-strong">{{ $d['motor'] }}</div>
                                 </td>
-                                <td data-order="{{ $item['tanggalSort'] }}">
-                                    <div class="rb-strong">{{ $item['tanggal'] }}</div>
-                                    <div class="rb-small">
-                                        {{ $item['jam'] !== '-' ? $item['jam'] . ' WIB' : '-' }}
-                                    </div>
+
+                                {{-- data-order dipakai DataTables untuk mengurutkan --}}
+                                <td data-order="{{ $d['tanggalFilter'] }}">
+                                    <span class="rb-strong">{{ $d['tanggal'] }}</span>
                                 </td>
-                                <td><div class="rb-strong">{{ $item['servis'] }}</div></td>
-                                <td>{{ $item['mekanik'] }}</td>
-                                <td data-order="{{ $item['totalHarga'] }}">
-                                    <div class="rb-small" style="margin-top:0">
-                                        Barang: Rp{{ number_format($item['hargaBarang'], 0, ',', '.') }}
-                                    </div>
-                                    <div class="rb-small">
-                                        Jasa: Rp{{ number_format($item['biayaJasa'], 0, ',', '.') }}
-                                    </div>
-                                    <div class="rb-strong">
-                                        Total: Rp{{ number_format($item['totalHarga'], 0, ',', '.') }}
-                                    </div>
+
+                                <td data-order="{{ $d['jamRaw'] }}">{{ $d['jam'] }}</td>
+
+                                <td class="rb-wrap">{{ $d['servis'] }}</td>
+
+                                <td data-order="{{ $d['total'] }}">
+                                    <span class="rb-total">{{ $d['totalRp'] }}</span>
                                 </td>
-                                <td>{{ $item['metode'] }}</td>
-                                <td>
-                                    <span class="rb-status {{ $item['statusClass'] }}">
-                                        {{ ucfirst($booking->status ?? 'Menunggu') }}
-                                    </span>
+
+                                <td class="rb-center">
+                                    <span class="rb-status {{ $d['kelas'] }}">{{ $d['statusLabel'] }}</span>
                                 </td>
-                                <td>
+
+                                <td class="rb-center">
                                     <div class="rb-actions">
-                                        <a href="{{ route('booking.show', $booking->id) }}"
-                                           class="rb-link detail">Detail</a>
+                                        {{-- Detail: selalu ada --}}
+                                        <a href="{{ $d['urlShow'] }}" class="rb-icon" title="Detail" aria-label="Lihat detail">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                        </a>
 
-                                        @if ($item['bisaUbah'])
-                                            <a href="{{ route('booking.edit', $booking->id) }}"
-                                               class="rb-link edit">Edit</a>
+                                        {{-- Edit dan Batalkan hanya untuk booking yang masih menunggu --}}
+                                        @if ($d['bisaUbah'])
+                                            <a href="{{ $d['urlEdit'] }}" class="rb-icon is-edit" title="Edit" aria-label="Edit booking">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M12 20h9"/>
+                                                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/>
+                                                </svg>
+                                            </a>
 
-                                            <form action="{{ route('booking.cancel', $booking->id) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="rb-link cancel">Batalkan</button>
-                                            </form>
+                                            <button type="button" class="rb-icon is-batal" title="Batalkan" aria-label="Batalkan booking"
+                                                    data-batal="{{ $d['urlBatal'] }}"
+                                                    data-batal-nama="{{ $d['servis'] }} ({{ $d['tanggal'] }})">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <circle cx="12" cy="12" r="9"/>
+                                                    <path d="m15 9-6 6M9 9l6 6"/>
+                                                </svg>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>
@@ -367,201 +497,330 @@ div.dt-button-collection .dt-button.active,div.dt-button-collection .dt-button.d
                     </tbody>
                 </table>
             </div>
-
-            {{-- KARTU MOBILE --}}
-            <div class="rb-mobile">
-                <input type="search" id="rbMobileSearch" class="rb-m-search"
-                       placeholder="Cari pemesan / motor / plat / layanan / status" autocomplete="off">
-
-                @foreach ($dataRiwayat as $item)
-                    @php $booking = $item['booking']; @endphp
-
-                    <article class="rb-card"
-                             data-search="{{ strtolower($item['pemesan'].' '.$item['motor'].' '.$item['plat'].' '.$item['servis'].' '.$item['mekanik'].' '.($booking->status ?? 'menunggu').' '.$item['tanggal']) }}">
-                        <div class="rb-card-top">
-                            <div>
-                                <div class="rb-strong">{{ $item['pemesan'] }}</div>
-                                <div class="rb-small">{{ $item['hp'] }}</div>
-                            </div>
-                            <span class="rb-status {{ $item['statusClass'] }}">
-                                {{ ucfirst($booking->status ?? 'Menunggu') }}
-                            </span>
-                        </div>
-
-                        <div class="rb-card-grid">
-                            <div>
-                                <div class="rb-card-label">Motor</div>
-                                <div class="rb-card-value">{{ $item['motor'] }}</div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Nomor Polisi</div>
-                                <div class="rb-card-value">{{ $item['plat'] }}</div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Jadwal</div>
-                                <div class="rb-card-value">
-                                    {{ $item['tanggal'] }}<br>
-                                    {{ $item['jam'] !== '-' ? $item['jam'] . ' WIB' : '-' }}
-                                </div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Layanan Servis</div>
-                                <div class="rb-card-value">{{ $item['servis'] }}</div>
-                            </div>
-                            <div class="full">
-                                <div class="rb-card-label">Mekanik</div>
-                                <div class="rb-card-value">{{ $item['mekanik'] }}</div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Harga Barang</div>
-                                <div class="rb-card-value">
-                                    Rp{{ number_format($item['hargaBarang'], 0, ',', '.') }}
-                                </div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Biaya Jasa</div>
-                                <div class="rb-card-value">
-                                    Rp{{ number_format($item['biayaJasa'], 0, ',', '.') }}
-                                </div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Total Biaya</div>
-                                <div class="rb-card-value">
-                                    Rp{{ number_format($item['totalHarga'], 0, ',', '.') }}
-                                </div>
-                            </div>
-                            <div>
-                                <div class="rb-card-label">Pembayaran</div>
-                                <div class="rb-card-value">{{ $item['metode'] }}</div>
-                            </div>
-                        </div>
-
-                        <div class="rb-actions">
-                            <a href="{{ route('booking.show', $booking->id) }}"
-                               class="rb-link detail">Detail</a>
-
-                            @if ($item['bisaUbah'])
-                                <a href="{{ route('booking.edit', $booking->id) }}"
-                                   class="rb-link edit">Edit</a>
-
-                                <form action="{{ route('booking.cancel', $booking->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="rb-link cancel">Batalkan</button>
-                                </form>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-
-                <div class="rb-m-empty" id="rbMobileEmpty">Data tidak ditemukan</div>
-                <button type="button" class="rb-m-more" id="rbMobileMore">Tampilkan lebih banyak</button>
-            </div>
         @endif
     </section>
 
-    <div class="rb-foot">
-        Bengkel Royal Motor · Riwayat Booking Servis
-    </div>
+    <div class="rb-foot">Bengkel Royal Motor · Riwayat Booking Servis</div>
+
+    @if (!$daftar->isEmpty())
+        {{-- Kotak konfirmasi pembatalan: pelanggan wajib memberi alasan --}}
+        <div id="rbConfirm" class="rb-modal">
+            <div class="rb-confirm-box" role="dialog" aria-modal="true" aria-labelledby="rbConfirmTitle">
+                <h4 id="rbConfirmTitle">Batalkan booking ini?</h4>
+                <p>Booking <strong id="rbConfirmNama">-</strong> akan dibatalkan dan tidak bisa dikembalikan.</p>
+
+                <form id="rbFormBatal" method="POST" action="#" novalidate>
+                    @csrf
+                    @method('DELETE')
+
+                    {{-- Isian ini yang dikirim ke server (gabungan pilihan + penjelasan) --}}
+                    <input type="hidden" name="alasan_pembatalan" id="rbAlasanGabung">
+
+                    <div class="rb-reason-field">
+                        <label for="rbAlasanPilih">Alasan pembatalan <span>*</span></label>
+                        <select id="rbAlasanPilih" class="rb-reason-input">
+                            <option value="">-- Pilih alasan --</option>
+                            @foreach ($alasanBatal as $alasan)
+                                <option value="{{ $alasan }}">{{ $alasan }}</option>
+                            @endforeach
+                        </select>
+                        <small class="rb-reason-error" id="rbAlasanPilihError">Pilih alasan pembatalan terlebih dahulu.</small>
+                    </div>
+
+                    <div class="rb-reason-field">
+                        <label for="rbAlasanCatatan">Penjelasan tambahan <em id="rbCatatanOpsi">(opsional)</em></label>
+                        <textarea id="rbAlasanCatatan" class="rb-reason-input" rows="3" maxlength="300"
+                                  placeholder="Ceritakan singkat alasan kamu membatalkan booking ini"></textarea>
+                        <small class="rb-reason-error" id="rbAlasanCatatanError">Jelaskan alasan kamu pada kolom ini.</small>
+                    </div>
+
+                    <p class="rb-reason-hint">Alasan pembatalan akan diteruskan ke admin bengkel.</p>
+
+                    <div class="rb-confirm-actions">
+                        <button type="button" class="rb-confirm-btn rb-confirm-btn-ghost" id="rbConfirmTutup">Kembali</button>
+                        <button type="submit" class="rb-confirm-btn rb-confirm-btn-danger" id="rbConfirmKirim">Ya, Batalkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </div>
 @endsection
 
 @push('scripts')
-@if (!$dataRiwayat->isEmpty())
 <script>
-// Daftar kartu di HP: pencarian + tampil 5 data dulu
+/* ---------- Pesan: tombol tutup dan hilang otomatis ---------- */
 (function () {
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.rb-mobile .rb-card'));
-    if (!cards.length) return;
-    var input = document.getElementById('rbMobileSearch');
-    var more = document.getElementById('rbMobileMore');
-    var empty = document.getElementById('rbMobileEmpty');
-    var step = 5, limit = step;
-
-    function render() {
-        var q = (input.value || '').toLowerCase().trim();
-        var matched = cards.filter(function (c) {
-            return c.getAttribute('data-search').indexOf(q) !== -1;
-        });
-        cards.forEach(function (c) { c.style.display = 'none'; });
-        matched.slice(0, limit).forEach(function (c) { c.style.display = ''; });
-        more.style.display = matched.length > limit ? 'block' : 'none';
-        empty.style.display = matched.length ? 'none' : 'block';
+    function tutup(el) {
+        el.style.opacity = '0';
+        setTimeout(function () { el.remove(); }, 200);
     }
 
-    input.addEventListener('input', function () { limit = step; render(); });
-    more.addEventListener('click', function () { limit += step; render(); });
-    render();
+    document.querySelectorAll('.rb-alert').forEach(function (el) {
+        const tombol = el.querySelector('.rb-alert-close');
+
+        if (tombol) {
+            tombol.addEventListener('click', function () { tutup(el); });
+        }
+
+        const waktu = parseInt(el.getAttribute('data-auto'), 10);
+
+        if (waktu) {
+            setTimeout(function () {
+                if (el.isConnected) tutup(el);
+            }, waktu);
+        }
+    });
+})();
+
+/* ---------- Angka ringkasan menghitung naik dari 0 ---------- */
+(function () {
+    document.querySelectorAll('.rb-page [data-count]').forEach(function (el) {
+        const target = parseFloat(el.dataset.count) || 0;
+
+        if (target === 0) {
+            el.textContent = 0;
+            return;
+        }
+
+        const durasi = 800;
+        const mulai = performance.now();
+
+        function langkah(sekarang) {
+            const progres = Math.min(1, (sekarang - mulai) / durasi);
+
+            el.textContent = Math.round(target * (1 - Math.pow(1 - progres, 3)));
+
+            if (progres < 1) requestAnimationFrame(langkah);
+        }
+
+        el.textContent = 0;
+        requestAnimationFrame(langkah);
+    });
 })();
 </script>
 
+@if (!$daftar->isEmpty())
 <script>
+/* ---------- Konfirmasi pembatalan: wajib isi alasan ---------- */
 (function () {
-    function loadScript(src, cb) {
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = cb;
-        document.body.appendChild(s);
+    const kotak       = document.getElementById('rbConfirm');
+    const form        = document.getElementById('rbFormBatal');
+    const nama        = document.getElementById('rbConfirmNama');
+    const pilih       = document.getElementById('rbAlasanPilih');
+    const catatan     = document.getElementById('rbAlasanCatatan');
+    const gabung      = document.getElementById('rbAlasanGabung');
+    const errPilih    = document.getElementById('rbAlasanPilihError');
+    const errCatatan  = document.getElementById('rbAlasanCatatanError');
+    const labelOpsi   = document.getElementById('rbCatatanOpsi');
+    const tombolKirim = document.getElementById('rbConfirmKirim');
+
+    // Alasan "Lainnya" wajib dijelaskan
+    function lainnya() {
+        return pilih.value === 'Lainnya';
     }
 
-    function chain(list, done) {
-        if (!list.length) return done();
-        loadScript(list[0], function () { chain(list.slice(1), done); });
+    function bersihkanError() {
+        errPilih.classList.remove('show');
+        errCatatan.classList.remove('show');
+        pilih.classList.remove('salah');
+        catatan.classList.remove('salah');
     }
 
-    function initTable() {
-        jQuery('#tabelRiwayat').DataTable({
-            dom: "<'rb-dt-top'<'rb-dt-btns'B><'rb-dt-search'f>>rt<'rb-dt-bottom'<'rb-dt-info'i><'rb-dt-page'p>>",
-            stateSave: true,
-            pageLength: 10,
-            order: [[4, 'desc']],
+    // Label "(opsional)" berubah jadi "*" kalau memilih Lainnya
+    function aturLabel() {
+        labelOpsi.textContent = lainnya() ? '*' : '(opsional)';
+        labelOpsi.style.color = lainnya() ? '#dc3545' : '';
+    }
+
+    function buka(url, label) {
+        nama.textContent = label || 'ini';
+        form.action = url;
+
+        // isian dikosongkan setiap kali kotak dibuka
+        pilih.value = '';
+        catatan.value = '';
+        gabung.value = '';
+        tombolKirim.disabled = false;
+        bersihkanError();
+        aturLabel();
+
+        kotak.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        pilih.focus();
+    }
+
+    function tutup() {
+        kotak.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', function (event) {
+        const tombol = event.target.closest('[data-batal]');
+
+        if (tombol) {
+            buka(tombol.getAttribute('data-batal'), tombol.getAttribute('data-batal-nama'));
+            return;
+        }
+
+        // Klik area gelap di luar kotak = tutup
+        if (event.target === kotak) tutup();
+    });
+
+    document.getElementById('rbConfirmTutup').addEventListener('click', tutup);
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && kotak.classList.contains('show')) tutup();
+    });
+
+    pilih.addEventListener('change', function () {
+        bersihkanError();
+        aturLabel();
+    });
+
+    catatan.addEventListener('input', function () {
+        catatan.classList.remove('salah');
+        errCatatan.classList.remove('show');
+    });
+
+    // Cek alasan sebelum dikirim
+    form.addEventListener('submit', function (event) {
+        bersihkanError();
+
+        const teks = catatan.value.trim();
+
+        if (!pilih.value) {
+            event.preventDefault();
+            pilih.classList.add('salah');
+            errPilih.classList.add('show');
+            pilih.focus();
+            return;
+        }
+
+        if (lainnya() && teks.length < 5) {
+            event.preventDefault();
+            catatan.classList.add('salah');
+            errCatatan.textContent = 'Jelaskan alasan kamu minimal 5 huruf.';
+            errCatatan.classList.add('show');
+            catatan.focus();
+            return;
+        }
+
+        // Gabungkan jadi satu isian: "Pilihan: penjelasan"
+        gabung.value = lainnya()
+            ? teks
+            : pilih.value + (teks ? ': ' + teks : '');
+
+        // Cegah klik dua kali
+        tombolKirim.disabled = true;
+        tombolKirim.textContent = 'Membatalkan...';
+    });
+})();
+
+/* ---------- Tabel DataTables: cari, urutkan, filter ---------- */
+(function () {
+
+    function muatScript(src, callback) {
+        const script = document.createElement('script');
+
+        script.src = src;
+        script.onload = callback;
+        script.onerror = function () {
+            console.error('Gagal memuat library:', src);
+        };
+
+        document.body.appendChild(script);
+    }
+
+    function aturTabel() {
+        if (!window.jQuery || !jQuery.fn.DataTable) return;
+
+        const filterStatus = document.getElementById('rbFStatus');
+        const filterDari   = document.getElementById('rbFDari');
+        const filterSampai = document.getElementById('rbFSampai');
+        const kolomCari    = document.getElementById('rbSearch');
+
+        const tabel = jQuery('#tabelRiwayat').DataTable({
+            // pencarian memakai kolom cari di baris filter, jadi tidak ada "f" di sini
+            dom: "rt<'rb-dt-bottom'<'rb-dt-info'i><'rb-dt-page'p>>",
+            pageLength: 5,
+            order: [[2, 'desc'], [3, 'desc']],   // jadwal terbaru: tanggal, lalu jam
             autoWidth: false,
-            buttons: [
-                {
-                    extend: 'copy',
-                    text: 'Copy',
-                    exportOptions: { columns: ':visible:not(:last-child)' }
-                },
-                {
-                    extend: 'colvis',
-                    text: 'Column visibility',
-                    background: false,
-                    columns: ':not(:last-child)'
-                }
-            ],
+
             columnDefs: [
-                { targets: 2, visible: false },                 // No. HP disembunyikan awalnya
                 { targets: 0, width: '40px' },
                 { targets: -1, orderable: false, searchable: false }
             ],
+
             language: {
-                search: 'Cari :',
-                info: 'Showing _START_ to _END_ of _TOTAL_ entries',
-                infoEmpty: 'Tidak ada data',
-                infoFiltered: '(dari _MAX_ data)',
-                zeroRecords: 'Data tidak ditemukan',
-                paginate: { previous: 'Sebelumnya', next: 'Berikutnya' },
-                buttons: { copyTitle: 'Tersalin', copySuccess: { _: '%d baris tersalin' } }
+                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ booking',
+                infoEmpty: 'Belum ada data',
+                infoFiltered: '(dari total _MAX_ data)',
+                zeroRecords: 'Booking tidak ditemukan',
+                paginate: {
+                    previous: 'Sebelumnya',
+                    next: 'Berikutnya'
+                }
             }
         });
+
+        // Filter status dan rentang tanggal (dicek DataTables untuk setiap baris)
+        jQuery.fn.dataTable.ext.search.push(function (settings, data, indeksBaris) {
+            if (settings.nTable.id !== 'tabelRiwayat') return true;
+
+            const baris = tabel.row(indeksBaris).node();
+            if (!baris) return true;
+
+            const r = baris.dataset;
+
+            return (!filterStatus.value || r.kelas === filterStatus.value)
+                && (!filterDari.value || (r.tanggal && r.tanggal >= filterDari.value))
+                && (!filterSampai.value || (r.tanggal && r.tanggal <= filterSampai.value));
+        });
+
+        [filterStatus, filterDari, filterSampai].forEach(function (el) {
+            el.addEventListener('change', function () { tabel.draw(); });
+        });
+
+        // Kolom cari: mengetik langsung mencari, ikon dan Enter juga bisa
+        kolomCari.addEventListener('input', function () {
+            tabel.search(this.value).draw();
+        });
+
+        kolomCari.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                tabel.search(this.value).draw();
+            }
+        });
+
+        document.getElementById('rbCari').addEventListener('click', function () {
+            tabel.search(kolomCari.value).draw();
+            kolomCari.focus();
+        });
+
+        // Tombol Reset
+        document.getElementById('rbReset').addEventListener('click', function () {
+            filterStatus.value = '';
+            filterDari.value = '';
+            filterSampai.value = '';
+            kolomCari.value = '';
+
+            tabel.search('').columns().search('').draw();
+        });
+
+        tabel.draw();
     }
 
-    function start() {
-        var libs = [
-            'https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js',
-            'https://cdn.datatables.net/buttons/2.4.2/js/buttons.colVis.min.js'
-        ];
-        chain(libs, initTable);
+    function mulai() {
+        muatScript('https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js', aturTabel);
     }
 
+    // Pakai jQuery bawaan layout kalau sudah ada, kalau belum muat dulu
     if (window.jQuery) {
-        start();
+        mulai();
     } else {
-        loadScript('https://code.jquery.com/jquery-3.7.1.min.js', start);
+        muatScript('https://code.jquery.com/jquery-3.7.1.min.js', mulai);
     }
 })();
 </script>
