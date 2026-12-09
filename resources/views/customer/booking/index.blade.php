@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('customer.layouts.app')
 
 @section('title', 'Riwayat Booking - Bengkel Royal Motor')
 
@@ -32,23 +32,22 @@
 .rb-sum { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr); margin-bottom: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.08); animation: rbFadeUp .45s cubic-bezier(.2,.7,.2,1) backwards; }
 
 /* kartu utama: oranye tua -> oranye muda */
-.rb-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
+.rb-main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 14px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 95% 0%, rgba(255,255,255,.22), transparent 45%), linear-gradient(120deg, #d4772c 0%, #e58f3f 100%); border-right: 2px solid #fff; }
 .rb-main small { display: block; color: rgba(255,255,255,.88); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .rb-main strong { display: block; margin-top: 1px; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.rb-bar { width: 100%; max-width: 120px; height: 4px; margin: 5px auto 0; overflow: hidden; background: rgba(255,255,255,.28); border-radius: 99px; }
-.rb-bar i { display: block; height: 100%; background: #fff; border-radius: 99px; transform-origin: left; animation: rbGrow .9s cubic-bezier(.2,.7,.2,1) .25s backwards; }
-.rb-main em { margin-top: 3px; color: rgba(255,255,255,.92); font-size: 11px; font-style: normal; font-weight: 600; }
+.rb-main em { margin-top: 2px; color: rgba(255,255,255,.9); font-size: 11px; font-style: normal; font-weight: 600; }
 
 .rb-sgrid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 2px; min-width: 0; background: #fff; }
 
 /* kotak status: gradasi tua (kiri) -> muda (kanan) */
-.rb-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 12px 10px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
+.rb-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 14px 12px; color: #fff; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: filter .2s ease; }
 .rb-cell:hover { filter: brightness(1.04); }
-.rb-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
+.rb-ico { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; }
 .rb-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .rb-txt { min-width: 0; text-align: center; }
-.rb-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-.rb-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.rb-cell small { display: block; color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; letter-spacing: .05em; line-height: 1.45; text-transform: uppercase; }
+.rb-cell strong { display: block; margin-top: 1px; color: #fff; font-size: 22px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.28); }
+.rb-cell em { display: block; margin-top: 2px; color: rgba(255,255,255,.9); font-size: 11.5px; font-style: normal; line-height: 1.45; }
 .rb-cell.t-ok   { --g1: #2a8a58; --g2: #40a66f; }
 .rb-cell.t-warn { --g1: #c98a2a; --g2: #dda245; }
 .rb-cell.t-cyan { --g1: #2587a0; --g2: #3da5ba; }
@@ -172,7 +171,6 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
 .rb-confirm-btn-danger { color: #fff; background: #dc3545; border: 1px solid #dc3545; }
 
 @keyframes rbFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes rbGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes rbModalIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 900px) {
@@ -192,7 +190,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
     .rb-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .rb-ico { width: 30px; height: 30px; }
     .rb-ico svg { width: 15px; height: 15px; }
-    .rb-cell strong { font-size: 16px; }
+    .rb-cell strong { font-size: 18px; }
 }
 @media (max-width: 480px) {
     .rb-confirm-box { padding: 20px 16px 16px; }
@@ -263,9 +261,6 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
     $nSelesai     = $daftar->where('kelas', 'selesai')->count();
     $nDitolak     = $daftar->where('kelas', 'ditolak')->count();
 
-    // Persentase booking yang sudah selesai
-    $persenSelesai = $totalBooking > 0 ? round($nSelesai / $totalBooking * 100) : 0;
-
     // Pilihan alasan saat membatalkan booking
     $alasanBatal = [
         'Jadwal berubah / tidak bisa datang',
@@ -311,8 +306,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
         <div class="rb-main">
             <small>Total Booking</small>
             <strong data-count="{{ $totalBooking }}">{{ $totalBooking }}</strong>
-            <div class="rb-bar"><i style="width: {{ $persenSelesai }}%"></i></div>
-            <em>{{ $persenSelesai }}% selesai</em>
+            <em>semua booking servis</em>
         </div>
 
         <div class="rb-sgrid" style="--n: {{ $nDitolak > 0 ? 4 : 3 }}">
@@ -324,6 +318,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
                 <div class="rb-txt">
                     <small>Menunggu</small>
                     <strong data-count="{{ $nMenunggu }}">{{ $nMenunggu }}</strong>
+                    <em>Menunggu persetujuan</em>
                 </div>
             </div>
 
@@ -334,6 +329,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
                 <div class="rb-txt">
                     <small>Diproses</small>
                     <strong data-count="{{ $nProses }}">{{ $nProses }}</strong>
+                    <em>Sedang dikerjakan</em>
                 </div>
             </div>
 
@@ -344,6 +340,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
                 <div class="rb-txt">
                     <small>Selesai</small>
                     <strong data-count="{{ $nSelesai }}">{{ $nSelesai }}</strong>
+                    <em>Servis sudah selesai</em>
                 </div>
             </div>
 
@@ -355,6 +352,7 @@ textarea.rb-reason-input { resize: vertical; min-height: 78px; line-height: 1.6;
                     <div class="rb-txt">
                         <small>Ditolak</small>
                         <strong data-count="{{ $nDitolak }}">{{ $nDitolak }}</strong>
+                        <em>Ditolak atau dibatalkan</em>
                     </div>
                 </div>
             @endif

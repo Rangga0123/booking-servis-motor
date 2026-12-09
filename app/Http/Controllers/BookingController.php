@@ -185,7 +185,7 @@ class BookingController extends Controller
             }
         }
 
-        return view('dashboard', compact(
+        return view('customer.dashboard', compact(
             'bookings',
             'totalBooking',
             'statusDiproses',
@@ -212,7 +212,7 @@ class BookingController extends Controller
             ->latest()
             ->get();
 
-        return view('booking.index', compact('bookings'));
+        return view('customer.booking.index', compact('bookings'));
     }
 
     // FORM BOOKING PELANGGAN.
@@ -228,7 +228,7 @@ class BookingController extends Controller
 
         $services = Service::orderBy('nama_servis')->get();
 
-        return view('booking.create', compact('mechanics', 'services'));
+        return view('customer.booking.create', compact('mechanics', 'services'));
     }
 
     // SIMPAN BOOKING BARU.
@@ -271,7 +271,7 @@ class BookingController extends Controller
             ->where('user_id', auth()->id())
             ->findOrFail($id);
 
-        return view('booking.show', compact('booking'));
+        return view('customer.booking.show', compact('booking'));
     }
 
     // FORM EDIT BOOKING.
@@ -305,7 +305,7 @@ class BookingController extends Controller
         // Daftar layanan sama dengan halaman create.
         $services = Service::orderBy('nama_servis')->get();
 
-        return view('booking.edit', compact('booking', 'mechanics', 'services'));
+        return view('customer.booking.edit', compact('booking', 'mechanics', 'services'));
     }
 
     // UPDATE BOOKING PELANGGAN.
@@ -401,6 +401,15 @@ class BookingController extends Controller
         return view('admin.dashboard', compact('bookings', 'mechanics'));
     }
 
+    // DETAIL PESANAN ADMIN (halaman sendiri, ada foto profil pelanggan).
+    public function showAdmin($id)
+    {
+        $booking = Booking::with(['user', 'mechanic', 'service'])
+            ->findOrFail($id);
+
+        return view('admin.pelanggan-pesanan.show', compact('booking'));
+    }
+
     // JADWAL SERVIS ADMIN.
     public function jadwal()
     {
@@ -424,7 +433,7 @@ class BookingController extends Controller
 
         $mechanics = Mechanic::orderBy('nama_mekanik')->get();
 
-        return view('admin.jadwal-servis', compact('bookings', 'mechanics'));
+        return view('admin.jadwal-servis.index', compact('bookings', 'mechanics'));
     }
 
     // UPDATE BOOKING DARI ADMIN.

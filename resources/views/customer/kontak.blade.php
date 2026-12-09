@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('customer.layouts.app')
 
 @section('title', 'Kontak - Bengkel Royal Motor')
 
@@ -173,31 +173,6 @@
         text-align: center;
     }
 
-    /* ---------- Layar kecil ---------- */
-    @media (max-width: 1000px) {
-        .ct-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 700px) {
-        .ct-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 14px;
-        }
-
-        .ct-card {
-            padding: 20px 16px 18px;
-            border-radius: 14px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .ct-card,
-        .ct-btn {
-            transition: none;
-        }
-    }
 </style>
 @endpush
 

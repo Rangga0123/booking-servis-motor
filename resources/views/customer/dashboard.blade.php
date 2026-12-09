@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('customer.layouts.app')
 
 @section('title', 'Dashboard Pelanggan - Bengkel Royal Motor')
 
@@ -113,15 +113,27 @@
 .cancel { color: #721c24; background: #f8d7da; border-color: #f5c6cb; }
 
 /* ---------- Tips perawatan ---------- */
-.cd-tip-group { margin: 6px 16px 0; padding: 6px 0 2px; color: var(--brand-dark); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--brand-border); }
-.cd-tip-group:first-of-type { margin-top: 12px; }
-.cd-tips { margin: 0; padding: 6px 16px 10px; list-style: none; }
-.cd-tip { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; }
-.cd-tip + .cd-tip { border-top: 1px dashed #efe4d6; }
-.cd-tip-ic { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 8px; }
-.cd-tip-ic svg { width: 16px; height: 16px; stroke: var(--brand-dark); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cd-tip strong { display: block; color: #1e293b; font-size: 13px; line-height: 1.4; }
-.cd-tip span { display: block; margin-top: 1px; color: #64748b; font-size: 12px; line-height: 1.55; }
+.cd-tips-body { padding: 4px 14px 14px; }
+
+/* tiap kelompok punya warna aksen sendiri */
+.cd-tipgrp { margin-top: 12px; }
+.cd-tipgrp.g-hi  { --tg: #9c5019; --tc: #e07f2e; --tbg: #fef5ec; --tb: #f7d8bb; }
+.cd-tipgrp.g-mid { --tg: #2f5f9e; --tc: #3a6fb5; --tbg: #edf4fc; --tb: #cfe0f4; }
+.cd-tipgrp.g-lo  { --tg: #1f7a4c; --tc: #2a8a58; --tbg: #eaf7f0; --tb: #c5e8d5; }
+
+.cd-tip-label { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; color: var(--tg); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cd-tip-label::after { content: ""; flex: 1; height: 1px; background: var(--tb); }
+
+.cd-tips { margin: 0; padding: 0; list-style: none; }
+.cd-tip { display: flex; align-items: flex-start; gap: 12px; padding: 10px; border-radius: 10px; transition: background .15s ease; }
+.cd-tip:hover { background: var(--tbg); }
+
+.cd-tip-ic { display: flex; align-items: center; justify-content: center; flex: 0 0 38px; width: 38px; height: 38px; background: var(--tbg); border: 1px solid var(--tb); border-radius: 10px; }
+.cd-tip-ic svg { width: 19px; height: 19px; stroke: var(--tc); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.cd-tip-txt { min-width: 0; }
+.cd-tip-txt strong { display: block; color: #1e293b; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.cd-tip-txt span { display: block; margin-top: 2px; color: #64748b; font-size: 12px; line-height: 1.6; }
 
 /* Panduan booking */
 .cd-guide { margin-top: 16px; }
@@ -344,49 +356,62 @@
                     </span>
                 </summary>
 
-                <div class="cd-tip-group">Paling penting</div>
-                <ul class="cd-tips">
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"/></svg></span>
-                        <div><strong>Ganti oli secara rutin</strong><span>Umumnya tiap 2.000–3.000 km atau sesuai anjuran buku servis. Oli lama membuat mesin cepat aus.</span></div>
-                    </li>
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></span>
-                        <div><strong>Cek rem sebelum bepergian</strong><span>Kampas rem tipis atau rem terasa blong sangat berbahaya. Segera servis jika bunyi atau terasa kurang pakem.</span></div>
-                    </li>
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
-                        <div><strong>Periksa tekanan dan kondisi ban</strong><span>Ban kurang angin atau sudah gundul mengurangi cengkeraman dan boros bensin.</span></div>
-                    </li>
-                </ul>
+                <div class="cd-tips-body">
 
-                <div class="cd-tip-group">Cek berkala</div>
-                <ul class="cd-tips">
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-                        <div><strong>Perhatikan aki dan busi</strong><span>Mesin susah menyala atau tarikan terasa berat bisa jadi tanda aki atau busi perlu dicek.</span></div>
-                    </li>
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span>
-                        <div><strong>Bersihkan atau ganti filter udara</strong><span>Filter kotor membuat tenaga turun dan bensin lebih boros.</span></div>
-                    </li>
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M7 9h10M7 15h10"/></svg></span>
-                        <div><strong>Rawat rantai atau CVT</strong><span>Rantai perlu dilumasi dan disetel. Pada motor matic, periksa CVT bila terdengar bunyi kasar.</span></div>
-                    </li>
-                </ul>
+                    {{-- Paling penting --}}
+                    <div class="cd-tipgrp g-hi">
+                        <div class="cd-tip-label">Paling penting</div>
+                        <ul class="cd-tips">
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M12 2.7s6 6.2 6 10.8a6 6 0 0 1-12 0c0-4.6 6-10.8 6-10.8z"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Ganti oli secara rutin</strong><span>Umumnya tiap 2.000–3.000 km atau sesuai buku servis. Oli lama membuat mesin cepat aus.</span></div>
+                            </li>
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Cek rem sebelum bepergian</strong><span>Kampas tipis atau rem terasa blong sangat berbahaya. Segera servis jika bunyi atau kurang pakem.</span></div>
+                            </li>
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Periksa tekanan dan kondisi ban</strong><span>Ban kurang angin atau gundul mengurangi cengkeraman dan membuat bensin boros.</span></div>
+                            </li>
+                        </ul>
+                    </div>
 
-                <div class="cd-tip-group">Pelengkap</div>
-                <ul class="cd-tips">
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></svg></span>
-                        <div><strong>Pastikan lampu dan kelistrikan normal</strong><span>Cek lampu utama, lampu rem, dan sein agar aman dan terlihat pengendara lain.</span></div>
-                    </li>
-                    <li class="cd-tip">
-                        <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-                        <div><strong>Booking sebelum datang</strong><span>Pilih jadwal lebih dulu supaya servis lebih teratur dan tidak perlu menunggu lama.</span></div>
-                    </li>
-                </ul>
+                    {{-- Cek berkala --}}
+                    <div class="cd-tipgrp g-mid">
+                        <div class="cd-tip-label">Cek berkala</div>
+                        <ul class="cd-tips">
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="11" rx="2"/><path d="M22 11v3M7 12.5h5M9.5 10v5"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Perhatikan aki dan busi</strong><span>Mesin susah menyala atau tarikan berat bisa jadi tanda aki atau busi perlu dicek.</span></div>
+                            </li>
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Bersihkan atau ganti filter udara</strong><span>Filter kotor membuat tenaga turun dan bensin lebih boros.</span></div>
+                            </li>
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Rawat rantai atau CVT</strong><span>Rantai perlu dilumasi dan disetel. Pada motor matic, periksa CVT bila terdengar bunyi kasar.</span></div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {{-- Pelengkap --}}
+                    <div class="cd-tipgrp g-lo">
+                        <div class="cd-tip-label">Pelengkap</div>
+                        <ul class="cd-tips">
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.9.9 1 1.7 1 2.5h6c0-.8.1-1.6 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Pastikan lampu dan kelistrikan normal</strong><span>Cek lampu utama, lampu rem, dan sein agar aman dan terlihat pengendara lain.</span></div>
+                            </li>
+                            <li class="cd-tip">
+                                <span class="cd-tip-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span>
+                                <div class="cd-tip-txt"><strong>Booking sebelum datang</strong><span>Pilih jadwal lebih dulu supaya servis lebih teratur dan tidak perlu menunggu lama.</span></div>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
             </details>
 
         </div>

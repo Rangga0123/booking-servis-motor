@@ -7,6 +7,7 @@ use App\Models\Booking;
 
 class PembayaranController extends Controller
 {
+    // DAFTAR PEMBAYARAN
     public function index()
     {
         // Pesanan yang ditolak / dibatalkan tidak punya tagihan, jadi tidak ikut ditampilkan
@@ -19,6 +20,15 @@ class PembayaranController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('admin.pembayaran', compact('bookings'));
+        return view('admin.pembayaran.index', compact('bookings'));
+    }
+
+    // DETAIL PEMBAYARAN (halaman sendiri)
+    public function show($id)
+    {
+        $booking = Booking::with(['user', 'service', 'mechanic'])
+            ->findOrFail($id);
+
+        return view('admin.pembayaran.show', compact('booking'));
     }
 }

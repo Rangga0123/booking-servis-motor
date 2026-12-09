@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Customer;
 
+use App\Http\Controllers\Controller;
 use App\Models\Service;
 
 class LayananController extends Controller
@@ -10,6 +11,6 @@ class LayananController extends Controller
     {
         $services = Service::latest()->get();
 
-        return view('layanan.index', compact('services'));
+        return view('customer.layanan.index', compact('services'));
     }
 }

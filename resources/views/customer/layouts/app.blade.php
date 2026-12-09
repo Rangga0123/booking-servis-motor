@@ -140,18 +140,6 @@
             border-bottom: 1px solid rgba(255,255,255,.2);
         }
 
-        /* garis putih di sisi kiri */
-        .sidebar-brand::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 22px;
-            bottom: 22px;
-            width: 3px;
-            border-radius: 0 5px 5px 0;
-            background: #fff;
-            box-shadow: 0 0 12px rgba(255,255,255,.45);
-        }
 
         /* kilau putih yang bergerak di atas brand */
         .sidebar-brand::after {
@@ -264,11 +252,10 @@
         /* menu yang sedang dibuka: lebih gelap + garis putih di kiri + teks tebal */
         .menu-link.active {
             background: var(--sidebar-active);
-            box-shadow: inset 4px 0 0 #fff, 0 5px 16px rgba(80,35,8,.25);
+            box-shadow: 0 5px 16px rgba(80,35,8,.25);
             color: white;
             font-weight: 700;
         }
-
         /* ---------- Area utama ---------- */
         .main {
             margin-left: 278px;

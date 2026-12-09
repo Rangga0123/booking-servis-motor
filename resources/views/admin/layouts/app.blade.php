@@ -5,6 +5,7 @@
     $petaHalaman = [
         ['admin.dashboard',           ['Admin', 'Dashboard']],
         ['admin.pelanggan-pesanan*',  ['Admin', 'Pelanggan', 'Daftar Pesanan']],
+        ['admin.pesanan.show',        ['Admin', 'Pelanggan', 'Daftar Pesanan', 'Detail']],
         ['admin.pesanan.*',           ['Admin', 'Pelanggan', 'Sampah']],
         ['admin.jadwal-servis*',      ['Admin', 'Pelanggan', 'Jadwal Servis']],
         ['admin.mekanik.create',      ['Admin', 'Data Master', 'Data Mekanik', 'Tambah']],
@@ -15,6 +16,7 @@
         ['admin.layanan.edit',        ['Admin', 'Data Master', 'Kelola Layanan', 'Edit']],
         ['admin.layanan.show',        ['Admin', 'Data Master', 'Kelola Layanan', 'Detail']],
         ['admin.layanan.*',           ['Admin', 'Data Master', 'Kelola Layanan']],
+        ['admin.pembayaran.show',     ['Admin', 'Pembayaran', 'Detail']],
         ['admin.pembayaran.*',        ['Admin', 'Pembayaran']],
         ['admin.laporan.*',           ['Admin', 'Laporan']],
         ['profile.*',                 ['Admin', 'Profil Akun']],
@@ -136,19 +138,6 @@
             border-bottom: 1px solid rgba(255,255,255,.2);
         }
 
-        /* garis putih di sisi kiri */
-        .sidebar-brand::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 22px;
-            bottom: 22px;
-            width: 3px;
-            border-radius: 0 5px 5px 0;
-            background: #fff;
-            box-shadow: 0 0 12px rgba(255,255,255,.45);
-        }
-
         /* kilau putih yang bergerak di atas brand */
         .sidebar-brand::after {
             content: "";
@@ -261,7 +250,7 @@
         /* menu yang sedang dibuka: lebih gelap + garis putih di kiri + teks tebal */
         .menu-link.active {
             background: var(--sidebar-active);
-            box-shadow: inset 4px 0 0 #fff, 0 5px 16px rgba(80,35,8,.25);
+            box-shadow: 0 5px 16px rgba(80,35,8,.25);
             color: white;
             font-weight: 700;
         }
@@ -348,7 +337,6 @@
         /* submenu aktif: gelap + garis putih di kiri + titik membesar */
         .submenu-link.active {
             background: var(--sidebar-active);
-            box-shadow: inset 4px 0 0 #fff;
             color: white;
             font-weight: 700;
         }
@@ -1170,8 +1158,9 @@
             </button>
 
             <div class="submenu">
+                {{-- Aktif juga saat membuka halaman Detail Pesanan --}}
                 <a href="{{ route('admin.pelanggan-pesanan') }}"
-                   class="submenu-link {{ request()->routeIs('admin.pelanggan-pesanan*') ? 'active' : '' }}">
+                   class="submenu-link {{ request()->routeIs('admin.pelanggan-pesanan*', 'admin.pesanan.show') ? 'active' : '' }}">
                     Daftar Riwayat Pesanan
                 </a>
 

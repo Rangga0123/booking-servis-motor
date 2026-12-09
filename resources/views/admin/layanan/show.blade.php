@@ -9,46 +9,44 @@
         --brand: #e07f2e; --brand-hover: #cc6f20; --brand-dark: #9c5019;
         --brand-soft: #fef5ec; --brand-border: #f7d8bb;
         --line: #ebe3da;
-        max-width: 1120px; margin: 8px auto 28px; color: #1e293b;
+        max-width: 980px; margin: 8px auto 20px; color: #1e293b;
     }
 
     /* kartu */
     .fm-page .fm-card { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(120,70,20,.05); }
-    .fm-page .fm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 28px; background: #fdfaf7; border-bottom: 1px solid var(--line); }
-    .fm-page .fm-title { margin: 0; font-size: 17px; font-weight: 800; }
-    .fm-page .fm-body { padding: 26px 28px; }
+    .fm-page .fm-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 24px; background: #fdfaf7; border-bottom: 1px solid var(--line); }
+    .fm-page .fm-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .fm-page .fm-head-btns { display: flex; gap: 8px; }
+    .fm-page .fm-body { padding: 20px 24px 22px; }
 
     /* tombol */
-    .fm-page .fm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 20px; border: 1px solid transparent; border-radius: 9px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, transform .15s; }
+    .fm-page .fm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 16px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, transform .15s; }
     .fm-page .fm-btn-main { color: #fff; background: var(--brand); border-color: var(--brand); box-shadow: 0 5px 14px rgba(224,127,46,.28); }
     .fm-page .fm-btn-main:hover { color: #fff; background: var(--brand-hover); transform: translateY(-1px); }
     .fm-page .fm-btn-line { color: #536682; background: #fff; border-color: #e8dfd5; }
     .fm-page .fm-btn-line:hover { color: #536682; background: var(--brand-soft); border-color: var(--brand-border); }
-    .fm-page .fm-btn-sm { min-height: 36px; padding: 6px 14px; font-size: 13px; }
 
     /* foto di kiri, nama dan deskripsi di kanan */
-    .fm-page .fm-top { display: flex; align-items: flex-start; gap: 28px; margin-bottom: 24px; }
+    .fm-page .fm-top { display: flex; align-items: flex-start; gap: 22px; }
     .fm-page .fm-top-text { flex: 1; min-width: 0; }
-    .fm-page .fm-foto { display: block; flex-shrink: 0; width: 300px; aspect-ratio: 4 / 3; object-fit: cover; background: #fdf3e8; border: 1px solid var(--brand-border); border-radius: 10px; cursor: zoom-in; }
+    .fm-page .fm-foto { display: block; flex-shrink: 0; width: 240px; aspect-ratio: 4 / 3; object-fit: cover; background: #fdf3e8; border: 1px solid var(--brand-border); border-radius: 10px; cursor: zoom-in; }
     .fm-page .fm-foto-kosong { display: flex; align-items: center; justify-content: center; color: #b99a7c; font-size: 13px; cursor: default; }
 
-    .fm-page .fm-name { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
-    .fm-page .fm-desc-box { padding: 16px 20px; background: #fdfaf7; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 8px; }
-    .fm-page .fm-desc-box h4 { margin: 0 0 6px; color: var(--brand-dark); font-size: 14px; font-weight: 700; }
-    .fm-page .fm-desc-box p { margin: 0; color: #475569; font-size: 15px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+    .fm-page .fm-name { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .fm-page .fm-id { display: inline-block; margin: 6px 0 14px; padding: 2px 10px; color: var(--brand-dark); background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 
-    /* rincian: empat kotak sejajar */
-    .fm-page .fm-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0 0 18px; }
-    .fm-page .fm-info-item { padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
-    .fm-page .fm-info-item dt { margin: 0 0 4px; color: #7b879b; font-size: 13px; font-weight: 600; }
-    .fm-page .fm-info-item dd { margin: 0; font-size: 17px; font-weight: 700; }
+    .fm-page .fm-desc-box { padding: 12px 16px; background: #fdfaf7; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 8px; }
+    .fm-page .fm-desc-box h4 { margin: 0 0 4px; color: var(--brand-dark); font-size: 13px; font-weight: 700; }
+    .fm-page .fm-desc-box p { margin: 0; color: #475569; font-size: 14px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 
-    .fm-page .fm-total { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 10px; }
-    .fm-page .fm-total strong { color: var(--brand-dark); font-size: 15px; }
-    .fm-page .fm-total small { display: block; margin-top: 2px; color: #7b879b; font-size: 12px; }
-    .fm-page .fm-total-value { color: var(--brand-dark); font-size: 28px; font-weight: 800; white-space: nowrap; }
-
-    .fm-page .fm-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px; background: #fdfaf7; border-top: 1px solid var(--line); }
+    /* rincian: empat kotak sejajar, total disorot */
+    .fm-page .fm-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; }
+    .fm-page .fm-info-item { padding: 12px 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+    .fm-page .fm-info-item dt { margin: 0 0 3px; color: #7b879b; font-size: 12px; font-weight: 600; }
+    .fm-page .fm-info-item dd { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fm-page .fm-info-item.total { background: var(--brand-soft); border-color: var(--brand-border); }
+    .fm-page .fm-info-item.total dt { color: #8a4516; }
+    .fm-page .fm-info-item.total dd { color: var(--brand-dark); font-size: 20px; font-weight: 800; }
 
     /* foto diperbesar */
     .fm-lb { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.72); }
@@ -61,10 +59,13 @@
     .fm-lb-close:focus-visible { outline: 0; box-shadow: 0 0 0 4px rgba(224,127,46,.35); }
     @keyframes fmLbIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 
+    @media (max-width: 900px) {
+        .fm-page .fm-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 700px) {
         .fm-page .fm-top { flex-direction: column; }
         .fm-page .fm-foto { width: 100%; max-height: 220px; }
-        .fm-page .fm-info { grid-template-columns: 1fr; }
+        .fm-page .fm-body { padding: 16px; }
     }
 </style>
 @endpush
@@ -76,15 +77,35 @@
     $biayaJasa   = $service->biaya_jasa ?? 0;
     $total       = $hargaBarang + $biayaJasa;
 
+    // Format rupiah, contoh 150000 -> Rp150.000
+    $rp = fn ($n) => 'Rp' . number_format((float) $n, 0, ',', '.');
+
+    // 90 menit -> "1 jam 30 menit"
+    $waktu = function ($menit) {
+        $menit = (int) $menit;
+
+        if ($menit <= 0) return '-';
+        if ($menit < 60) return $menit . ' menit';
+
+        $sisa = $menit % 60;
+
+        return intdiv($menit, 60) . ' jam' . ($sisa ? ' ' . $sisa . ' menit' : '');
+    };
+
     // Alamat foto (kosong kalau layanan belum punya foto)
     $fotoUrl = $service->gambar ? asset('storage/' . $service->gambar) : null;
 @endphp
 
 <div class="fm-page">
     <section class="fm-card">
+
         <div class="fm-head">
             <h2 class="fm-title">Informasi Layanan</h2>
-            <a href="{{ route('admin.layanan.index') }}" class="fm-btn fm-btn-line fm-btn-sm">← Kembali ke Daftar</a>
+
+            <div class="fm-head-btns">
+                <a href="{{ route('admin.layanan.index') }}" class="fm-btn fm-btn-line">← Kembali</a>
+                <a href="{{ route('admin.layanan.edit', $service->id) }}" class="fm-btn fm-btn-main">Edit Layanan</a>
+            </div>
         </div>
 
         <div class="fm-body">
@@ -99,6 +120,7 @@
 
                 <div class="fm-top-text">
                     <h3 class="fm-name">{{ $service->nama_servis }}</h3>
+                    <span class="fm-id">ID Layanan #{{ $service->id }}</span>
 
                     <div class="fm-desc-box">
                         <h4>Deskripsi Layanan</h4>
@@ -110,32 +132,25 @@
             <dl class="fm-info">
                 <div class="fm-info-item">
                     <dt>Estimasi Pengerjaan</dt>
-                    <dd>{{ $service->estimasi_waktu }} menit</dd>
+                    <dd>{{ $waktu($service->estimasi_waktu) }}</dd>
                 </div>
 
                 <div class="fm-info-item">
-                    <dt>Harga Barang / Suku Cadang</dt>
-                    <dd>Rp{{ number_format($hargaBarang, 0, ',', '.') }}</dd>
+                    <dt>Harga Barang</dt>
+                    <dd>{{ $rp($hargaBarang) }}</dd>
                 </div>
 
                 <div class="fm-info-item">
                     <dt>Biaya Jasa Servis</dt>
-                    <dd>Rp{{ number_format($biayaJasa, 0, ',', '.') }}</dd>
+                    <dd>{{ $rp($biayaJasa) }}</dd>
+                </div>
+
+                <div class="fm-info-item total">
+                    <dt>Total Harga</dt>
+                    <dd>{{ $rp($total) }}</dd>
                 </div>
             </dl>
 
-            <div class="fm-total">
-                <div>
-                    <strong>Total Harga Layanan</strong>
-                    <small>Harga barang ditambah biaya jasa servis.</small>
-                </div>
-                <div class="fm-total-value">Rp{{ number_format($total, 0, ',', '.') }}</div>
-            </div>
-
-        </div>
-
-        <div class="fm-actions">
-            <a href="{{ route('admin.layanan.edit', $service->id) }}" class="fm-btn fm-btn-main">Edit Layanan</a>
         </div>
     </section>
 </div>

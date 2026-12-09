@@ -15,7 +15,7 @@ class PesananSampahController extends Controller
             ->orderByDesc('deleted_at')
             ->get();
 
-        return view('admin.pesanan-sampah', compact('bookings'));
+        return view('admin.pesanan-sampah.index', compact('bookings'));
     }
 
     // Pindahkan pesanan ke sampah.

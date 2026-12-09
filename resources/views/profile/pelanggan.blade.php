@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('customer.layouts.app')
 
 @section('title', 'Profil Akun - Bengkel Royal Motor')
 

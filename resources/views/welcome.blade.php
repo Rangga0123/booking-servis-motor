@@ -51,33 +51,11 @@
             padding: 0 24px;
         }
 
-        /* ===== 1. BAR ATAS ===== */
+        /* ===== 1. BAR ATAS (logo saja) ===== */
         .topbar {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
+            display: flex;
             align-items: center;
-            gap: 16px;
             padding: clamp(14px, 2.6vh, 24px) 0 4px;
-        }
-
-        /* Banner selamat datang: besar, di tengah, huruf serif */
-        .welcome-badge {
-            justify-self: center;
-            padding: 12px 34px;
-            color: #f3dcae;
-            background: linear-gradient(90deg, rgba(216, 183, 125, .12), rgba(216, 183, 125, .3), rgba(216, 183, 125, .12));
-            border: 1px solid rgba(216, 183, 125, .6);
-            border-radius: 999px;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: clamp(17px, 1.9vw, 24px);
-            font-weight: 700;
-            font-style: italic;
-            letter-spacing: .6px;
-            text-align: center;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
-            box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
         }
 
         .brand { display: inline-flex; align-items: center; gap: 12px; }
@@ -153,6 +131,30 @@
         }
 
         .hero-text { text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+
+        /* Ucapan selamat datang: tulisan kecil elegan di atas judul */
+        .welcome {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            color: var(--gold);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(13px, 1.3vw, 16px);
+            font-style: italic;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+        }
+
+        .welcome::before {
+            content: "";
+            width: 38px;
+            height: 1px;
+            flex-shrink: 0;
+            background: var(--gold);
+        }
 
         .hero h1 {
             font-size: clamp(30px, 4.4vw, 48px);
@@ -273,6 +275,7 @@
         /* ===== LAPTOP LAYAR PENDEK ===== */
         @media (max-height: 760px) {
             .hero { gap: 40px; }
+            .welcome { margin-bottom: 10px; }
             .hero h1 { font-size: 34px; }
             .lead { margin-top: 10px; font-size: 14.5px; line-height: 1.6; }
             .cta .btn { height: 44px; }
@@ -293,8 +296,7 @@
             .cta { grid-template-columns: 1fr; }
             .features { grid-template-columns: 1fr; }
             .brand-sub { display: none; }
-            .topbar { grid-template-columns: 1fr; justify-items: center; }
-            .welcome-badge { font-size: 16px; padding: 9px 20px; }
+            .topbar { justify-content: center; }
             .stage { gap: 20px; }
         }
     </style>
@@ -313,10 +315,6 @@
                 <div class="brand-sub">Sistem Booking Servis Motor</div>
             </div>
         </a>
-
-        <p class="welcome-badge">Selamat Datang di Bengkel Royal Motor</p>
-
-        <span></span>
     </header>
 
     <div class="stage">
@@ -324,8 +322,10 @@
     {{-- 2. ISI --}}
     <main class="hero">
 
-        {{-- Kiri: judul, penjelasan, tombol --}}
+        {{-- Kiri: ucapan, judul, penjelasan, tombol --}}
         <div class="hero-text">
+            <p class="welcome">Selamat Datang di Bengkel Royal Motor</p>
+
             <h1>Servis Motor Lebih Mudah dan Praktis</h1>
 
             <p class="lead">

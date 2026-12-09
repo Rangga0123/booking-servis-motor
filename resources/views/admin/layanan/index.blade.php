@@ -24,8 +24,6 @@
 .svc-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .svc-btn-main { color: #fff; background: var(--brand); border-color: var(--brand); box-shadow: 0 5px 14px rgba(224,127,46,.28); }
 .svc-btn-main:hover { color: #fff; background: var(--brand-hover); transform: translateY(-1px); }
-.svc-btn-line { color: #536682; background: #fff; border-color: #e8dfd5; }
-.svc-btn-line:hover { background: var(--brand-soft); border-color: var(--brand-border); }
 .svc-btn-reset { display: none; color: #b42318; background: #fff; border-color: #f3c9c6; }
 .svc-btn-reset:hover { background: #fdeeee; }
 .svc-btn-reset.show { display: inline-flex; }
@@ -119,6 +117,7 @@
 .svc-box-btns .batal:hover { background: var(--brand-soft); }
 .svc-box-btns .ya { color: #fff; background: #dc3545; border: 1px solid #dc3545; }
 .svc-box-btns .ya:hover { background: #c82333; }
+.svc-box-btns .ya:disabled { opacity: .7; cursor: wait; }
 
 /* foto diperbesar */
 .svc-lb { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.72); }
@@ -194,7 +193,7 @@
         <div class="svc-head">
             <div>
                 <h3 class="svc-title">Tabel Data Seluruh Layanan</h3>
-                <p class="svc-sub">Klik judul kolom untuk mengurutkan data.</p>
+                <p class="svc-sub"></p>
             </div>
 
             <a href="{{ route('admin.layanan.create') }}" class="svc-btn svc-btn-main">
@@ -301,11 +300,6 @@
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>
                                         </a>
 
-                                        <button type="button" class="svc-icon is-hapus" title="Hapus"
-                                                data-hapus-id="{{ $service->id }}"
-                                                data-hapus-nama="{{ $service->nama_servis }}">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
-                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -339,7 +333,7 @@
 
                 <div class="svc-box-btns">
                     <button type="button" class="batal" id="hapusBatal">Batal</button>
-                    <button type="submit" class="ya">Ya, Hapus</button>
+                    <button type="submit" class="ya" id="hapusYa">Ya, Hapus</button>
                 </div>
             </form>
         </div>
@@ -378,6 +372,7 @@
 
     /* ---------- Hapus layanan ---------- */
     const modal = $('hapusModal');
+    const formHapus = $('formHapus');
     const urlHapus = "{{ route('admin.layanan.destroy', '__ID__') }}";   // __ID__ diganti id layanan
     const tutup = () => modal.classList.remove('show');
 
@@ -386,7 +381,9 @@
 
         if (tombol) {
             $('hapusNama').textContent = tombol.dataset.hapusNama;
-            $('formHapus').action = urlHapus.replace('__ID__', tombol.dataset.hapusId);
+            formHapus.action = urlHapus.replace('__ID__', tombol.dataset.hapusId);
+            $('hapusYa').disabled = false;
+            $('hapusYa').textContent = 'Ya, Hapus';
             modal.classList.add('show');
         }
 
@@ -394,8 +391,13 @@
         if (e.target === modal || e.target.id === 'hapusBatal') tutup();
     });
 
-    document.addEventListener('keydown', e => e.key === 'Escape' && tutup());
+    // cegah klik ganda saat permintaan hapus sedang dikirim
+    formHapus.addEventListener('submit', () => {
+        $('hapusYa').disabled = true;
+        $('hapusYa').textContent = 'Menghapus...';
+    });
 
+    document.addEventListener('keydown', e => e.key === 'Escape' && tutup());
 
 @if ($items->isNotEmpty())
     /* ---------- Tabel: cari, filter, urutkan, halaman ---------- */
@@ -531,7 +533,6 @@
             tampilkan();
         }
     });
-
 
     /* ---------- Atur kolom ---------- */
     const menu = $('svcColMenu');

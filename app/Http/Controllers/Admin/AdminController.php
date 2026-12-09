@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Mechanic;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ public function pelangganPesanan()
 
     $jumlahSampah = Booking::onlyTrashed()->count();
 
-    return view('admin.pelanggan-pesanan', compact('bookings', 'jumlahSampah'));
+    return view('admin.pelanggan-pesanan.index', compact('bookings', 'jumlahSampah'));
 }
 
     // DATA MEKANIK: DAFTAR (dengan pencarian nama atau spesialisasi).

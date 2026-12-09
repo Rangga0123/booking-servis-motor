@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookingController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\LayananController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Customer\LayananController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\InformasiBengkelController;
 use App\Http\Controllers\Admin\PesananSampahController;
@@ -17,12 +17,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\InformasiBengkel;
 
-// ==========================================
 // HALAMAN UTAMA (BERANDA / WELCOME)
 // Selalu tampil pertama kali saat website dibuka.
 // Kalau masih ada sesi login lama (admin / pelanggan),
 // sesi dihapus dulu supaya harus Login lagi dari sini.
-// ==========================================
 Route::get('/', function () {
 
     if (Auth::check()) {
@@ -36,9 +34,7 @@ Route::get('/', function () {
 
 })->name('welcome');
 
-// ==========================================
 // LOGOUT
-// ==========================================
 Route::match(['get', 'post'], '/logout', function () {
     Auth::logout();
 
@@ -49,25 +45,18 @@ Route::match(['get', 'post'], '/logout', function () {
     return redirect('/');
 })->name('logout');
 
-// ==========================================
 // DASHBOARD, LAYANAN, DAN BOOKING PELANGGAN
-// ==========================================
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dashboard pelanggan
     Route::get('/dashboard', [BookingController::class, 'dashboard'])
         ->name('dashboard');
 
-    Route::get('/home', [BookingController::class, 'dashboard'])
-        ->name('home');
-
     // Layanan & harga pelanggan
     Route::get('/layanan', [LayananController::class, 'index'])
         ->name('layanan.index');
 
-    // ==========================================
     // KONTAK BENGKEL PELANGGAN
-    // ==========================================
     Route::get('/kontak', function () {
 
         $adminBengkel = User::where('role', 'admin')
@@ -84,18 +73,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     })->name('kontak');
 
-    // ==========================================
     // NOTIFIKASI PELANGGAN (LONCENG)
-    // ==========================================
     Route::post('/notifikasi/baca-semua', [BookingController::class, 'bacaSemuaNotifikasi'])
         ->name('notifikasi.baca-semua');
 
     Route::match(['get', 'post'], '/notifikasi/{id}', [BookingController::class, 'bacaNotifikasi'])
         ->name('notifikasi.baca');
 
-    // ==========================================
     // BOOKING PELANGGAN
-    // ==========================================
     Route::prefix('booking')->name('booking.')->group(function () {
 
         Route::get('/', [BookingController::class, 'index'])
@@ -120,13 +105,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('update');
 
         Route::delete('/{id}/cancel', [BookingController::class, 'cancel'])
+            ->whereNumber('id')
             ->name('cancel');
     });
 });
 
-// ==========================================
 // ADMIN
-// ==========================================
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -140,15 +124,18 @@ Route::middleware(['auth', 'admin'])
         Route::get('/pelanggan-pesanan', [AdminController::class, 'pelangganPesanan'])
             ->name('pelanggan-pesanan');
 
-        // ==========================================
         // HAPUS PESANAN & TONG SAMPAH
-        // ==========================================
         Route::get('/pesanan-sampah', [PesananSampahController::class, 'index'])
             ->name('pesanan.sampah');
 
         Route::delete('/pesanan/{id}', [PesananSampahController::class, 'destroy'])
             ->whereNumber('id')
             ->name('pesanan.hapus');
+
+        // Detail pesanan (halaman sendiri, ada foto profil pelanggan)
+        Route::get('/pesanan/{id}', [BookingController::class, 'showAdmin'])
+            ->whereNumber('id')
+            ->name('pesanan.show');
 
         Route::patch('/pesanan-sampah/{id}/pulihkan', [PesananSampahController::class, 'restore'])
             ->whereNumber('id')
@@ -171,9 +158,7 @@ Route::middleware(['auth', 'admin'])
             ->whereNumber('id')
             ->name('booking.lunas');
 
-        // ==========================================
         // DATA MEKANIK
-        // ==========================================
         Route::get('/mekanik', [AdminController::class, 'indexMekanik'])
             ->name('mekanik.index');
 
@@ -192,9 +177,7 @@ Route::middleware(['auth', 'admin'])
         Route::delete('/mekanik/{id}', [AdminController::class, 'destroyMekanik'])
             ->name('mekanik.destroy');
 
-        // ==========================================
         // INFORMASI BENGKEL
-        // ==========================================
         Route::get('/informasi-bengkel', [InformasiBengkelController::class, 'index'])
             ->name('informasi-bengkel.index');
 
@@ -206,9 +189,7 @@ Route::middleware(['auth', 'admin'])
         Route::put('/informasi-bengkel/kontak', [InformasiBengkelController::class, 'updateKontak'])
             ->name('informasi-bengkel.kontak.update');
 
-        // ==========================================
         // PENGUMUMAN
-        // ==========================================
         Route::post('/pengumuman', [InformasiBengkelController::class, 'storePengumuman'])
             ->name('pengumuman.store');
 
@@ -218,9 +199,7 @@ Route::middleware(['auth', 'admin'])
         Route::delete('/pengumuman/{id}', [InformasiBengkelController::class, 'destroyPengumuman'])
             ->name('pengumuman.destroy');
 
-        // ==========================================
         // KELOLA LAYANAN & HARGA ADMIN
-        // ==========================================
         Route::get('/layanan', [ServiceController::class, 'index'])
             ->name('layanan.index');
 
@@ -243,22 +222,21 @@ Route::middleware(['auth', 'admin'])
         Route::delete('/layanan/{id}', [ServiceController::class, 'destroy'])
             ->name('layanan.destroy');
 
-        // ==========================================
         // PEMBAYARAN
-        // ==========================================
         Route::get('/pembayaran', [PembayaranController::class, 'index'])
             ->name('pembayaran.index');
 
-        // ==========================================
+        // Detail pembayaran (halaman sendiri)
+        Route::get('/pembayaran/{id}', [PembayaranController::class, 'show'])
+            ->whereNumber('id')
+            ->name('pembayaran.show');
+
         // LAPORAN
-        // ==========================================
         Route::get('/laporan', [LaporanController::class, 'index'])
             ->name('laporan.index');
     });
 
-// ==========================================
 // PROFIL
-// ==========================================
 Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -280,9 +258,7 @@ Route::middleware('auth')->group(function () {
         ->name('password.update');
 });
 
-// ==========================================
 // LOGIN & REGISTER
-// ==========================================
 Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisteredUserController::class, 'create'])

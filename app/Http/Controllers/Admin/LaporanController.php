@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
+    // LAPORAN PENDAPATAN.
+    // Pendapatan = pesanan yang sudah SELESAI dan sudah DIBAYAR (lunas).
+    // Periode dihitung berdasarkan tanggal servis.
     public function index(Request $request)
     {
         $request->validate([
@@ -16,11 +19,11 @@ class LaporanController extends Controller
             'sampai' => ['nullable', 'date'],
         ]);
 
-        // Periode: default dari awal bulan ini sampai hari ini
-        $dari   = $request->filled('dari')   ? Carbon::parse($request->dari)->startOfDay()   : now()->startOfMonth();
-        $sampai = $request->filled('sampai') ? Carbon::parse($request->sampai)->endOfDay()   : now()->endOfDay();
+        // Periode: kalau tidak diisi, dari awal bulan ini sampai hari ini
+        $dari   = $request->filled('dari')   ? Carbon::parse($request->dari)->startOfDay() : now()->startOfMonth();
+        $sampai = $request->filled('sampai') ? Carbon::parse($request->sampai)->endOfDay() : now()->endOfDay();
 
-        // Kalau terbalik, tukar otomatis
+        // Kalau tanggalnya terbalik, ditukar otomatis
         if ($dari->gt($sampai)) {
             [$dari, $sampai] = [$sampai->copy()->startOfDay(), $dari->copy()->endOfDay()];
         }
@@ -33,22 +36,30 @@ class LaporanController extends Controller
 
         $statusOf = fn ($b) => strtolower(trim($b->status ?? ''));
 
-        // Pendapatan hanya dihitung dari pesanan yang sudah selesai
-        $selesai = $semua->filter(fn ($b) => $statusOf($b) === 'selesai')->values();
+        // Pengelompokan pesanan pada periode ini
+        $selesai     = $semua->filter(fn ($b) => $statusOf($b) === 'selesai')->values();
         $jumlahBatal = $semua->filter(fn ($b) => in_array($statusOf($b), ['ditolak', 'dibatalkan', 'batal']))->count();
-        $jumlahBelum = $semua->count() - $selesai->count() - $jumlahBatal;
+        $jumlahBelum = $semua->count() - $selesai->count() - $jumlahBatal;   // masih dikerjakan
 
-        $totalPendapatan = (float) $selesai->sum(fn ($b) => (float) ($b->harga ?? 0));
-        $totalBarang     = (float) $selesai->sum(fn ($b) => (float) ($b->harga_barang ?? 0));
-        $totalJasa       = (float) $selesai->sum(fn ($b) => (float) ($b->biaya_jasa ?? 0));
-        $jumlahSelesai   = $selesai->count();
-        $rataRata        = $jumlahSelesai ? $totalPendapatan / $jumlahSelesai : 0;
+        // Transaksi = selesai dan lunas (inilah pendapatan)
+        $transaksi  = $selesai->filter(fn ($b) => $b->isLunas())->values();
+        $belumBayar = $selesai->reject(fn ($b) => $b->isLunas())->values();
 
-        $rekap = function ($keyFn) use ($selesai) {
-            return $selesai->groupBy($keyFn)->map(fn ($g, $nama) => [
+        $totalPendapatan = (float) $transaksi->sum('harga');
+        $totalBarang     = (float) $transaksi->sum('harga_barang');
+        $totalJasa       = (float) $transaksi->sum('biaya_jasa');
+        $totalBelumBayar = (float) $belumBayar->sum('harga');
+
+        $jumlahSelesai    = $selesai->count();
+        $jumlahLunas      = $transaksi->count();
+        $jumlahBelumBayar = $belumBayar->count();
+
+        // Rekap pendapatan: dikelompokkan lalu diurutkan dari yang terbesar
+        $rekap = function ($kunci) use ($transaksi) {
+            return $transaksi->groupBy($kunci)->map(fn ($grup, $nama) => [
                 'nama'   => $nama,
-                'jumlah' => $g->count(),
-                'total'  => (float) $g->sum(fn ($b) => (float) ($b->harga ?? 0)),
+                'jumlah' => $grup->count(),
+                'total'  => (float) $grup->sum('harga'),
             ])->sortByDesc('total')->values();
         };
 
@@ -62,10 +73,10 @@ class LaporanController extends Controller
                 : $metode;
         });
 
-        return view('admin.laporan', compact(
-            'dari', 'sampai', 'selesai',
-            'totalPendapatan', 'totalBarang', 'totalJasa', 'jumlahSelesai', 'rataRata',
-            'jumlahBatal', 'jumlahBelum',
+        return view('admin.laporan.index', compact(
+            'dari', 'sampai', 'transaksi',
+            'totalPendapatan', 'totalBarang', 'totalJasa', 'totalBelumBayar',
+            'jumlahSelesai', 'jumlahLunas', 'jumlahBelumBayar', 'jumlahBelum', 'jumlahBatal',
             'perLayanan', 'perMekanik', 'perMetode'
         ));
     }
