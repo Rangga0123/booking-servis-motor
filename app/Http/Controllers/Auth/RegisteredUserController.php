@@ -7,9 +7,9 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -24,13 +24,10 @@ class RegisteredUserController extends Controller
 
     /**
      * Memproses pendaftaran akun pelanggan.
-     *
-     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
-        // Rapikan nomor HP dan ubah awalan 62 menjadi 0.
-        // Contoh: +62 812-3456-7890 menjadi 081234567890.
+        // Rapikan nomor HP.
         $phone = preg_replace('/\D+/', '', (string) $request->phone);
 
         if (str_starts_with($phone, '62')) {
@@ -76,15 +73,19 @@ class RegisteredUserController extends Controller
             'phone' => $request->phone,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'pelanggan',
         ]);
 
-        // Kirim email verifikasi melalui Laravel.
+        // Jalankan event pendaftaran.
         event(new Registered($user));
 
-        // Kembali ke halaman register dengan pemberitahuan email terkirim.
-        return redirect()
-            ->route('register')
-            ->with('verification_pending', true)
-            ->with('registered_email', $user->email);
+        // Login otomatis.
+        Auth::login($user);
+
+        // Regenerasi session.
+        $request->session()->regenerate();
+
+        // Arahkan langsung ke dashboard pelanggan.
+        return redirect()->route('dashboard');
     }
 }

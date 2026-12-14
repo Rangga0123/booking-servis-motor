@@ -3,38 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\Mechanic;
 use App\Models\Service;
 use App\Models\InformasiBengkel;
 use App\Models\Pengumuman;
-use App\Notifications\PembayaranBelumLunas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
-    // Status yang masih boleh diedit atau dibatalkan pelanggan.
-    private const STATUS_BISA_DIUBAH = ['menunggu', 'pending'];
+    private const STATUS_BISA_DIUBAH = [
+        'menunggu',
+        'pending',
+    ];
 
-    // Status yang dianggap "sedang diproses" (untuk hitungan di dashboard).
     private const STATUS_DIPROSES = [
-        'proses',
-        'diproses',
-        'sedang dikerjakan',
-        'dikerjakan',
         'disetujui',
     ];
 
     private function bisaDiubah(Booking $booking): bool
     {
         return in_array(
-            strtolower((string) $booking->status),
+            strtolower(trim((string) $booking->status)),
             self::STATUS_BISA_DIUBAH,
             true
         );
     }
 
-    // Rapikan input jam dan nomor HP sebelum divalidasi.
     private function normalisasi(Request $request): void
     {
         if ($request->filled('jam_booking')) {
@@ -47,75 +41,68 @@ class BookingController extends Controller
             ]);
         }
 
-        $request->merge([
-            'no_hp' => preg_replace(
-                '/[^0-9+]/',
-                '',
-                (string) $request->no_hp
-            ),
-        ]);
+        if ($request->filled('no_hp')) {
+            $request->merge([
+                'no_hp' => preg_replace(
+                    '/[^0-9+]/',
+                    '',
+                    (string) $request->no_hp
+                ),
+            ]);
+        }
     }
 
-    // Validasi data booking (dipakai oleh store dan update).
     private function validasiBooking(Request $request): array
     {
         return $request->validate([
-            'service_id'        => 'required|exists:services,id',
-            'no_hp'             => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
-            'nama_motor'        => 'required|string|max:255',
-            'plat_nomor'        => 'nullable|string|max:15',
-            'tanggal_booking'   => 'required|date',
-            'jam_booking'       => 'required|date_format:H:i',
-            'keluhan'           => 'required|string',
-            'mechanic_id'       => 'nullable|exists:mechanics,id',
-            'metode_pembayaran' => 'nullable|string|max:100',
+            'service_id' => 'required|exists:services,id',
+            'nama_pelanggan' => 'required|string|max:255',
+            'no_hp' => [
+                'required',
+                'regex:/^(\+62|62|0)8[0-9]{7,13}$/',
+            ],
+            'nama_motor' => 'required|string|max:255',
+            'tanggal_booking' => 'required|date',
+            'jam_booking' => 'required|date_format:H:i',
+            'keluhan' => 'required|string',
         ], [
-            'no_hp.regex'         => 'Nomor HP tidak valid. Contoh: 081234567890.',
+            'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Nomor HP tidak valid. Contoh: 081234567890.',
             'service_id.required' => 'Silakan pilih layanan servis.',
-            'service_id.exists'   => 'Layanan yang dipilih tidak ditemukan.',
+            'service_id.exists' => 'Layanan yang dipilih tidak ditemukan.',
         ]);
     }
 
-    // Susun data booking dari form dan harga layanan di database.
-    // Harga selalu diambil dari tabel services, bukan dari input browser.
     private function dataBooking(array $data, Service $service): array
     {
         $hargaBarang = (int) $service->harga_barang;
-        $biayaJasa   = (int) $service->biaya_jasa;
+        $biayaJasa = (int) $service->biaya_jasa;
 
-        $hasil = [
-            'service_id'      => $service->id,
-            'nama_pelanggan'  => auth()->user()->name,
-            'no_hp'           => $data['no_hp'],
-            'nama_motor'      => $data['nama_motor'],
-            'jenis_servis'    => $service->nama_servis,
+        return [
+            'service_id' => $service->id,
+            'nama_pelanggan' => trim(
+                (string) ($data['nama_pelanggan'] ?? '')
+            ) ?: auth()->user()->name,
+            'no_hp' => $data['no_hp'],
+            'nama_motor' => $data['nama_motor'],
+            'jenis_servis' => $service->nama_servis,
             'tanggal_booking' => $data['tanggal_booking'],
-            'jam_booking'     => $data['jam_booking'],
-            'keluhan'         => $data['keluhan'],
-            'harga_barang'    => $hargaBarang,
-            'biaya_jasa'      => $biayaJasa,
-            'harga'           => $hargaBarang + $biayaJasa,
+            'jam_booking' => $data['jam_booking'],
+            'keluhan' => $data['keluhan'],
+            'harga_barang' => $hargaBarang,
+            'biaya_jasa' => $biayaJasa,
+            'harga' => $hargaBarang + $biayaJasa,
         ];
-
-        // Kolom opsional: hanya diisi kalau dikirim dari form.
-        // Jadi saat edit, mekanik yang sudah dipilih admin tidak terhapus.
-        foreach (['mechanic_id', 'metode_pembayaran'] as $kolom) {
-            if (! empty($data[$kolom])) {
-                $hasil[$kolom] = $data[$kolom];
-            }
-        }
-
-        return $hasil;
     }
 
-    // DASHBOARD PELANGGAN.
+    // DASHBOARD PELANGGAN
     public function dashboard()
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        $bookings = Booking::with(['mechanic', 'service'])
+        $bookings = Booking::with('service')
             ->where('user_id', auth()->id())
             ->latest()
             ->get();
@@ -132,12 +119,6 @@ class BookingController extends Controller
         $servisSelesai = $bookings->filter(function ($item) {
             return strtolower($item->status ?? '') === 'selesai';
         })->count();
-
-        // Pesanan yang servisnya selesai tapi belum dibayar (untuk banner).
-        $tagihanBelumLunas = $bookings->filter(function ($item) {
-            return strtolower($item->status ?? '') === 'selesai'
-                && ! $item->isLunas();
-        })->values();
 
         $informasiBengkel = InformasiBengkel::first();
 
@@ -169,12 +150,18 @@ class BookingController extends Controller
 
                 $daftarHariBuka = array_map(
                     fn ($hari) => strtolower(trim($hari)),
-                    explode(',', $informasiBengkel->hari_operasional ?? '')
+                    explode(
+                        ',',
+                        $informasiBengkel->hari_operasional ?? ''
+                    )
                 );
 
                 $jamSekarang = now()->format('H:i:s');
 
-                $hariSesuai = in_array($hariSekarang, $daftarHariBuka);
+                $hariSesuai = in_array(
+                    $hariSekarang,
+                    $daftarHariBuka
+                );
 
                 $dalamJam = $informasiBengkel->jam_buka <= $jamSekarang
                     && $jamSekarang < $informasiBengkel->jam_tutup;
@@ -190,7 +177,6 @@ class BookingController extends Controller
             'totalBooking',
             'statusDiproses',
             'servisSelesai',
-            'tagihanBelumLunas',
             'informasiBengkel',
             'namaBengkel',
             'jamOperasional',
@@ -199,15 +185,14 @@ class BookingController extends Controller
         ));
     }
 
-    // DAFTAR BOOKING PELANGGAN.
-    // Jumlah per status dihitung langsung di view riwayat.
+    // DAFTAR BOOKING PELANGGAN
     public function index()
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        $bookings = Booking::with(['mechanic', 'service'])
+        $bookings = Booking::with('service')
             ->where('user_id', auth()->id())
             ->latest()
             ->get();
@@ -215,23 +200,19 @@ class BookingController extends Controller
         return view('customer.booking.index', compact('bookings'));
     }
 
-    // FORM BOOKING PELANGGAN.
+    // FORM BOOKING
     public function create()
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        $mechanics = Mechanic::whereRaw('LOWER(status) = ?', ['aktif'])
-            ->orderBy('nama_mekanik')
-            ->get();
-
         $services = Service::orderBy('nama_servis')->get();
 
-        return view('customer.booking.create', compact('mechanics', 'services'));
+        return view('customer.booking.create', compact('services'));
     }
 
-    // SIMPAN BOOKING BARU.
+    // SIMPAN BOOKING
     public function store(Request $request)
     {
         if (auth()->user()->role === 'admin') {
@@ -242,15 +223,14 @@ class BookingController extends Controller
 
         $data = $this->validasiBooking($request);
 
-        // Ambil harga asli dari database.
         $service = Service::findOrFail($data['service_id']);
 
-        Booking::create($this->dataBooking($data, $service) + [
-            'user_id'           => auth()->id(),
-            'status'            => 'menunggu',
-            'payment_status'    => 'belum_lunas',
-            'metode_pembayaran' => $data['metode_pembayaran'] ?? 'Tunai / Bayar di Kasir',
-        ]);
+        Booking::create(
+            $this->dataBooking($data, $service) + [
+                'user_id' => auth()->id(),
+                'status' => 'menunggu',
+            ]
+        );
 
         return redirect()
             ->route('booking.index')
@@ -260,28 +240,28 @@ class BookingController extends Controller
             );
     }
 
-    // DETAIL BOOKING.
+    // DETAIL BOOKING PELANGGAN
     public function show($id)
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        $booking = Booking::with(['mechanic', 'service'])
+        $booking = Booking::with('service')
             ->where('user_id', auth()->id())
             ->findOrFail($id);
 
         return view('customer.booking.show', compact('booking'));
     }
 
-    // FORM EDIT BOOKING.
+    // FORM EDIT BOOKING
     public function edit($id)
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        $booking = Booking::with(['mechanic', 'service'])
+        $booking = Booking::with('service')
             ->where('user_id', auth()->id())
             ->findOrFail($id);
 
@@ -294,21 +274,15 @@ class BookingController extends Controller
                 );
         }
 
-        // Mekanik aktif, ditambah mekanik yang sudah dipilih sebelumnya.
-        $mechanics = Mechanic::whereRaw('LOWER(status) = ?', ['aktif'])
-            ->when($booking->mechanic_id, function ($query, $mechanicId) {
-                $query->orWhere('id', $mechanicId);
-            })
-            ->orderBy('nama_mekanik')
-            ->get();
-
-        // Daftar layanan sama dengan halaman create.
         $services = Service::orderBy('nama_servis')->get();
 
-        return view('customer.booking.edit', compact('booking', 'mechanics', 'services'));
+        return view('customer.booking.edit', compact(
+            'booking',
+            'services'
+        ));
     }
 
-    // UPDATE BOOKING PELANGGAN.
+    // UPDATE BOOKING
     public function update(Request $request, $id)
     {
         if (auth()->user()->role === 'admin') {
@@ -331,21 +305,55 @@ class BookingController extends Controller
 
         $data = $this->validasiBooking($request);
 
-        // Harga selalu mengikuti data terbaru di database.
         $service = Service::findOrFail($data['service_id']);
 
-        $booking->update($this->dataBooking($data, $service));
+        $booking->update(
+            $this->dataBooking($data, $service)
+        );
 
         return redirect()
             ->route('booking.index')
             ->with('success', 'Data booking berhasil diperbarui!');
     }
 
-    // BATALKAN BOOKING.
-    public function cancel($id)
+    // BATALKAN BOOKING
+    public function cancel(Request $request, $id)
     {
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
+        }
+
+        // Validasi pilihan alasan dan catatan dari form
+        $data = $request->validate([
+            'pilihan_alasan' => 'required|string|max:100',
+            'catatan_alasan' => 'nullable|string|max:300',
+        ], [
+            'pilihan_alasan.required' => 'Silakan pilih alasan pembatalan.',
+            'catatan_alasan.max' => 'Catatan maksimal 300 karakter.',
+        ]);
+
+        $pilihan = trim($data['pilihan_alasan']);
+        $catatan = trim($data['catatan_alasan'] ?? '');
+
+        // Jika memilih Lainnya, catatan wajib diisi
+        if ($pilihan === 'Lainnya' && mb_strlen($catatan) < 5) {
+            return redirect()
+                ->back()
+                ->withErrors([
+                    'catatan_alasan' => 'Tuliskan alasan pembatalan minimal 5 karakter.',
+                ])
+                ->withInput();
+        }
+
+        // Gabungkan pilihan dan catatan
+        if ($pilihan === 'Lainnya') {
+            $alasan = $catatan;
+        } else {
+            $alasan = $pilihan;
+
+            if ($catatan !== '') {
+                $alasan .= ': ' . $catatan;
+            }
         }
 
         $booking = Booking::where('user_id', auth()->id())
@@ -360,83 +368,51 @@ class BookingController extends Controller
                 );
         }
 
-        $booking->update(['status' => 'dibatalkan']);
+        // Simpan status dan alasan pembatalan
+        $booking->status = 'dibatalkan';
+        $booking->alasan_pembatalan = $alasan;
+        $booking->save();
 
         return redirect()
             ->route('booking.index')
             ->with('success', 'Booking berhasil dibatalkan!');
     }
 
-    // NOTIFIKASI PELANGGAN: BUKA SATU NOTIFIKASI.
-    // Tandai sudah dibaca, lalu arahkan ke halaman tujuan notifikasi.
-    public function bacaNotifikasi($id)
-    {
-        $notifikasi = auth()->user()
-            ->notifications()
-            ->where('id', $id)
-            ->firstOrFail();
-
-        $notifikasi->markAsRead();
-
-        return redirect($notifikasi->data['url'] ?? route('booking.index'));
-    }
-
-    // NOTIFIKASI PELANGGAN: TANDAI SEMUA SUDAH DIBACA.
-    public function bacaSemuaNotifikasi()
-    {
-        auth()->user()->unreadNotifications->markAsRead();
-
-        return back();
-    }
-
-    // DASHBOARD ADMIN.
+    // DASHBOARD ADMIN
     public function indexAdmin()
     {
-        $bookings = Booking::with(['mechanic', 'service'])
+        $bookings = Booking::with('service')
             ->latest()
             ->get();
 
-        $mechanics = Mechanic::orderBy('nama_mekanik')->get();
-
-        return view('admin.dashboard', compact('bookings', 'mechanics'));
+        return view('admin.dashboard', compact('bookings'));
     }
 
-    // DETAIL PESANAN ADMIN (halaman sendiri, ada foto profil pelanggan).
+    // DETAIL PESANAN ADMIN
     public function showAdmin($id)
     {
-        $booking = Booking::with(['user', 'mechanic', 'service'])
+        $booking = Booking::with(['user', 'service'])
             ->findOrFail($id);
 
         return view('admin.pelanggan-pesanan.show', compact('booking'));
     }
 
-    // JADWAL SERVIS ADMIN.
+    // JADWAL SERVIS ADMIN
     public function jadwal()
     {
-        // Tampilkan: menunggu, disetujui, dan yang sudah selesai tapi belum lunas.
-        $bookings = Booking::with(['user', 'mechanic', 'service'])
-            ->where(function ($query) {
-                $query->whereIn(DB::raw('LOWER(status)'), [
-                    'menunggu',
-                    'pending',
-                    'disetujui',
-                ])->orWhere(function ($q) {
-                    $q->whereRaw('LOWER(status) = ?', ['selesai'])
-                    ->where(function ($p) {
-                        $p->whereNull('payment_status')
-                            ->orWhere('payment_status', '!=', 'lunas');
-                    });
-                });
-            })
+        $bookings = Booking::with(['user', 'service'])
+            ->whereIn(DB::raw('LOWER(status)'), [
+                'menunggu',
+                'pending',
+                'disetujui',
+            ])
             ->latest()
             ->get();
 
-        $mechanics = Mechanic::orderBy('nama_mekanik')->get();
-
-        return view('admin.jadwal-servis.index', compact('bookings', 'mechanics'));
+        return view('admin.jadwal-servis.index', compact('bookings'));
     }
 
-    // UPDATE BOOKING DARI ADMIN.
+    // UPDATE STATUS BOOKING OLEH ADMIN
     public function updateStatus(Request $request, $id)
     {
         if ($request->filled('jam_booking')) {
@@ -449,13 +425,14 @@ class BookingController extends Controller
             ]);
         }
 
-        $ditolak = strtolower((string) $request->status) === 'ditolak';
+        $ditolak = strtolower(
+            trim((string) $request->status)
+        ) === 'ditolak';
 
         $request->validate([
-            'status'           => 'required|string',
-            'mechanic_id'      => 'nullable|exists:mechanics,id',
-            'tanggal_booking'  => 'nullable|date',
-            'jam_booking'      => 'nullable|date_format:H:i',
+            'status' => 'required|string',
+            'tanggal_booking' => 'nullable|date',
+            'jam_booking' => 'nullable|date_format:H:i',
             'alasan_penolakan' => $ditolak
                 ? 'required|string|max:500'
                 : 'nullable|string|max:500',
@@ -466,17 +443,11 @@ class BookingController extends Controller
 
         $booking = Booking::with('user')->findOrFail($id);
 
-        // Simpan status lama untuk mengecek apakah baru saja menjadi Selesai.
-        $statusLama = strtolower((string) $booking->status);
-
         $booking->status = $request->status;
-        $booking->alasan_penolakan = $ditolak
-            ? $request->alasan_penolakan
-            : null;
 
-        if ($request->filled('mechanic_id')) {
-            $booking->mechanic_id = $request->mechanic_id;
-        }
+        $booking->alasan_penolakan = $ditolak
+            ? trim($request->alasan_penolakan)
+            : null;
 
         if ($request->filled('tanggal_booking')) {
             $booking->tanggal_booking = $request->tanggal_booking;
@@ -488,60 +459,12 @@ class BookingController extends Controller
 
         $booking->save();
 
-        // Servis baru selesai dan belum dibayar: kirim notifikasi otomatis.
-        // Pengecekan status lama mencegah notifikasi dobel.
-        $baruSelesai = strtolower((string) $request->status) === 'selesai'
-            && $statusLama !== 'selesai';
-
-        if ($baruSelesai && ! $booking->isLunas() && $booking->user) {
-            $booking->user->notify(new PembayaranBelumLunas($booking));
-        }
-
         $pesan = $ditolak
             ? 'Pesanan ditolak. Alasan sudah disimpan dan bisa dilihat pelanggan.'
             : 'Pesanan berhasil diperbarui!';
 
-        return redirect()->back()->with('success', $pesan);
-    }
-
-    // ADMIN: TANDAI SUDAH DIBAYAR.
-    public function tandaiLunas(Request $request, $id)
-    {
-        $request->validate([
-            'metode_pembayaran' => 'nullable|string|max:100',
-        ]);
-
-        $booking = Booking::with('user')->findOrFail($id);
-
-        if (strtolower((string) $booking->status) !== 'selesai') {
-            return back()->with(
-                'error',
-                'Pembayaran hanya bisa ditandai lunas setelah servis selesai.'
-            );
-        }
-
-        if ($booking->isLunas()) {
-            return back()->with('success', 'Pesanan ini sudah berstatus lunas.');
-        }
-
-        $booking->payment_status = 'lunas';
-        $booking->paid_at = now();
-
-        // Opsional: catat metode yang benar-benar dipakai pelanggan.
-        if ($request->filled('metode_pembayaran')) {
-            $booking->metode_pembayaran = $request->metode_pembayaran;
-        }
-
-        $booking->save();
-
-        // Hapus notifikasi "belum lunas" untuk pesanan ini.
-        if ($booking->user) {
-            $booking->user->notifications
-                ->filter(fn ($n) => $n->type === PembayaranBelumLunas::class
-                    && ($n->data['booking_id'] ?? null) == $booking->id)
-                ->each->delete();
-        }
-
-        return back()->with('success', 'Pembayaran ditandai lunas.');
+        return redirect()
+            ->back()
+            ->with('success', $pesan);
     }
 }

@@ -11,7 +11,7 @@ class PesananSampahController extends Controller
     public function index()
     {
         $bookings = Booking::onlyTrashed()
-            ->with(['user', 'mechanic', 'service'])
+            ->with(['user', 'service'])
             ->orderByDesc('deleted_at')
             ->get();
 
@@ -40,7 +40,7 @@ class PesananSampahController extends Controller
             ->with('success', 'Pesanan berhasil dipulihkan.');
     }
 
-    // Hapus pesanan selamanya (tidak bisa dipulihkan).
+    // Hapus pesanan selamanya.
     public function forceDelete($id)
     {
         $booking = Booking::onlyTrashed()->findOrFail($id);

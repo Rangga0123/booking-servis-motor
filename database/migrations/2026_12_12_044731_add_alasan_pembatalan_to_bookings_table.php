@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('mechanics', function (Blueprint $table) {
-            $table->string('status')->default('aktif');
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->text('alasan_pembatalan')->nullable();
         });
     }
 
     public function down(): void
     {
-        Schema::table('mechanics', function (Blueprint $table) {
-            $table->dropColumn('status');
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->dropColumn('alasan_pembatalan');
         });
     }
 };

@@ -13,7 +13,6 @@ class Booking extends Model
     protected $fillable = [
         'user_id',
         'service_id',
-        'mechanic_id',
         'nama_pelanggan',
         'no_hp',
         'nama_motor',
@@ -21,40 +20,21 @@ class Booking extends Model
         'tanggal_booking',
         'jam_booking',
         'keluhan',
-        'metode_pembayaran',
         'status',
         'harga',
         'harga_barang',
         'biaya_jasa',
-        'payment_status',
-        'paid_at',
+        'alasan_penolakan',
+        'email_pelanggan',
     ];
 
-    protected $casts = [
-        'paid_at' => 'datetime',
-    ];
-
-    // Booking dimiliki oleh satu pelanggan.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Booking terhubung dengan satu layanan.
     public function service()
     {
         return $this->belongsTo(Service::class, 'service_id');
-    }
-
-    // Booking bisa ditangani oleh satu mekanik.
-    public function mechanic()
-    {
-        return $this->belongsTo(Mechanic::class, 'mechanic_id');
-    }
-
-    // Cek apakah pesanan sudah dibayar.
-    public function isLunas(): bool
-    {
-        return $this->payment_status === 'lunas';
     }
 }

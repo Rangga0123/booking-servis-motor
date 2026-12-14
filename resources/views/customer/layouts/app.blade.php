@@ -1164,9 +1164,6 @@
             <strong>{{ $hariIni->translatedFormat('j F Y') }}</strong>
         </div>
 
-        {{-- Notifikasi --}}
-        @include('partials.notif-bell')
-
         {{-- Kontak --}}
         <a href="{{ route('kontak') }}"
            class="topbar-contact"

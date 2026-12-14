@@ -9,75 +9,94 @@ use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
-    // LAPORAN PENDAPATAN.
-    // Pendapatan = pesanan yang sudah SELESAI dan sudah DIBAYAR (lunas).
-    // Periode dihitung berdasarkan tanggal servis.
     public function index(Request $request)
     {
+        // Validasi filter tanggal
         $request->validate([
             'dari'   => ['nullable', 'date'],
             'sampai' => ['nullable', 'date'],
         ]);
 
-        // Periode: kalau tidak diisi, dari awal bulan ini sampai hari ini
-        $dari   = $request->filled('dari')   ? Carbon::parse($request->dari)->startOfDay() : now()->startOfMonth();
-        $sampai = $request->filled('sampai') ? Carbon::parse($request->sampai)->endOfDay() : now()->endOfDay();
+        // Periode laporan
+        $dari = $request->filled('dari')
+            ? Carbon::parse($request->dari)->startOfDay()
+            : now()->startOfMonth();
 
-        // Kalau tanggalnya terbalik, ditukar otomatis
+        $sampai = $request->filled('sampai')
+            ? Carbon::parse($request->sampai)->endOfDay()
+            : now()->endOfDay();
+
+        // Tukar tanggal jika tanggal awal lebih besar
         if ($dari->gt($sampai)) {
-            [$dari, $sampai] = [$sampai->copy()->startOfDay(), $dari->copy()->endOfDay()];
+            [$dari, $sampai] = [
+                $sampai->copy()->startOfDay(),
+                $dari->copy()->endOfDay(),
+            ];
         }
 
-        $semua = Booking::with(['user', 'service', 'mechanic'])
-            ->whereBetween('tanggal_booking', [$dari->toDateString(), $sampai->toDateString()])
+        // Ambil seluruh pesanan sesuai periode
+        $semua = Booking::with(['user', 'service'])
+            ->whereBetween('tanggal_booking', [
+                $dari->toDateString(),
+                $sampai->toDateString(),
+            ])
             ->orderBy('tanggal_booking')
             ->orderBy('id')
             ->get();
 
-        $statusOf = fn ($b) => strtolower(trim($b->status ?? ''));
+        // Membaca status pesanan
+        $statusOf = fn ($booking) => strtolower(
+            trim($booking->status ?? '')
+        );
 
-        // Pengelompokan pesanan pada periode ini
-        $selesai     = $semua->filter(fn ($b) => $statusOf($b) === 'selesai')->values();
-        $jumlahBatal = $semua->filter(fn ($b) => in_array($statusOf($b), ['ditolak', 'dibatalkan', 'batal']))->count();
-        $jumlahBelum = $semua->count() - $selesai->count() - $jumlahBatal;   // masih dikerjakan
+        // Kelompokkan pesanan berdasarkan status
+        $selesai = $semua
+            ->filter(fn ($booking) => $statusOf($booking) === 'selesai')
+            ->values();
 
-        // Transaksi = selesai dan lunas (inilah pendapatan)
-        $transaksi  = $selesai->filter(fn ($b) => $b->isLunas())->values();
-        $belumBayar = $selesai->reject(fn ($b) => $b->isLunas())->values();
+        $jumlahBatal = $semua
+            ->filter(fn ($booking) => in_array(
+                $statusOf($booking),
+                ['ditolak', 'dibatalkan', 'batal']
+            ))
+            ->count();
 
-        $totalPendapatan = (float) $transaksi->sum('harga');
-        $totalBarang     = (float) $transaksi->sum('harga_barang');
-        $totalJasa       = (float) $transaksi->sum('biaya_jasa');
-        $totalBelumBayar = (float) $belumBayar->sum('harga');
+        $jumlahSelesai = $selesai->count();
 
-        $jumlahSelesai    = $selesai->count();
-        $jumlahLunas      = $transaksi->count();
-        $jumlahBelumBayar = $belumBayar->count();
+        // Pesanan selain selesai dan ditolak/batal
+        $jumlahBelum = $semua->count()
+            - $jumlahSelesai
+            - $jumlahBatal;
 
-        // Rekap pendapatan: dikelompokkan lalu diurutkan dari yang terbesar
-        $rekap = function ($kunci) use ($transaksi) {
-            return $transaksi->groupBy($kunci)->map(fn ($grup, $nama) => [
-                'nama'   => $nama,
-                'jumlah' => $grup->count(),
-                'total'  => (float) $grup->sum('harga'),
-            ])->sortByDesc('total')->values();
-        };
+        // Variabel ini digunakan oleh Blade untuk rincian pesanan selesai
+        $transaksi = $selesai;
 
-        $perLayanan = $rekap(fn ($b) => $b->service?->nama_servis ?? $b->jenis_servis ?? '-');
-        $perMekanik = $rekap(fn ($b) => $b->mechanic?->nama_mekanik ?? 'Belum dipilih');
-        $perMetode  = $rekap(function ($b) {
-            $metode = $b->metode_pembayaran ?: '-';
+        // Rekap layanan berdasarkan pesanan selesai
+        $perLayanan = $selesai
+            ->groupBy(function ($booking) {
+                return $booking->service?->nama_servis
+                    ?? $booking->jenis_servis
+                    ?? '-';
+            })
+            ->map(function ($grup, $nama) {
+                return [
+                    'nama'   => $nama,
+                    'jumlah' => $grup->count(),
+                    'total'  => (float) $grup->sum('harga'),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
 
-            return in_array(strtolower($metode), ['tunai', 'tunai / bayar di kasir', 'tunai (bayar di kasir)'])
-                ? 'Tunai (bayar di kasir)'
-                : $metode;
-        });
-
+        // Kirim data ke halaman laporan
         return view('admin.laporan.index', compact(
-            'dari', 'sampai', 'transaksi',
-            'totalPendapatan', 'totalBarang', 'totalJasa', 'totalBelumBayar',
-            'jumlahSelesai', 'jumlahLunas', 'jumlahBelumBayar', 'jumlahBelum', 'jumlahBatal',
-            'perLayanan', 'perMekanik', 'perMetode'
+            'dari',
+            'sampai',
+            'transaksi',
+            'jumlahSelesai',
+            'jumlahBelum',
+            'jumlahBatal',
+            'perLayanan'
         ));
     }
 }

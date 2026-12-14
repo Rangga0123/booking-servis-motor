@@ -117,6 +117,9 @@
             box-shadow: 0 0 0 .25rem rgba(224, 127, 46, .18);
         }
 
+        /* Kolom yang salah diberi garis merah */
+        .input-group.salah { border-color: #fca5a5; }
+
         /* Ikon amplop/gembok: bisa diklik untuk memfokuskan kolom */
         .icon-box {
             display: flex;
@@ -220,9 +223,25 @@
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
-        {{-- Pesan error (misal email atau password salah) --}}
+        {{-- Pesan error dalam bahasa Indonesia --}}
         @if ($errors->any())
-            <div class="alert">{{ $errors->first() }}</div>
+            @php
+                $pesan = $errors->first();
+
+                // Cadangan: kalau pesan bawaan Laravel masih bahasa Inggris, ganti ke bahasa Indonesia
+                if ($pesan === 'These credentials do not match our records.') {
+                    $pesan = 'Email atau password salah. Periksa lagi lalu coba masuk kembali.';
+                } elseif (preg_match('/Too many login attempts.*?(\d+)\s*seconds?/i', $pesan, $cocok)) {
+                    $pesan = 'Terlalu banyak percobaan login. Coba lagi dalam ' . $cocok[1] . ' detik.';
+                } elseif ($pesan === 'The email field is required.') {
+                    $pesan = 'Email wajib diisi.';
+                } elseif ($pesan === 'The password field is required.') {
+                    $pesan = 'Password wajib diisi.';
+                } elseif ($pesan === 'The email field must be a valid email address.') {
+                    $pesan = 'Format email tidak valid.';
+                }
+            @endphp
+            <div class="alert">{{ $pesan }}</div>
         @endif
 
         <form method="POST" action="{{ route('login') }}">
@@ -230,7 +249,7 @@
 
             <div class="field">
                 <label for="email">Alamat Email</label>
-                <div class="input-group">
+                <div class="input-group {{ $errors->any() ? 'salah' : '' }}">
                     <label class="icon-box" for="email">
                         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg>
                     </label>
@@ -243,7 +262,7 @@
 
             <div class="field">
                 <label for="password">Password</label>
-                <div class="input-group">
+                <div class="input-group {{ $errors->any() ? 'salah' : '' }}">
                     <label class="icon-box" for="password">
                         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2Zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2ZM5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/></svg>
                     </label>

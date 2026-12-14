@@ -6,24 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->foreignId('mechanic_id')->nullable()->after('id')->constrained('mechanics')->onDelete('set null');
+            $table->date('tanggal_booking')->nullable(false)->change();
+            $table->string('jam_booking')->nullable(false)->change();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('bookings', function (Blueprint $table) {
-            $table->dropForeign(['mechanic_id']);
-            $table->dropColumn('mechanic_id');
+            $table->date('tanggal_booking')->nullable()->change();
+            $table->string('jam_booking')->nullable()->change();
         });
     }
 };

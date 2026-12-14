@@ -1,28 +1,20 @@
 @php
-    // Breadcrumb di topbar ditentukan dari nama route halaman yang sedang dibuka.
-    // Format: [pola route, urutan breadcrumb]
-    // Urutannya penting: pola yang lebih spesifik harus ditulis lebih dulu.
+    // Breadcrumb halaman admin
     $petaHalaman = [
         ['admin.dashboard',           ['Admin', 'Dashboard']],
         ['admin.pelanggan-pesanan*',  ['Admin', 'Pelanggan', 'Daftar Pesanan']],
         ['admin.pesanan.show',        ['Admin', 'Pelanggan', 'Daftar Pesanan', 'Detail']],
         ['admin.pesanan.*',           ['Admin', 'Pelanggan', 'Sampah']],
         ['admin.jadwal-servis*',      ['Admin', 'Pelanggan', 'Jadwal Servis']],
-        ['admin.mekanik.create',      ['Admin', 'Data Master', 'Data Mekanik', 'Tambah']],
-        ['admin.mekanik.edit',        ['Admin', 'Data Master', 'Data Mekanik', 'Edit']],
-        ['admin.mekanik.*',           ['Admin', 'Data Master', 'Data Mekanik']],
         ['admin.informasi-bengkel.*', ['Admin', 'Data Master', 'Informasi Bengkel']],
         ['admin.layanan.create',      ['Admin', 'Data Master', 'Kelola Layanan', 'Tambah']],
         ['admin.layanan.edit',        ['Admin', 'Data Master', 'Kelola Layanan', 'Edit']],
         ['admin.layanan.show',        ['Admin', 'Data Master', 'Kelola Layanan', 'Detail']],
         ['admin.layanan.*',           ['Admin', 'Data Master', 'Kelola Layanan']],
-        ['admin.pembayaran.show',     ['Admin', 'Pembayaran', 'Detail']],
-        ['admin.pembayaran.*',        ['Admin', 'Pembayaran']],
         ['admin.laporan.*',           ['Admin', 'Laporan']],
         ['profile.*',                 ['Admin', 'Profil Akun']],
     ];
 
-    // Ambil breadcrumb pertama yang cocok dengan halaman saat ini
     $crumbs = null;
 
     foreach ($petaHalaman as [$pola, $jalur]) {
@@ -32,19 +24,10 @@
         }
     }
 
-    // Data untuk topbar
     $namaAdmin = auth()->user()->name ?? 'Admin';
     $hariIni = now()->locale('id');
-
-    // Menu sidebar yang harus terbuka sesuai halaman yang sedang dibuka
-    $pesananAktif = request()->routeIs('admin.pelanggan-pesanan*')
-        || request()->routeIs('admin.pesanan.*')
-        || request()->routeIs('admin.jadwal-servis*');
-
-    $masterAktif = request()->routeIs('admin.mekanik.*')
-        || request()->routeIs('admin.informasi-bengkel.*')
-        || request()->routeIs('admin.layanan.*');
 @endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -52,34 +35,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin') - Bengkel Royal Motor</title>
 
-    <!-- Font: Plus Jakarta Sans (modern, ramah, tetap profesional) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* ---------- Dasar ---------- */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        /* Palet oranye muda: sama persis dengan halaman pelanggan.
-           Oranyenya kalem (tidak neon) dan latarnya krem hangat supaya tidak silau. */
         :root {
-            --brand: #e07f2e;          /* oranye utama (tombol, fokus) */
-            --brand-hover: #cc6f20;    /* oranye hover */
-            --brand-dark: #9c5019;     /* oranye tua (teks aksen) */
-            --brand-soft: #fef5ec;     /* background halus */
-            --brand-border: #f7d8bb;   /* garis oranye muda */
+            --brand: #e07f2e;
+            --brand-hover: #cc6f20;
+            --brand-dark: #9c5019;
+            --brand-soft: #fef5ec;
+            --brand-border: #f7d8bb;
             --brand-ring: rgba(224,127,46,.16);
 
-            --sidebar: #d4772c;        /* warna dasar sidebar */
-            --sidebar-active: #a35219; /* menu yang sedang dibuka */
+            --sidebar: #d4772c;
+            --sidebar-active: #a35219;
             --sidebar-hover: #e08a40;
 
-            --bg: #fcf8f4;             /* latar halaman: krem hangat */
+            --bg: #fcf8f4;
             --text: #1e293b;
             --muted: #7b879b;
             --border: #ebe3da;
@@ -108,7 +87,7 @@
             cursor: pointer;
         }
 
-        /* ---------- Sidebar ---------- */
+        /* SIDEBAR */
         .sidebar {
             position: fixed;
             inset: 0 auto 0 0;
@@ -122,7 +101,6 @@
             transition: transform .3s ease;
         }
 
-        /* sidebar ditutup lewat tombol menu di topbar */
         .sidebar.collapsed {
             transform: translateX(-100%);
         }
@@ -138,7 +116,6 @@
             border-bottom: 1px solid rgba(255,255,255,.2);
         }
 
-        /* kilau putih yang bergerak di atas brand */
         .sidebar-brand::after {
             content: "";
             position: absolute;
@@ -151,7 +128,7 @@
         }
 
         @keyframes goldShimmer {
-            0%, 35%   { left: -100%; }
+            0%, 35% { left: -100%; }
             75%, 100% { left: 140%; }
         }
 
@@ -163,7 +140,6 @@
             color: #fff;
         }
 
-        /* "RM" dibuat lebih tegas dengan lencana kecil */
         .brand-rm {
             display: inline-block;
             margin-right: 6px;
@@ -182,7 +158,6 @@
             color: rgba(255,255,255,.88);
         }
 
-        /* label di atas daftar menu */
         .menu-label {
             display: flex;
             align-items: center;
@@ -196,7 +171,6 @@
             text-transform: uppercase;
         }
 
-        /* garis tipis setelah label */
         .menu-label::after {
             content: "";
             flex: 1;
@@ -247,7 +221,6 @@
             color: white;
         }
 
-        /* menu yang sedang dibuka: lebih gelap + garis putih di kiri + teks tebal */
         .menu-link.active {
             background: var(--sidebar-active);
             box-shadow: 0 5px 16px rgba(80,35,8,.25);
@@ -255,99 +228,7 @@
             font-weight: 700;
         }
 
-        /* ---------- Menu dengan submenu ---------- */
-        .menu-link.has-sub {
-            border: 0;
-            background: transparent;
-            text-align: left;
-        }
-
-        .menu-link.has-sub:hover {
-            background: var(--sidebar-hover);
-        }
-
-        .menu-group.open > .has-sub {
-            background: rgba(255,255,255,.16);
-            color: white;
-        }
-
-        /* grup yang berisi halaman aktif: judulnya ikut ditebalkan */
-        .menu-group.has-active > .has-sub {
-            color: white;
-            font-weight: 700;
-        }
-
-        /* panah di kanan menu */
-        .menu-arrow {
-            margin-left: auto;
-            width: 16px !important;
-            height: 16px !important;
-            transform: rotate(-90deg);
-            transition: transform .25s ease;
-        }
-
-        .menu-group.open .menu-arrow {
-            transform: rotate(0deg);
-        }
-
-        .submenu {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height .3s ease;
-        }
-
-        .menu-group.open .submenu {
-            max-height: 400px;
-            padding: 6px 0 4px;
-        }
-
-        .submenu-link {
-            position: relative;
-            display: flex;
-            align-items: center;
-            min-height: 40px;
-            padding: 0 18px 0 50px;
-            margin-bottom: 3px;
-            border-radius: 9px;
-            color: rgba(255,255,255,.9);
-            font-size: 13px;
-            font-weight: 400;
-            transition: background .2s ease, color .2s ease;
-        }
-
-        /* titik kecil penanda submenu */
-        .submenu-link::before {
-            content: "";
-            position: absolute;
-            left: 27px;
-            top: 50%;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: currentColor;
-            opacity: .55;
-            transform: translateY(-50%);
-        }
-
-        .submenu-link:hover {
-            background: var(--sidebar-hover);
-            color: white;
-        }
-
-        /* submenu aktif: gelap + garis putih di kiri + titik membesar */
-        .submenu-link.active {
-            background: var(--sidebar-active);
-            color: white;
-            font-weight: 700;
-        }
-
-        .submenu-link.active::before {
-            width: 7px;
-            height: 7px;
-            opacity: 1;
-        }
-
-        /* ---------- Area utama ---------- */
+        /* AREA UTAMA */
         .main {
             margin-left: 278px;
             min-height: 100vh;
@@ -358,7 +239,7 @@
             margin-left: 0;
         }
 
-        /* ---------- Topbar ---------- */
+        /* TOPBAR */
         .topbar {
             position: sticky;
             top: 0;
@@ -374,7 +255,6 @@
             backdrop-filter: blur(16px);
         }
 
-        /* garis oranye tipis di bawah topbar */
         .topbar::after {
             content: "";
             position: absolute;
@@ -424,7 +304,6 @@
             min-width: 15px;
         }
 
-        /* breadcrumb */
         .topbar-crumb {
             display: flex;
             align-items: center;
@@ -452,7 +331,6 @@
             font-weight: 700;
         }
 
-        /* tanggal hari ini */
         .topbar-date {
             display: flex;
             flex-direction: column;
@@ -481,7 +359,7 @@
             letter-spacing: .1px;
         }
 
-        /* ---------- Profil dan dropdown ---------- */
+        /* PROFIL */
         .profile-wrap {
             position: relative;
             flex-shrink: 0;
@@ -581,7 +459,6 @@
             transform: rotate(180deg);
         }
 
-        /* kartu dropdown: selebar tombol profil di atasnya */
         .profile-dropdown {
             display: none;
             position: absolute;
@@ -605,10 +482,9 @@
 
         @keyframes dropIn {
             from { opacity: 0; transform: translateY(-7px) scale(.98); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* nama dan peran di dalam dropdown */
         .dropdown-heading {
             margin-bottom: 4px;
             padding: 10px 12px 12px;
@@ -696,7 +572,7 @@
             color: #b91c1c;
         }
 
-        /* ---------- Konten halaman ---------- */
+        /* KONTEN */
         .content {
             max-width: 1600px;
             margin: auto;
@@ -718,7 +594,6 @@
             font-size: 12px;
         }
 
-        /* breadcrumb di dalam halaman disembunyikan karena sudah ada di topbar */
         body.crumb-ready .page-heading .breadcrumb {
             display: none;
         }
@@ -737,7 +612,7 @@
             line-height: 1.7;
         }
 
-        /* ---------- Tombol ---------- */
+        /* TOMBOL */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -799,7 +674,7 @@
             color: white;
         }
 
-        /* ---------- Notifikasi ---------- */
+        /* NOTIFIKASI */
         .notice {
             position: relative;
             padding: 14px 44px 14px 16px;
@@ -849,7 +724,7 @@
             background: rgba(0,0,0,.08);
         }
 
-        /* ---------- Kartu statistik ---------- */
+        /* STATISTIK */
         .stats {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -878,7 +753,6 @@
             border-radius: 14px;
         }
 
-        /* nama class tetap .stat-blue supaya view lama tidak perlu diubah, warnanya sekarang oranye */
         .stat-blue {
             background: var(--brand-soft);
             color: var(--brand);
@@ -903,7 +777,7 @@
             letter-spacing: -.7px;
         }
 
-        /* ---------- Panel dan tabel ---------- */
+        /* PANEL DAN TABEL */
         .panel {
             margin-bottom: 20px;
             overflow: hidden;
@@ -1065,7 +939,7 @@
             font-size: 13px;
         }
 
-        /* ---------- Form ---------- */
+        /* FORM */
         .form-card {
             max-width: 720px;
             padding: 28px;
@@ -1103,6 +977,99 @@
             gap: 10px;
             padding-top: 6px;
         }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 260px;
+            }
+
+            .main {
+                margin-left: 260px;
+            }
+
+            .content {
+                padding: 22px 20px 32px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 278px;
+            }
+
+            .sidebar:not(.collapsed) {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 20px 14px 30px;
+            }
+
+            .topbar {
+                height: 62px;
+                gap: 9px;
+                padding: 0 12px;
+            }
+
+            .topbar-date {
+                display: none;
+            }
+
+            .topbar-crumb {
+                gap: 6px;
+                font-size: 11px;
+                overflow: hidden;
+            }
+
+            .crumb-item {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .profile-trigger {
+                gap: 6px;
+                padding: 4px;
+            }
+
+            .profile-text {
+                display: none;
+            }
+
+            .avatar {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+            }
+
+            .chevron {
+                width: 13px;
+                height: 13px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 681px) {
+            .sidebar.collapsed + .main {
+                margin-left: 0;
+            }
+        }
     </style>
 
     @stack('styles')
@@ -1110,12 +1077,14 @@
 
 <body class="{{ $crumbs ? 'crumb-ready' : '' }}">
 
-{{-- Sidebar --}}
+{{-- SIDEBAR --}}
 <aside id="sidebar" class="sidebar">
 
     <div class="sidebar-brand">
         <div>
-            <div class="brand-title"><span class="brand-rm">RM</span>Royal Motor</div>
+            <div class="brand-title">
+                <span class="brand-rm">RM</span>Royal Motor
+            </div>
             <div class="brand-subtitle">Panel Admin Bengkel</div>
         </div>
     </div>
@@ -1138,87 +1107,60 @@
             Dashboard
         </a>
 
-        {{-- Pelanggan --}}
-        <div class="menu-group {{ $pesananAktif ? 'open has-active' : '' }}">
-
-            <button type="button" class="menu-link has-sub" onclick="toggleSubmenu(this)">
-
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="7" r="4"/>
-                    <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
-                </svg>
-
-                Pelanggan
-
-                <svg class="menu-arrow" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6"/>
-                </svg>
-            </button>
-
-            <div class="submenu">
-                {{-- Aktif juga saat membuka halaman Detail Pesanan --}}
-                <a href="{{ route('admin.pelanggan-pesanan') }}"
-                   class="submenu-link {{ request()->routeIs('admin.pelanggan-pesanan*', 'admin.pesanan.show') ? 'active' : '' }}">
-                    Daftar Riwayat Pesanan
-                </a>
-
-                <a href="{{ route('admin.jadwal-servis') }}"
-                   class="submenu-link {{ request()->routeIs('admin.jadwal-servis*') ? 'active' : '' }}">
-                    Jadwal Servis
-                </a>
-            </div>
-        </div>
-
-        {{-- Data master --}}
-        <div class="menu-group {{ $masterAktif ? 'open has-active' : '' }}">
-
-            <button type="button" class="menu-link has-sub" onclick="toggleSubmenu(this)">
-
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="6" rx="1"/>
-                    <rect x="3" y="14" width="18" height="6" rx="1"/>
-                </svg>
-
-                Data Master
-
-                <svg class="menu-arrow" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6"/>
-                </svg>
-            </button>
-
-            <div class="submenu">
-                <a href="{{ route('admin.mekanik.index') }}"
-                   class="submenu-link {{ request()->routeIs('admin.mekanik.*') ? 'active' : '' }}">
-                    Kelola Data Mekanik
-                </a>
-
-                <a href="{{ route('admin.informasi-bengkel.index') }}"
-                   class="submenu-link {{ request()->routeIs('admin.informasi-bengkel.*') ? 'active' : '' }}">
-                    Kelola Informasi Bengkel
-                </a>
-
-                <a href="{{ route('admin.layanan.index') }}"
-                   class="submenu-link {{ request()->routeIs('admin.layanan.*') ? 'active' : '' }}">
-                    Kelola Layanan &amp; Harga
-                </a>
-            </div>
-        </div>
-
-        {{-- Pembayaran --}}
-        <a href="{{ route('admin.pembayaran.index') }}"
-           class="menu-link {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}">
+        {{-- Daftar Riwayat Pesanan --}}
+        <a href="{{ route('admin.pelanggan-pesanan') }}"
+           class="menu-link {{ request()->routeIs('admin.pelanggan-pesanan*', 'admin.pesanan.show', 'admin.pesanan.*') ? 'active' : '' }}">
 
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="5" width="18" height="14" rx="2"/>
-                <path d="M3 10h18M7 15h4"/>
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <path d="M8 8h8M8 12h8M8 16h5"/>
             </svg>
 
-            Pembayaran
+            Daftar Riwayat Pesanan
+        </a>
+
+        {{-- Jadwal Servis --}}
+        <a href="{{ route('admin.jadwal-servis') }}"
+           class="menu-link {{ request()->routeIs('admin.jadwal-servis*') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18"/>
+                <path d="m9 15 2 2 4-4"/>
+            </svg>
+
+            Jadwal Servis
+        </a>
+
+        {{-- Informasi Bengkel --}}
+        <a href="{{ route('admin.informasi-bengkel.index') }}"
+           class="menu-link {{ request()->routeIs('admin.informasi-bengkel.*') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/>
+                <path d="M5 21V7l8-4v18"/>
+                <path d="M13 10h6v11"/>
+                <path d="M8 9h2M8 13h2M8 17h2"/>
+                <path d="M16 14h2M16 17h2"/>
+            </svg>
+
+            Kelola Informasi Bengkel
+        </a>
+
+        {{-- Kelola Layanan --}}
+        <a href="{{ route('admin.layanan.index') }}"
+           class="menu-link {{ request()->routeIs('admin.layanan.*') ? 'active' : '' }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/>
+                <path d="m16 5 3-3 3 3-3 3"/>
+            </svg>
+
+            Kelola Layanan &amp; Harga
         </a>
 
         {{-- Laporan --}}
@@ -1237,12 +1179,11 @@
     </nav>
 </aside>
 
-{{-- Area utama --}}
+{{-- AREA UTAMA --}}
 <div class="main">
 
     <header class="topbar">
 
-        {{-- Tombol buka/tutup sidebar --}}
         <button type="button" class="sidebar-toggle"
                 onclick="toggleSidebar()"
                 aria-label="Tampilkan atau sembunyikan menu"
@@ -1259,31 +1200,39 @@
 
         <span class="topbar-divider"></span>
 
-        {{-- Breadcrumb --}}
+        {{-- BREADCRUMB --}}
         <nav class="topbar-crumb" id="topbarCrumb" aria-label="Breadcrumb">
             @if ($crumbs)
                 @foreach ($crumbs as $item)
-                    <span class="crumb-item {{ $loop->last ? 'is-current' : '' }}">{{ $item }}</span>
-                    @if (! $loop->last)<span class="crumb-sep">/</span>@endif
+                    <span class="crumb-item {{ $loop->last ? 'is-current' : '' }}">
+                        {{ $item }}
+                    </span>
+
+                    @if (! $loop->last)
+                        <span class="crumb-sep">/</span>
+                    @endif
                 @endforeach
             @else
-                <span class="crumb-item is-current">@yield('title', 'Admin')</span>
+                <span class="crumb-item is-current">
+                    @yield('title', 'Admin')
+                </span>
             @endif
         </nav>
 
         <div class="topbar-spacer"></div>
 
-        {{-- Tanggal hari ini --}}
+        {{-- TANGGAL --}}
         <div class="topbar-date">
             <small>{{ $hariIni->translatedFormat('l') }}</small>
             <strong>{{ $hariIni->translatedFormat('j F Y') }}</strong>
         </div>
 
-        {{-- Profil dan menu dropdown --}}
+        {{-- PROFIL --}}
         <div class="profile-wrap" id="profileWrap">
 
             <button type="button" class="profile-trigger"
-                    id="profileTrigger" aria-expanded="false"
+                    id="profileTrigger"
+                    aria-expanded="false"
                     aria-controls="profileDropdown"
                     onclick="toggleProfileDropdown()">
 
@@ -1344,7 +1293,6 @@
 
     </header>
 
-    {{-- Isi halaman dari masing-masing view --}}
     <main class="content">
         @yield('content')
     </main>
@@ -1352,29 +1300,20 @@
 </div>
 
 <script>
-    /* ---------- Submenu sidebar ---------- */
-
-    // Buka atau tutup submenu saat tombol Pelanggan / Data Master diklik
-    function toggleSubmenu(tombol) {
-        tombol.parentElement.classList.toggle('open');
-    }
-
-
-    /* ---------- Sidebar ---------- */
-
-    // Tutup atau buka sidebar lewat tombol menu di topbar
+    // SIDEBAR
     function toggleSidebar() {
-        const tutup = document.getElementById('sidebar').classList.toggle('collapsed');
+        const sidebar = document.getElementById('sidebar');
+        const main = document.querySelector('.main');
 
-        document.querySelector('.main').classList.toggle('sidebar-collapsed', tutup);
+        const tutup = sidebar.classList.toggle('collapsed');
+
+        main.classList.toggle('sidebar-collapsed', tutup);
     }
 
-
-    /* ---------- Dropdown profil ---------- */
-
+    // DROPDOWN PROFIL
     const dropdownProfil = document.getElementById('profileDropdown');
-    const tombolProfil   = document.getElementById('profileTrigger');
-    const wadahProfil    = document.getElementById('profileWrap');
+    const tombolProfil = document.getElementById('profileTrigger');
+    const wadahProfil = document.getElementById('profileWrap');
 
     function aturDropdown(buka) {
         dropdownProfil.classList.toggle('show', buka);
@@ -1385,25 +1324,20 @@
         aturDropdown(!dropdownProfil.classList.contains('show'));
     }
 
-    // Klik di luar dropdown = dropdown tertutup
     document.addEventListener('click', function (event) {
         if (!wadahProfil.contains(event.target)) {
             aturDropdown(false);
         }
     });
 
-    // Tekan Esc = dropdown tertutup
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
             aturDropdown(false);
         }
     });
 
-
-    /* ---------- Tombol tutup (x) di notifikasi ---------- */
-
+    // TOMBOL TUTUP NOTIFIKASI
     document.querySelectorAll('.notice').forEach(function (notice) {
-        // Lewati kalau notifikasi ini sudah punya tombol tutup
         if (notice.querySelector('.notice-close')) return;
 
         const tombol = document.createElement('button');
@@ -1414,29 +1348,29 @@
 
         tombol.addEventListener('click', function () {
             notice.style.opacity = '0';
-            setTimeout(function () { notice.remove(); }, 200);
+
+            setTimeout(function () {
+                notice.remove();
+            }, 200);
         });
 
         notice.appendChild(tombol);
     });
 
-
-    /* ---------- Breadcrumb cadangan ---------- */
-
-    // Kalau halaman tidak terdaftar di $petaHalaman (bagian atas file),
-    // breadcrumb diambil dari elemen .breadcrumb di dalam halaman itu sendiri.
+    // BREADCRUMB CADANGAN
     (function () {
         if (document.body.classList.contains('crumb-ready')) return;
 
-        const crumb  = document.getElementById('topbarCrumb');
+        const crumb = document.getElementById('topbarCrumb');
         const sumber = document.querySelector('.content .breadcrumb');
 
         if (!crumb || !sumber) return;
 
-        // Pecah teks "Admin / Dashboard" jadi bagian-bagiannya
         const bagian = sumber.textContent
             .split('/')
-            .map(function (teks) { return teks.trim(); })
+            .map(function (teks) {
+                return teks.trim();
+            })
             .filter(Boolean);
 
         if (!bagian.length) return;
@@ -1449,6 +1383,7 @@
             const item = document.createElement('span');
             item.className = 'crumb-item' + (terakhir ? ' is-current' : '');
             item.textContent = teks;
+
             crumb.appendChild(item);
 
             if (!terakhir) {
